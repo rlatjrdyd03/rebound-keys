@@ -172,17 +172,27 @@
 
   @media (pointer: coarse), (max-width: 768px) {
     .screen {
-      padding: 16px 14px 24px;
+      padding: 16px 12px 24px;
     }
     .spacer {
-      width: 68px;
+      width: 56px;
     }
     .tools {
-      width: 68px;
-      gap: 4px;
+      width: 56px;
+      gap: 2px;
     }
     .dots {
-      gap: 9px;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+    }
+    .dot.active {
+      width: 10px;
+      height: 10px;
     }
     .bottom-spacer {
       display: none;
@@ -318,6 +328,40 @@ const STAGES = [
     '#.@.#',
     '#.▤.#',
     '#####'
+  ],
+  // Stage 9: 무기믹 순수 퍼즐 — 외로운 기둥 스윙바이 (외벽 타격 불가, 최단 10수)
+  [
+    '#########',
+    '#.......#',
+    '#..★....#',
+    '#.......#',
+    '#....@#.#',
+    '#.......#',
+    '#########'
+  ],
+  // Stage 10: 회전 발판(↻) + 상자(□) 결합 (최단 13수)
+  [
+    '#######',
+    '#.↻.@.#',
+    '#.#...#',
+    '#★..□.#',
+    '#######'
+  ],
+  // Stage 11: 균열 블록(▤) + 상자(□) 원격 파쇄 결합 (최단 13수)
+  [
+    '#######',
+    '#▤.□▤.#',
+    '#@.#★##',
+    '#.#####',
+    '#######'
+  ],
+  // Stage 12: 회전 발판(↻) + 균열 블록(▤) 피날레 (최단 14수)
+  [
+    '#######',
+    '#★###@#',
+    '#▤↻...#',
+    '###.▤.#',
+    '#######'
   ]
 ];
 
