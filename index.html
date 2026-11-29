@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>REBOUND</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
   html, body {
     width: 100%;
@@ -15,16 +15,17 @@
     font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace;
     overflow: hidden;
     user-select: none;
+    touch-action: manipulation;
   }
 
   .screen {
     width: 100%;
-    height: 100%;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 28px 32px 36px;
+    padding: 24px 20px 28px;
   }
 
   .top-hud {
@@ -117,14 +118,78 @@
     align-items: center;
     justify-content: center;
     width: 100%;
+    min-height: 0;
   }
 
   canvas {
     display: block;
+    max-width: 100%;
+    max-height: 100%;
   }
 
   .bottom-spacer {
     height: 18px;
+  }
+
+  /* 모바일·터치 환경 전용 순수 방향키 (반동/잠금 상태 표시 일절 없음) */
+  .touch-pad {
+    display: none;
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(2, 56px);
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .touch-btn {
+    border: none;
+    border-radius: 10px;
+    background: #dcd6cb;
+    color: #4a4742;
+    box-shadow: 0 3px 0 #bfb8ab;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .touch-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #bfb8ab;
+    background: #d2cbc0;
+  }
+
+  .touch-btn svg {
+    width: 22px;
+    height: 22px;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  @media (pointer: coarse), (max-width: 768px) {
+    .screen {
+      padding: 16px 14px 24px;
+    }
+    .spacer {
+      width: 68px;
+    }
+    .tools {
+      width: 68px;
+      gap: 4px;
+    }
+    .dots {
+      gap: 9px;
+    }
+    .bottom-spacer {
+      display: none;
+    }
+    .touch-pad {
+      display: grid;
+    }
   }
 </style>
 </head>
@@ -144,8 +209,25 @@
     </div>
   </div>
 
-  <div class="stage-area">
+  <div class="stage-area" id="stageArea">
     <canvas id="board" width="720" height="520"></canvas>
+  </div>
+
+  <div class="touch-pad" aria-label="Touch Controls">
+    <div></div>
+    <button class="touch-btn" data-dir="U" aria-label="Up">
+      <svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+    </button>
+    <div></div>
+    <button class="touch-btn" data-dir="L" aria-label="Left">
+      <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="touch-btn" data-dir="D" aria-label="Down">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M18 13l-6 6-6-6"/></svg>
+    </button>
+    <button class="touch-btn" data-dir="R" aria-label="Right">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+    </button>
   </div>
 
   <div class="bottom-spacer"></div>
@@ -154,6 +236,21 @@
 <script>
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
+const stageArea = document.getElementById('stageArea');
+let viewW = 720;
+let viewH = 520;
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  viewW = Math.min(stageArea.clientWidth || 720, 760);
+  viewH = Math.min(stageArea.clientHeight || 520, 560);
+  canvas.style.width = viewW + 'px';
+  canvas.style.height = viewH + 'px';
+  canvas.width = Math.floor(viewW * dpr);
+  canvas.height = Math.floor(viewH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
 
 const DIRS = {
   U: { dx: 0, dy: -1 },
@@ -613,11 +710,11 @@ function render() {
 
   if (cleared) clearAnim = Math.min(1, clearAnim + 0.06);
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(0, 0, viewW, viewH);
 
-  const tile = Math.min(Math.floor(640 / cols), Math.floor(460 / rows), 78);
-  const ox = Math.floor((canvas.width - cols * tile) / 2);
-  const oy = Math.floor((canvas.height - rows * tile) / 2);
+  const tile = Math.min(Math.floor((viewW - 24) / cols), Math.floor((viewH - 24) / rows), 78);
+  const ox = Math.floor((viewW - cols * tile) / 2);
+  const oy = Math.floor((viewH - rows * tile) / 2);
 
   // 1) 바닥 타일
   for (let y = 0; y < rows; y++) {
@@ -880,9 +977,17 @@ window.addEventListener('keydown', e => {
   else if (e.code === 'KeyR') loadStage(stageIdx);
 });
 
+document.querySelectorAll('.touch-btn').forEach(btn => {
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    triggerKey(btn.dataset.dir);
+  });
+});
+
 document.getElementById('undoBtn').onclick = undo;
 document.getElementById('resetBtn').onclick = () => loadStage(stageIdx);
 
+resizeCanvas();
 loadStage(0);
 render();
 </script>
