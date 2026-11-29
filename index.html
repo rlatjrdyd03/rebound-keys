@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>REBOUND</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #eae5dc;
+    color: #2b2d30;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .screen {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 32px 36px;
+  }
+
+  .top-hud {
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 34px;
+  }
+
+  .spacer { width: 84px; }
+
+  .dots {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #9e988e;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .dot:hover {
+    border-color: #2b2d30;
+    transform: scale(1.18);
+  }
+
+  .dot.done {
+    background: #9e988e;
+  }
+
+  .dot.active {
+    width: 12px;
+    height: 12px;
+    border-color: #2b2d30;
+    background: #2b2d30;
+  }
+
+  .tools {
+    width: 84px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #7c776e;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, color 0.12s, transform 0.08s;
+  }
+
+  .icon-btn:hover {
+    background: rgba(43, 45, 48, 0.08);
+    color: #2b2d30;
+  }
+
+  .icon-btn:active {
+    transform: translateY(1px);
+  }
+
+  .icon-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .stage-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  canvas {
+    display: block;
+  }
+
+  .bottom-spacer {
+    height: 18px;
+  }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <div class="top-hud">
+    <div class="spacer"></div>
+    <div class="dots" id="dots"></div>
+    <div class="tools">
+      <button class="icon-btn" id="undoBtn" title="Undo (Z)">
+        <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+      </button>
+      <button class="icon-btn" id="resetBtn" title="Restart (R)">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="stage-area">
+    <canvas id="board" width="720" height="520"></canvas>
+  </div>
+
+  <div class="bottom-spacer"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('board');
+const ctx = canvas.getContext('2d');
+
+const DIRS = {
+  U: { dx: 0, dy: -1 },
+  D: { dx: 0, dy:  1 },
+  L: { dx: -1, dy: 0 },
+  R: { dx:  1, dy: 0 }
+};
+
+const STAGES = [
+  [
+    '#####',
+    '#@.★#',
+    '#####'
+  ],
+  [
+    '#######',
+    '###.###',
+    '#@...★#',
+    '#######'
+  ],
+  [
+    '######',
+    '#.□..#',
+    '#.@.★#',
+    '######'
+  ],
+  [
+    '######',
+    '#★..##',
+    '#..#@#',
+    '#..#.#',
+    '#..□.#',
+    '######'
+  ],
+  // Stage 5: 상자 심화 1 — 2중 상자 연장 모루 (최단 7수)
+  [
+    '########',
+    '#.□.□..#',
+    '#...@.★#',
+    '#......#',
+    '########'
+  ],
+  // Stage 6: 상자 심화 2 — 교차 수송과 2층 발판 (최단 14수)
+  [
+    '#######',
+    '#★.#..#',
+    '#..#..#',
+    '#..□.@#',
+    '#....□#',
+    '#######'
+  ],
+  // Stage 7: 신규 기믹 1 — 90° 시계방향 회전 발판 (↻, 최단 8수)
+  [
+    '########',
+    '#.....★#',
+    '####.###',
+    '#.@↻...#',
+    '########'
+  ],
+  // Stage 8: 신규 기믹 2 — 일회용 균열 블록 (▤, 최단 9수)
+  [
+    '#####',
+    '##★##',
+    '##▤##',
+    '#.@.#',
+    '#.▤.#',
+    '#####'
+  ]
+];
+
+let audioCtx = null;
+function playSwitchSound(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'latch') {
+      // 스프링 압축 딸깍음
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.045);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    } else if (type === 'rebound') {
+      // 스프링 탄성 발사음
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.exponentialRampToValueAtTime(460, now + 0.065);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    } else if (type === 'thud') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(115, now);
+      osc.frequency.exponentialRampToValueAtTime(44, now + 0.075);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.085);
+    } else if (type === 'rotate') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    } else if (type === 'crumble') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(150, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.09);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(freq, now + i * 0.07);
+        g.gain.setValueAtTime(0.09, now + i * 0.07);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(now + i * 0.07);
+        o.stop(now + i * 0.07 + 0.3);
+      });
+    }
+  } catch (_) {}
+}
+
+let stageIdx = 0;
+let completedStages = new Set();
+let grid = [];
+let rows = 0;
+let cols = 0;
+let player = { x: 0, y: 0, rx: 0, ry: 0, lookX: 1, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
+let crates = [];
+let turntables = [];
+let crackedBlocks = [];
+let crumbs = [];
+let goal = { x: 0, y: 0 };
+let keyLocked = { U: false, D: false, L: false, R: false };
+// 각 면의 플런저 압축 애니메이션 상태 (0 = 튀어나옴, 1 = 몸통 안으로 압축 장전됨)
+let plungerAnim = { U: 0, D: 0, L: 0, R: 0 };
+let recoilWaves = [];
+let history = [];
+let cleared = false;
+let clearAnim = 0;
+let bumpOffset = { x: 0, y: 0 };
+let tick = 0;
+
+function loadStage(idx) {
+  stageIdx = idx;
+  const map = STAGES[idx];
+  rows = map.length;
+  cols = map[0].length;
+  grid = [];
+  crates = [];
+  turntables = [];
+  crackedBlocks = [];
+  crumbs = [];
+  keyLocked = { U: false, D: false, L: false, R: false };
+  plungerAnim = { U: 0, D: 0, L: 0, R: 0 };
+  recoilWaves = [];
+  history = [];
+  cleared = false;
+  clearAnim = 0;
+  bumpOffset = { x: 0, y: 0 };
+
+  for (let y = 0; y < rows; y++) {
+    const r = [];
+    for (let x = 0; x < cols; x++) {
+      const ch = map[y][x];
+      if (ch === '#') {
+        r.push('#');
+      } else {
+        r.push('.');
+        if (ch === '@') player = { x, y, rx: x, ry: y, lookX: 1, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
+        if (ch === '□') crates.push({ x, y, rx: x, ry: y });
+        if (ch === '↻') turntables.push({ x, y, angle: 0, targetAngle: 0 });
+        if (ch === '▤') crackedBlocks.push({ x, y });
+        if (ch === '★') goal = { x, y };
+      }
+    }
+    grid.push(r);
+  }
+
+  renderDots();
+}
+
+function renderDots() {
+  const wrap = document.getElementById('dots');
+  wrap.innerHTML = '';
+  STAGES.forEach((_, i) => {
+    const d = document.createElement('button');
+    let cls = 'dot';
+    if (i === stageIdx) cls += ' active';
+    else if (completedStages.has(i)) cls += ' done';
+    d.className = cls;
+    d.title = `${i + 1}`;
+    d.onclick = () => loadStage(i);
+    wrap.appendChild(d);
+  });
+}
+
+function spawnCrumbs(gx, gy) {
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI * 2 * i) / 8 + Math.random() * 0.5;
+    const sp = 0.03 + Math.random() * 0.045;
+    crumbs.push({
+      gx: gx + 0.5 + (Math.random() - 0.5) * 0.3,
+      gy: gy + 0.5 + (Math.random() - 0.5) * 0.3,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      size: 4 + Math.random() * 4,
+      life: 1.0
+    });
+  }
+}
+
+function triggerKey(k) {
+  if (cleared) return;
+
+  history.push({
+    px: player.x,
+    py: player.y,
+    lookX: player.lookX,
+    lookY: player.lookY,
+    crates: crates.map(c => ({ x: c.x, y: c.y })),
+    crackedBlocks: crackedBlocks.map(b => ({ x: b.x, y: b.y })),
+    turntableAngles: turntables.map(t => t.targetAngle),
+    keyLocked: { ...keyLocked }
+  });
+
+  const wasLocked = keyLocked[k];
+  const sign = wasLocked ? -1 : 1;
+  const dx = DIRS[k].dx * sign;
+  const dy = DIRS[k].dy * sign;
+
+  const prevX = player.x;
+  const prevY = player.y;
+
+  keyLocked[k] = !wasLocked;
+  player.lookX = dx;
+  player.lookY = dy;
+
+  if (wasLocked) {
+    recoilWaves.push({
+      gx: prevX + 0.5 + DIRS[k].dx * 0.42,
+      gy: prevY + 0.5 + DIRS[k].dy * 0.42,
+      nx: DIRS[k].dx,
+      ny: DIRS[k].dy,
+      life: 1.0
+    });
+  }
+
+  const nx = player.x + dx;
+  const ny = player.y + dy;
+
+  let blocked = false;
+  let shattered = false;
+
+  const directCrackIdx = crackedBlocks.findIndex(b => b.x === nx && b.y === ny);
+  if (grid[ny][nx] === '#') {
+    blocked = true;
+  } else if (directCrackIdx !== -1) {
+    blocked = true;
+    shattered = true;
+    spawnCrumbs(nx, ny);
+    crackedBlocks.splice(directCrackIdx, 1);
+  } else {
+    const crate = crates.find(c => c.x === nx && c.y === ny);
+    if (crate) {
+      const bx = nx + dx;
+      const by = ny + dy;
+      const otherCrate = crates.find(c => c.x === bx && c.y === by);
+      const beyondCrackIdx = crackedBlocks.findIndex(b => b.x === bx && b.y === by);
+      if (grid[by][bx] === '#' || otherCrate) {
+        blocked = true;
+      } else if (beyondCrackIdx !== -1) {
+        blocked = true;
+        shattered = true;
+        spawnCrumbs(bx, by);
+        crackedBlocks.splice(beyondCrackIdx, 1);
+      } else {
+        crate.x = bx;
+        crate.y = by;
+        player.x = nx;
+        player.y = ny;
+      }
+    } else {
+      player.x = nx;
+      player.y = ny;
+    }
+  }
+
+  // 회전 발판(↻) 진입 체크: 이동에 성공해 회전 발판 위에 올라서면 안쪽 테두리 장전 상태가 시계방향 90° 회전!
+  let rotated = false;
+  if (!blocked) {
+    const tt = turntables.find(t => t.x === player.x && t.y === player.y);
+    if (tt) {
+      const { U, D, L, R } = keyLocked;
+      keyLocked = { U: L, R: U, D: R, L: D };
+      const pU = plungerAnim.U, pD = plungerAnim.D, pL = plungerAnim.L, pR = plungerAnim.R;
+      plungerAnim = { U: pL, R: pU, D: pR, L: pD };
+      tt.targetAngle += Math.PI / 2;
+      player.spinVisual = -Math.PI / 2; // -90도에서 0도로 스르륵 시계방향 회전 연출!
+      rotated = true;
+    }
+  }
+
+  if (blocked) {
+    playSwitchSound(shattered ? 'crumble' : 'thud');
+    bumpOffset.x = dx * 8;
+    bumpOffset.y = dy * 8;
+    player.sx = dx !== 0 ? 0.78 : 1.18;
+    player.sy = dy !== 0 ? 0.78 : 1.18;
+  } else {
+    playSwitchSound(rotated ? 'rotate' : (wasLocked ? 'rebound' : 'latch'));
+    player.sx = dx !== 0 ? 1.2 : 0.85;
+    player.sy = dy !== 0 ? 1.2 : 0.85;
+  }
+
+  if (player.x === goal.x && player.y === goal.y) {
+    cleared = true;
+    completedStages.add(stageIdx);
+    renderDots();
+    playSwitchSound('win');
+    setTimeout(() => {
+      if (cleared && stageIdx + 1 < STAGES.length) {
+        loadStage(stageIdx + 1);
+      }
+    }, 950);
+  }
+}
+
+function undo() {
+  if (history.length === 0) return;
+  cleared = false;
+  clearAnim = 0;
+  const prev = history.pop();
+  player.x = prev.px;
+  player.y = prev.py;
+  player.lookX = prev.lookX;
+  player.lookY = prev.lookY;
+  player.spinVisual = 0;
+  prev.crates.forEach((c, i) => {
+    crates[i].x = c.x;
+    crates[i].y = c.y;
+  });
+  crackedBlocks = prev.crackedBlocks.map(b => ({ x: b.x, y: b.y }));
+  prev.turntableAngles.forEach((ang, i) => {
+    turntables[i].targetAngle = ang;
+  });
+  keyLocked = { ...prev.keyLocked };
+}
+
+function rrect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+// 네모 바깥 실루엣은 100% 매끈하게 유지하고, 안쪽 4변 테두리에만 미니멀한 인셋 컬러 바 렌더링
+function drawInnerEdgeBar(cx, cy, halfW, halfH, dirKey) {
+  const anim = plungerAnim[dirKey]; // 0 = 비활성, 1 = 반동 장전됨
+  const inset = 6.5;
+  const cornerGap = 9;
+  const thickness = 4;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  let angle = 0;
+  let span = halfH * 2 - cornerGap * 2;
+  let dist = halfW - inset;
+
+  if (dirKey === 'R') {
+    angle = 0;
+    dist = halfW - inset;
+    span = halfH * 2 - cornerGap * 2;
+  } else if (dirKey === 'L') {
+    angle = Math.PI;
+    dist = halfW - inset;
+    span = halfH * 2 - cornerGap * 2;
+  } else if (dirKey === 'D') {
+    angle = Math.PI / 2;
+    dist = halfH - inset;
+    span = halfW * 2 - cornerGap * 2;
+  } else if (dirKey === 'U') {
+    angle = -Math.PI / 2;
+    dist = halfH - inset;
+    span = halfW * 2 - cornerGap * 2;
+  }
+
+  ctx.rotate(angle);
+
+  // 기본 음각 홈 (조용한 가이드 슬롯)
+  ctx.fillStyle = 'rgba(12, 22, 38, 0.36)';
+  rrect(dist - thickness / 2, -span / 2, thickness, span, 2);
+  ctx.fill();
+
+  // 장전 시 안쪽 테두리에 차오르는 선명한 코랄-앰버 라인
+  if (anim > 0.02) {
+    const activeSpan = span * (0.35 + 0.65 * anim);
+    ctx.globalAlpha = Math.min(1, anim * 1.15);
+    ctx.fillStyle = '#ff8552';
+    rrect(dist - thickness / 2, -activeSpan / 2, thickness, activeSpan, 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function render() {
+  tick++;
+
+  player.rx += (player.x - player.rx) * 0.34;
+  player.ry += (player.y - player.ry) * 0.34;
+  player.sx += (1 - player.sx) * 0.25;
+  player.sy += (1 - player.sy) * 0.25;
+  player.spinVisual *= 0.72;
+  bumpOffset.x *= 0.68;
+  bumpOffset.y *= 0.68;
+
+  turntables.forEach(t => {
+    t.angle += (t.targetAngle - t.angle) * 0.28;
+  });
+
+  ['U', 'D', 'L', 'R'].forEach(k => {
+    const target = keyLocked[k] ? 1 : 0;
+    plungerAnim[k] += (target - plungerAnim[k]) * 0.38;
+  });
+
+  crates.forEach(c => {
+    c.rx += (c.x - c.rx) * 0.34;
+    c.ry += (c.y - c.ry) * 0.34;
+  });
+
+  if (cleared) clearAnim = Math.min(1, clearAnim + 0.06);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const tile = Math.min(Math.floor(640 / cols), Math.floor(460 / rows), 78);
+  const ox = Math.floor((canvas.width - cols * tile) / 2);
+  const oy = Math.floor((canvas.height - rows * tile) / 2);
+
+  // 1) 바닥 타일
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (grid[y][x] === '.') {
+        const tx = ox + x * tile;
+        const ty = oy + y * tile;
+        ctx.fillStyle = '#ddd7cb';
+        rrect(tx + 2, ty + 2, tile - 4, tile - 4, 7);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 1.5) 회전 발판 타일 (↻: 시계방향 90° 회전 디스크)
+  turntables.forEach(t => {
+    const tx = ox + (t.x + 0.5) * tile;
+    const ty = oy + (t.y + 0.5) * tile;
+    const discR = tile * 0.33;
+
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.fillStyle = '#cbc3b4';
+    ctx.beginPath();
+    ctx.arc(0, 0, discR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.rotate(t.angle);
+    ctx.strokeStyle = '#5c5850';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const arcR = discR * 0.55;
+    // 시계방향 호 + 화살촉 두 쌍으로 회전판임을 직관적으로 표현
+    [0, Math.PI].forEach(base => {
+      ctx.beginPath();
+      ctx.arc(0, 0, arcR, base - 0.85, base + 0.55);
+      ctx.stroke();
+
+      const tipAngle = base + 0.55;
+      const ax = Math.cos(tipAngle) * arcR;
+      const ay = Math.sin(tipAngle) * arcR;
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(tipAngle + Math.PI / 2);
+      ctx.beginPath();
+      ctx.moveTo(-3.8, -3.2);
+      ctx.lineTo(0, 0.8);
+      ctx.lineTo(3.8, -3.2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    ctx.restore();
+  });
+
+  // 2) 목표 지점 (캐릭터 모양에 맞춘 정방향 라운드 스퀘어 홈 — 캐릭터가 올라서면 깔끔하게 덮임)
+  if (!cleared) {
+    const gx = ox + (goal.x + 0.5) * tile;
+    const gy = oy + (goal.y + 0.5) * tile;
+    const outer = tile * 0.48;
+    const inner = tile * 0.24;
+
+    ctx.fillStyle = '#df5a43';
+    rrect(gx - outer / 2, gy - outer / 2, outer, outer, 7);
+    ctx.fill();
+
+    ctx.fillStyle = '#ddd7cb';
+    rrect(gx - inner / 2, gy - inner / 2, inner, inner, 3.5);
+    ctx.fill();
+  }
+
+  // 3) 반동 발사 직선 슬라이드 잔상 (미니멀 라인)
+  for (let i = recoilWaves.length - 1; i >= 0; i--) {
+    const w = recoilWaves[i];
+    w.life -= 0.09;
+    if (w.life <= 0) {
+      recoilWaves.splice(i, 1);
+      continue;
+    }
+    const wx = ox + w.gx * tile + w.nx * (1 - w.life) * 8;
+    const wy = oy + w.gy * tile + w.ny * (1 - w.life) * 8;
+    const len = tile * 0.22;
+    ctx.save();
+    ctx.translate(wx, wy);
+    ctx.strokeStyle = `rgba(223, 90, 67, ${w.life * 0.7})`;
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (w.nx !== 0) {
+      ctx.moveTo(0, -len);
+      ctx.lineTo(0, len);
+    } else {
+      ctx.moveTo(-len, 0);
+      ctx.lineTo(len, 0);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 4) 벽 블록
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      if (grid[y][x] === '#') {
+        const tx = ox + x * tile + 2;
+        const ty = oy + y * tile + 2;
+        const w = tile - 4;
+        const h = tile - 4;
+        ctx.fillStyle = '#24272b';
+        rrect(tx, ty + 4, w, h - 2, 8);
+        ctx.fill();
+
+        ctx.fillStyle = '#383c42';
+        rrect(tx, ty - 2, w, h - 4, 8);
+        ctx.fill();
+      }
+    }
+  }
+
+  // 4.5) 일회용 균열 블록 (▤: 충돌 시 반동을 받아주고 부서지는 석재 블록)
+  crackedBlocks.forEach(b => {
+    const bx = ox + b.x * tile + 3;
+    const by = oy + b.y * tile + 3;
+    const w = tile - 6;
+    const h = tile - 6;
+
+    ctx.fillStyle = '#5c4d42';
+    rrect(bx, by + 4, w, h - 2, 8);
+    ctx.fill();
+
+    ctx.fillStyle = '#8d7968';
+    rrect(bx, by - 2, w, h - 4, 8);
+    ctx.fill();
+
+    // 심플한 기하학적 균열 금 표현
+    ctx.strokeStyle = '#4a3d33';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(bx + w * 0.28, by + h * 0.14);
+    ctx.lineTo(bx + w * 0.48, by + h * 0.42);
+    ctx.lineTo(bx + w * 0.38, by + h * 0.56);
+    ctx.lineTo(bx + w * 0.68, by + h * 0.80);
+    ctx.moveTo(bx + w * 0.48, by + h * 0.42);
+    ctx.lineTo(bx + w * 0.72, by + h * 0.30);
+    ctx.stroke();
+  });
+
+  // 부서진 석재 파편 이펙트
+  for (let i = crumbs.length - 1; i >= 0; i--) {
+    const c = crumbs[i];
+    c.gx += c.vx;
+    c.gy += c.vy;
+    c.life -= 0.07;
+    if (c.life <= 0) {
+      crumbs.splice(i, 1);
+      continue;
+    }
+    ctx.save();
+    ctx.globalAlpha = c.life;
+    ctx.fillStyle = '#7d6b5b';
+    const px = ox + c.gx * tile;
+    const py = oy + c.gy * tile;
+    rrect(px - c.size / 2, py - c.size / 2, c.size, c.size, 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 5) 상자 블록
+  crates.forEach(c => {
+    const cx = ox + c.rx * tile + 5;
+    const cy = oy + c.ry * tile + 5;
+    const w = tile - 10;
+    const h = tile - 10;
+
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    rrect(cx + 1, cy + 6, w, h - 2, 8);
+    ctx.fill();
+
+    ctx.fillStyle = '#a87028';
+    rrect(cx, cy + 4, w, h - 4, 8);
+    ctx.fill();
+
+    ctx.fillStyle = '#de9e48';
+    rrect(cx, cy - 2, w, h - 4, 8);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 2;
+    rrect(cx + 8, cy + 5, w - 16, h - 18, 4);
+    ctx.stroke();
+  });
+
+  // 6) 플레이어: 바깥 장식 없는 매끈한 정사각형 + 안쪽 4변 인셋 라인
+  {
+    const cx = ox + (player.rx + 0.5) * tile + bumpOffset.x;
+    const cy = oy + (player.ry + 0.5) * tile + bumpOffset.y;
+    const coreSize = tile - 12;
+    const halfW = (coreSize * player.sx) / 2;
+    const halfH = (coreSize * player.sy) / 2;
+    const px = cx - halfW;
+    const py = cy - halfH;
+
+    // 바닥 그림자
+    ctx.fillStyle = 'rgba(0,0,0,0.13)';
+    rrect(px + 1, py + 6, halfW * 2, halfH * 2 - 2, 10);
+    ctx.fill();
+
+    // 입체 하단 턱
+    ctx.fillStyle = cleared ? '#1e6b34' : '#1f4e78';
+    rrect(px, py + 4, halfW * 2, halfH * 2 - 4, 10);
+    ctx.fill();
+
+    // 매끈한 상단 정사각형 면
+    ctx.fillStyle = cleared ? '#2b9348' : '#2f6ea6';
+    rrect(px, py - 2, halfW * 2, halfH * 2 - 4, 10);
+    ctx.fill();
+
+    // 안쪽 4변 테두리 인셋 라인 (장전된 방향만 코랄-앰버 컬러 점등, 회전 발판 진입 시 90° 회전 애니메이션!)
+    const topCenterY = cy - 4;
+    if (!cleared) {
+      const faceHalfH = (halfH * 2 - 4) / 2;
+      ctx.save();
+      ctx.translate(cx, topCenterY);
+      ctx.rotate(player.spinVisual);
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'U');
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'D');
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'L');
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'R');
+      ctx.restore();
+    }
+
+    // 시선 방향을 바라보는 심플한 두 눈 복원
+    const eyeShiftX = player.lookX * 3.6;
+    const eyeShiftY = player.lookY * 3.0;
+    const eyeY = topCenterY + eyeShiftY;
+    ctx.fillStyle = '#faf7f2';
+    ctx.beginPath();
+    ctx.arc(cx - 5.8 + eyeShiftX, eyeY, 3.0, 0, Math.PI * 2);
+    ctx.arc(cx + 5.8 + eyeShiftX, eyeY, 3.0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  requestAnimationFrame(render);
+}
+
+window.addEventListener('keydown', e => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+    e.preventDefault();
+  }
+  if (e.repeat) return;
+
+  if (e.code === 'KeyW' || e.code === 'ArrowUp') triggerKey('U');
+  else if (e.code === 'KeyS' || e.code === 'ArrowDown') triggerKey('D');
+  else if (e.code === 'KeyA' || e.code === 'ArrowLeft') triggerKey('L');
+  else if (e.code === 'KeyD' || e.code === 'ArrowRight') triggerKey('R');
+  else if (e.code === 'KeyZ' || e.code === 'Backspace') undo();
+  else if (e.code === 'KeyR') loadStage(stageIdx);
+});
+
+document.getElementById('undoBtn').onclick = undo;
+document.getElementById('resetBtn').onclick = () => loadStage(stageIdx);
+
+loadStage(0);
+render();
+</script>
+</body>
+</html>
