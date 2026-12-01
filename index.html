@@ -108,14 +108,14 @@
   }
 
   .tools {
-    width: 116px;
+    width: 132px;
     display: flex;
     justify-content: flex-end;
     gap: 6px;
   }
 
   .chapters {
-    width: 116px;
+    width: 132px;
   }
 
   .icon-btn.active {
@@ -313,18 +313,47 @@
     white-space: nowrap;
   }
 
+  .code-import-box {
+    display: none;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .code-import-box.open {
+    display: flex;
+  }
+
+  .code-textarea {
+    flex: 1;
+    min-height: 68px;
+    resize: vertical;
+    border-radius: 8px;
+    border: 1px solid #bfb8ab;
+    background: #faf7f2;
+    color: #2b2d30;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.4;
+    outline: none;
+  }
+
+  .code-textarea:focus {
+    border-color: #2b2d30;
+  }
+
   @media (pointer: coarse), (max-width: 768px) {
     .screen {
-      padding: 16px 12px 24px;
+      padding: 16px 10px 24px;
     }
     .chapters {
-      width: 82px;
+      width: 98px;
       gap: 2px;
     }
     .chap-btn {
-      min-width: 24px;
+      min-width: 22px;
       height: 24px;
-      padding: 0 4px;
+      padding: 0 3px;
       font-size: 11px;
     }
     .tools {
@@ -401,7 +430,15 @@
       <span class="solver-status" id="solverStatus">계산 중...</span>
       <span class="solver-moves" id="solverMoves"></span>
       <div class="ed-group">
+        <button class="ed-btn" id="openImportBtn">코드 입력</button>
         <button class="ed-btn" id="copyCodeBtn">맵 코드 복사</button>
+      </div>
+    </div>
+    <div class="code-import-box" id="codeImportBox">
+      <textarea class="code-textarea" id="codeInput" placeholder="['#####', '#@.★#', '#####'] 형태의 맵 코드를 붙여넣으세요"></textarea>
+      <div class="ed-group" style="flex-direction:column; justify-content:center;">
+        <button class="ed-btn primary" id="applyCodeBtn">적용</button>
+        <button class="ed-btn" id="closeImportBtn">닫기</button>
       </div>
     </div>
   </div>
@@ -647,7 +684,7 @@ const STAGES = [
     '#.@..★#',
     '#######'
   ],
-  // Stage 24: 진 최종 보스 — 더블 회전 + 상자 피날레 (최단 19수)
+  // Stage 24: Chapter III 보스 — 더블 회전 + 상자 (최단 19수)
   [
     '#######',
     '#.↻...#',
@@ -655,6 +692,83 @@ const STAGES = [
     '#..##@#',
     '#★↻####',
     '#######'
+  ],
+
+  // === Chapter IV: 마스터 & 자작 컬렉션 (Stages 25 ~ 32) ===
+  // Stage 25: 무기믹 익스트림 — 기둥 미로 우회 (회전 없음, 최단 17수)
+  [
+    '########',
+    '##.#..##',
+    '#....★##',
+    '#......#',
+    '#@.#..##',
+    '########'
+  ],
+  // Stage 26: 자작 1번 — 중앙 격벽과 일렬 2상자 (회전 없음, 최단 17수)
+  [
+    '#######',
+    '##.#..#',
+    '#..#.★#',
+    '#..□..#',
+    '#@.□..#',
+    '#######'
+  ],
+  // Stage 27: 3중 균열 블록 연쇄 수읽기 (회전·상자 없음, 최단 18수)
+  [
+    '#######',
+    '#▤...@#',
+    '##.#.▤#',
+    '##..###',
+    '#★▤####',
+    '#######'
+  ],
+  // Stage 28: 우상단 천장 도약판 배달 (회전 없음, 최단 20수)
+  [
+    '######',
+    '##..##',
+    '#@...#',
+    '#.□..#',
+    '#....#',
+    '#.##★#',
+    '######'
+  ],
+  // Stage 29: 자작 2번 — 코너 포위 3상자 돌파 (회전 없음, 최단 20수)
+  [
+    '#######',
+    '#....##',
+    '#□.□..#',
+    '#@□...#',
+    '#...#.#',
+    '#...#★#',
+    '#######'
+  ],
+  // Stage 30: 자작 3번 — 상하 대칭 다이아몬드 4상자 (회전 없음, 최단 24수)
+  [
+    '#######',
+    '#.#...#',
+    '#..□.##',
+    '#@□.□★#',
+    '#..□.##',
+    '#.#...#',
+    '#######'
+  ],
+  // Stage 31: 자작 5번 — 대각선 2상자 도약과 하단 균열 블록 (회전 없음, 최단 26수)
+  [
+    '######',
+    '##.@.#',
+    '#..□.#',
+    '#.□..#',
+    '#..▤.#',
+    '####★#',
+    '######'
+  ],
+  // Stage 32: 자작 4번 진 최종 보스 — 골대 막힘 함정과 30수 대장정 (최단 30수)
+  [
+    '########',
+    '#↻.....#',
+    '#.□....#',
+    '###↻@□★#',
+    '########'
   ]
 ];
 
@@ -729,7 +843,7 @@ function playSwitchSound(type) {
 }
 
 const CHAPTER_SIZE = 8;
-const CHAPTER_LABELS = ['I', 'II', 'III'];
+const CHAPTER_LABELS = ['I', 'II', 'III', 'IV'];
 let stageIdx = 0;
 let completedStages = new Set();
 try {
@@ -1381,6 +1495,9 @@ function render() {
 }
 
 window.addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) {
+    return;
+  }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
     e.preventDefault();
   }
@@ -1404,7 +1521,7 @@ document.querySelectorAll('.touch-btn').forEach(btn => {
 // === 로컬 전용 스테이지 에디터 & 내장 BFS 최단 수순 계산기 ===
 const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
 
-function solveStageBFS(lines, maxVis = 60000) {
+function solveStageBFS(lines, maxVis = 150000) {
   const h = lines.length;
   const w = lines[0].length;
   const walls = new Set();
@@ -1687,6 +1804,81 @@ if (IS_LOCAL) {
     syncTestBtn();
     loadMapData(editorMap);
   };
+
+  function parseStageCode(raw) {
+    const validChars = new Set(['#', '.', '@', '★', '□', '↻', '▤']);
+    // 따옴표로 감싸진 문자열 우선 추출, 없으면 줄 단위로 파싱
+    const quoted = [...raw.matchAll(/['"`]([^'"`\r\n]+)['"`]/g)].map(m => m[1].trim());
+    let rowsCandidate = quoted.length >= 3
+      ? quoted
+      : raw.split(/\r?\n/)
+          .map(l => l.replace(/[\[\],'";\s]/g, ''))
+          .filter(l => l.length > 0);
+
+    if (rowsCandidate.length < 3) return null;
+    const width = rowsCandidate[0].length;
+    if (width < 3) return null;
+
+    for (const r of rowsCandidate) {
+      if (r.length !== width) return null;
+      for (const ch of r) {
+        if (!validChars.has(ch)) return null;
+      }
+    }
+
+    // 테두리가 벽(#)이 아니면 안전하게 테두리를 벽으로 보정
+    const fixed = rowsCandidate.map((r, y) =>
+      r.split('').map((ch, x) =>
+        (x === 0 || x === width - 1 || y === 0 || y === rowsCandidate.length - 1) ? '#' : ch
+      ).join('')
+    );
+    return fixed;
+  }
+
+  const importBox = document.getElementById('codeImportBox');
+  const codeInput = document.getElementById('codeInput');
+
+  document.getElementById('openImportBtn').onclick = () => {
+    const opening = !importBox.classList.contains('open');
+    importBox.classList.toggle('open', opening);
+    setTimeout(resizeCanvas, 0);
+    if (opening) {
+      codeInput.value = '[\n' + editorMap.map(r => `    '${r}'`).join(',\n') + '\n  ]';
+      codeInput.focus();
+      codeInput.select();
+    }
+  };
+
+  document.getElementById('closeImportBtn').onclick = () => {
+    importBox.classList.remove('open');
+    setTimeout(resizeCanvas, 0);
+  };
+
+  function applyInputCode() {
+    const parsed = parseStageCode(codeInput.value);
+    if (!parsed) {
+      const statusEl = document.getElementById('solverStatus');
+      statusEl.className = 'solver-status err';
+      statusEl.textContent = '코드 형식 오류';
+      document.getElementById('solverMoves').textContent = '모든 줄의 가로 길이가 같아야 합니다';
+      return;
+    }
+    editorMap = parsed;
+    editorTesting = false;
+    syncTestBtn();
+    importBox.classList.remove('open');
+    setTimeout(resizeCanvas, 0);
+    loadMapData(editorMap);
+    updateSolverDisplay();
+  }
+
+  document.getElementById('applyCodeBtn').onclick = applyInputCode;
+  codeInput.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      applyInputCode();
+    }
+  });
 
   document.getElementById('copyCodeBtn').onclick = async () => {
     const code = '[\n' + editorMap.map(r => `    '${r}'`).join(',\n') + '\n  ]';
