@@ -441,12 +441,13 @@ const STAGES = [
     '#######'
   ],
   // === Chapter III (Stages 17 ~ 24) ===
-  // Stage 17: 상자 원격 파쇄 정식 등장 — 상자를 밀어 균열 블록 깨기 (최단 13수)
+  // Stage 17: 쌍둥이 상자 입문 — 두 상자를 모두 움직여 길 열기 (최단 14수)
   [
     '#######',
-    '#▤.□▤.#',
-    '#@.#★##',
-    '#.#####',
+    '##....#',
+    '#...□.#',
+    '#★#□@.#',
+    '#....##',
     '#######'
   ],
   // Stage 18: 무기믹 순수 기하학 2탄 — 쌍둥이 기둥 궤도 릴레이 (최단 12수)
@@ -765,13 +766,8 @@ function triggerKey(k) {
       const by = ny + dy;
       const otherCrate = crates.find(c => c.x === bx && c.y === by);
       const beyondCrackIdx = crackedBlocks.findIndex(b => b.x === bx && b.y === by);
-      if (grid[by][bx] === '#' || otherCrate) {
+      if (grid[by][bx] === '#' || otherCrate || beyondCrackIdx !== -1) {
         blocked = true;
-      } else if (beyondCrackIdx !== -1) {
-        blocked = true;
-        shattered = true;
-        spawnCrumbs(bx, by);
-        crackedBlocks.splice(beyondCrackIdx, 1);
       } else {
         crate.x = bx;
         crate.y = by;
