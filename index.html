@@ -127,14 +127,14 @@
   }
 
   .tools {
-    width: 132px;
+    width: 156px;
     display: flex;
     justify-content: flex-end;
     gap: 6px;
   }
 
   .chapters {
-    width: 132px;
+    width: 156px;
   }
 
   .icon-btn.active {
@@ -366,7 +366,7 @@
       padding: 16px 10px 24px;
     }
     .chapters {
-      width: 98px;
+      width: 120px;
       gap: 2px;
     }
     .chap-btn {
@@ -433,6 +433,8 @@
         <button class="brush-btn" data-tile="□">상자 □</button>
         <button class="brush-btn" data-tile="↻">회전 ↻</button>
         <button class="brush-btn" data-tile="▤">파쇄 ▤</button>
+        <button class="brush-btn" data-tile="⬚">동조 ⬚</button>
+        <button class="brush-btn" data-tile="◌">반동홈 ◌</button>
       </div>
       <div class="ed-group">
         <span class="ed-dim" id="dimLabel">7×5</span>
@@ -788,6 +790,42 @@ const STAGES = [
     '#.□....#',
     '###↻@□★#',
     '########'
+  ],
+
+  // === Chapter V: 신규 기믹 쇼케이스 (Stages 33 ~ 36) ===
+  // Stage 33: 동조 테두리(⬚) 튜토리얼 — 자동 잠금 현관문과 90° 우회 (최단 6수)
+  [
+    '#####',
+    '##★##',
+    '#.⬚##',
+    '##@##',
+    '#####'
+  ],
+  // Stage 34: 동조 테두리(⬚) 기본 — 외벽 없는 허공의 이중 지붕 등반 (최단 8수)
+  [
+    '#########',
+    '#...★...#',
+    '#.......#',
+    '#.......#',
+    '#...⬚...#',
+    '#..@⬚...#',
+    '#.......#',
+    '#########'
+  ],
+  // Stage 35: 반동 전용 홈(◌) 튜토리얼 — 반동으로만 열리는 도미노 다리 (최단 7수)
+  [
+    '######',
+    '#@####',
+    '#◌◌◌★#',
+    '######'
+  ],
+  // Stage 36: 반동 전용 홈(◌) 기본 — 통로와 임시 벽의 이중성 (최단 12수)
+  [
+    '#######',
+    '#..#◌.#',
+    '##◌..◌#',
+    '#★...@#',
+    '#######'
   ]
 ];
 
@@ -862,7 +900,14 @@ function playSwitchSound(type) {
 }
 
 const CHAPTER_SIZE = 8;
-const CHAPTER_LABELS = ['I', 'II', 'III', 'IV'];
+const CHAPTER_LABELS = ['I', 'II', 'III', 'IV', 'V'];
+const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
+function vecToDir(dx, dy) {
+  if (dy < 0) return 'U';
+  if (dy > 0) return 'D';
+  if (dx < 0) return 'L';
+  return 'R';
+}
 let stageIdx = 0;
 let completedStages = new Set();
 try {
@@ -882,6 +927,8 @@ let player = { x: 0, y: 0, rx: 0, ry: 0, lookX: 1, lookY: 0, sx: 1, sy: 1, spinV
 let crates = [];
 let turntables = [];
 let crackedBlocks = [];
+let resTiles = [];
+let negTiles = [];
 let crumbs = [];
 let goal = { x: 0, y: 0 };
 let keyLocked = { U: false, D: false, L: false, R: false };
@@ -920,6 +967,8 @@ function loadMapData(map) {
   crates = [];
   turntables = [];
   crackedBlocks = [];
+  resTiles = [];
+  negTiles = [];
   crumbs = [];
   keyLocked = { U: false, D: false, L: false, R: false };
   plungerAnim = { U: 0, D: 0, L: 0, R: 0 };
@@ -943,6 +992,8 @@ function loadMapData(map) {
         if (ch === '□') crates.push({ x, y, rx: x, ry: y });
         if (ch === '↻') turntables.push({ x, y, angle: 0, targetAngle: 0 });
         if (ch === '▤') crackedBlocks.push({ x, y });
+        if (ch === '⬚') resTiles.push({ x, y });
+        if (ch === '◌') negTiles.push({ x, y });
         if (ch === '★') goal = { x, y };
       }
     }
@@ -1028,6 +1079,14 @@ function spawnCrumbs(gx, gy) {
   }
 }
 
+function isStepBlocked(ax, ay, bx, by, mDir, preLock, isRebound) {
+  if (grid[by][bx] === '#') return true;
+  if (negTiles.some(n => n.x === bx && n.y === by) && !isRebound) return true;
+  if (resTiles.some(r => r.x === ax && r.y === ay) && preLock[mDir]) return true;
+  if (resTiles.some(r => r.x === bx && r.y === by) && preLock[OPP_DIR[mDir]]) return true;
+  return false;
+}
+
 function triggerKey(k) {
   if (cleared) return;
   if (editorOpen && !editorTesting) {
@@ -1048,10 +1107,12 @@ function triggerKey(k) {
     keyLocked: { ...keyLocked }
   });
 
+  const preLocked = { ...keyLocked };
   const wasLocked = keyLocked[k];
   const sign = wasLocked ? -1 : 1;
   const dx = DIRS[k].dx * sign;
   const dy = DIRS[k].dy * sign;
+  const mDir = vecToDir(dx, dy);
 
   const prevX = player.x;
   const prevY = player.y;
@@ -1077,7 +1138,7 @@ function triggerKey(k) {
   let shattered = false;
 
   const directCrackIdx = crackedBlocks.findIndex(b => b.x === nx && b.y === ny);
-  if (grid[ny][nx] === '#') {
+  if (isStepBlocked(player.x, player.y, nx, ny, mDir, preLocked, wasLocked)) {
     blocked = true;
   } else if (directCrackIdx !== -1) {
     blocked = true;
@@ -1091,7 +1152,7 @@ function triggerKey(k) {
       const by = ny + dy;
       const otherCrate = crates.find(c => c.x === bx && c.y === by);
       const beyondCrackIdx = crackedBlocks.findIndex(b => b.x === bx && b.y === by);
-      if (grid[by][bx] === '#' || otherCrate || beyondCrackIdx !== -1) {
+      if (otherCrate || beyondCrackIdx !== -1 || isStepBlocked(nx, ny, bx, by, mDir, preLocked, wasLocked)) {
         blocked = true;
       } else {
         crate.x = bx;
@@ -1279,6 +1340,34 @@ function render() {
       }
     }
   }
+
+  // 1.2) 동조 테두리(⬚) 베이스 바닥 & 반동 전용 홈(◌) 음각 바닥
+  resTiles.forEach(rt => {
+    const tx = ox + rt.x * tile;
+    const ty = oy + rt.y * tile;
+    ctx.fillStyle = '#d3ccc0';
+    rrect(tx + 2, ty + 2, tile - 4, tile - 4, 7);
+    ctx.fill();
+  });
+
+  negTiles.forEach(nt => {
+    const tx = ox + nt.x * tile;
+    const ty = oy + nt.y * tile;
+    const pad = 7;
+    // 오목하게 파인 음각 홈
+    ctx.fillStyle = '#cec7b8';
+    rrect(tx + pad, ty + pad, tile - pad * 2, tile - pad * 2, 6);
+    ctx.fill();
+
+    // 반동(코랄색)으로만 들어올 수 있음을 암시하는 점선 사각 테두리
+    ctx.save();
+    ctx.strokeStyle = 'rgba(223, 90, 67, 0.72)';
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([5, 4]);
+    rrect(tx + pad, ty + pad, tile - pad * 2, tile - pad * 2, 6);
+    ctx.stroke();
+    ctx.restore();
+  });
 
   // 1.5) 회전 발판 타일 (↻: 시계방향 90° 회전 디스크)
   turntables.forEach(t => {
@@ -1511,6 +1600,46 @@ function render() {
     ctx.fill();
   }
 
+  // 7) 동조 테두리(⬚) 상·하·좌·우 물리 경계선 벽 (캐릭터 안쪽 4변과 실시간 1:1 공명!)
+  resTiles.forEach(rt => {
+    const cx = ox + (rt.x + 0.5) * tile;
+    const cy = oy + (rt.y + 0.5) * tile;
+    const halfT = tile / 2 - 2;
+    const span = (halfT - 7) * 2;
+    const dist = halfT - 2.5;
+    const thick = 5;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(player.spinVisual);
+
+    ['R', 'D', 'L', 'U'].forEach((dirKey, idx) => {
+      const anim = plungerAnim[dirKey];
+      ctx.save();
+      ctx.rotate((Math.PI / 2) * idx);
+
+      // 비활성 상태일 때의 얇은 가이드 홈 (열려 있음)
+      ctx.fillStyle = 'rgba(43, 45, 48, 0.16)';
+      rrect(dist - 1.5, -span / 2, 3, span, 1.5);
+      ctx.fill();
+
+      // 장전 시 캐릭터 안쪽 선과 똑같이 솟아오르는 코랄-앰버 선분 벽 (막힘!)
+      if (anim > 0.02) {
+        const curSpan = span * (0.4 + 0.6 * anim);
+        ctx.globalAlpha = Math.min(1, anim * 1.15);
+        ctx.fillStyle = '#a83c20';
+        rrect(dist - thick / 2, -curSpan / 2 + 1.5, thick, curSpan, 2.5);
+        ctx.fill();
+        ctx.fillStyle = '#ff8552';
+        rrect(dist - thick / 2, -curSpan / 2 - 0.5, thick, curSpan, 2.5);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    ctx.restore();
+  });
+
   requestAnimationFrame(render);
 }
 
@@ -1546,6 +1675,8 @@ function solveStageBFS(lines, maxVis = 150000) {
   const w = lines[0].length;
   const walls = new Set();
   const turns = new Set();
+  const resSet = new Set();
+  const negSet = new Set();
   const initCracks = [];
   const initCrates = [];
   let pStart = null;
@@ -1559,12 +1690,26 @@ function solveStageBFS(lines, maxVis = 150000) {
       else if (c === '@') pStart = [x, y];
       else if (c === '★') gPos = [x, y];
       else if (c === '↻') turns.add(key);
+      else if (c === '⬚') resSet.add(key);
+      else if (c === '◌') negSet.add(key);
       else if (c === '▤') initCracks.push(key);
       else if (c === '□') initCrates.push([x, y]);
     }
   }
 
   if (!pStart || !gPos) return { status: 'incomplete' };
+
+  const order = ['U', 'D', 'L', 'R'];
+  const dirIdx = { U: 0, D: 1, L: 2, R: 3 };
+  const stepBlockedBFS = (ax, ay, bx, by, mDir, ksArr, isReb) => {
+    const aKey = `${ax},${ay}`;
+    const bKey = `${bx},${by}`;
+    if (walls.has(bKey)) return true;
+    if (negSet.has(bKey) && !isReb) return true;
+    if (resSet.has(aKey) && ksArr[dirIdx[mDir]]) return true;
+    if (resSet.has(bKey) && ksArr[dirIdx[OPP_DIR[mDir]]]) return true;
+    return false;
+  };
 
   initCracks.sort();
   const encode = (px, py, crs, cks, ks) => {
@@ -1576,7 +1721,6 @@ function solveStageBFS(lines, maxVis = 150000) {
   const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.ks)]);
   const queue = [s0];
   let head = 0;
-  const order = ['U', 'D', 'L', 'R'];
 
   while (head < queue.length) {
     const cur = queue[head++];
@@ -1590,9 +1734,11 @@ function solveStageBFS(lines, maxVis = 150000) {
     for (let i = 0; i < 4; i++) {
       const k = order[i];
       const was = cur.ks[i];
-      const sign = was ? -1 : 1;
+      const isReb = was === 1;
+      const sign = isReb ? -1 : 1;
       const dx = DIRS[k].dx * sign;
       const dy = DIRS[k].dy * sign;
+      const mDir = vecToDir(dx, dy);
       let nk = cur.ks.slice();
       nk[i] = was ? 0 : 1;
 
@@ -1606,8 +1752,8 @@ function solveStageBFS(lines, maxVis = 150000) {
       let ncrs = cur.crs;
       let ncks = cur.cks;
 
-      if (walls.has(nKey)) {
-        // 벽 충돌
+      if (stepBlockedBFS(cur.px, cur.py, nx, ny, mDir, cur.ks, isReb)) {
+        // 경계/벽 충돌
       } else {
         const ckIdx = cur.cks.indexOf(nKey);
         if (ckIdx !== -1) {
@@ -1621,9 +1767,9 @@ function solveStageBFS(lines, maxVis = 150000) {
             const bKey = `${bx},${by}`;
             if (
               bx < 0 || bx >= w || by < 0 || by >= h ||
-              walls.has(bKey) ||
               cur.cks.includes(bKey) ||
-              cur.crs.some(c => c[0] === bx && c[1] === by)
+              cur.crs.some(c => c[0] === bx && c[1] === by) ||
+              stepBlockedBFS(nx, ny, bx, by, mDir, cur.ks, isReb)
             ) {
               // 막힌 상자 충돌
             } else {
@@ -1826,7 +1972,7 @@ if (IS_LOCAL) {
   };
 
   function parseStageCode(raw) {
-    const validChars = new Set(['#', '.', '@', '★', '□', '↻', '▤']);
+    const validChars = new Set(['#', '.', '@', '★', '□', '↻', '▤', '⬚', '◌']);
     // 따옴표로 감싸진 문자열 우선 추출, 없으면 줄 단위로 파싱
     const quoted = [...raw.matchAll(/['"`]([^'"`\r\n]+)['"`]/g)].map(m => m[1].trim());
     let rowsCandidate = quoted.length >= 3
