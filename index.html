@@ -1341,32 +1341,33 @@ function render() {
     }
   }
 
-  // 1.2) 동조 테두리(⬚) 베이스 바닥 & 반동 전용 홈(◌) 음각 바닥
+  // 1.2) 동조 테두리(⬚: 스틸 블루 바닥 + 모서리 기둥) & 반동 전용 홈(◌: 청록 바닥)
   resTiles.forEach(rt => {
     const tx = ox + rt.x * tile;
     const ty = oy + rt.y * tile;
-    ctx.fillStyle = '#d3ccc0';
+    // 일반 베이지 바닥과 확실히 구분되는 차가운 스틸 블루 타일
+    ctx.fillStyle = '#c2cddb';
     rrect(tx + 2, ty + 2, tile - 4, tile - 4, 7);
+    ctx.fill();
+
+    // 중앙 작은 공명 코어 심볼 (장전된 개수가 있으면 코랄빛 점등)
+    const anyLocked = keyLocked.U || keyLocked.D || keyLocked.L || keyLocked.R;
+    ctx.fillStyle = anyLocked ? 'rgba(255, 133, 82, 0.45)' : 'rgba(43, 45, 48, 0.14)';
+    rrect(tx + tile / 2 - 5, ty + tile / 2 - 5, 10, 10, 3);
     ctx.fill();
   });
 
   negTiles.forEach(nt => {
     const tx = ox + nt.x * tile;
     const ty = oy + nt.y * tile;
-    const pad = 7;
-    // 오목하게 파인 음각 홈
-    ctx.fillStyle = '#cec7b8';
-    rrect(tx + pad, ty + pad, tile - pad * 2, tile - pad * 2, 6);
+    // 베이지 바닥·다홍 골대와 완전히 구분되는 선명한 청록(민트 제이드) 바닥
+    ctx.fillStyle = '#b9ddd9';
+    rrect(tx + 2, ty + 2, tile - 4, tile - 4, 7);
     ctx.fill();
 
-    // 반동(코랄색)으로만 들어올 수 있음을 암시하는 점선 사각 테두리
-    ctx.save();
-    ctx.strokeStyle = 'rgba(223, 90, 67, 0.72)';
-    ctx.lineWidth = 2.2;
-    ctx.setLineDash([5, 4]);
-    rrect(tx + pad, ty + pad, tile - pad * 2, tile - pad * 2, 6);
-    ctx.stroke();
-    ctx.restore();
+    ctx.fillStyle = '#a3cfca';
+    rrect(tx + 9, ty + 9, tile - 18, tile - 18, 5);
+    ctx.fill();
   });
 
   // 1.5) 회전 발판 타일 (↻: 시계방향 90° 회전 디스크)
@@ -1600,44 +1601,114 @@ function render() {
     ctx.fill();
   }
 
-  // 7) 동조 테두리(⬚) 상·하·좌·우 물리 경계선 벽 (캐릭터 안쪽 4변과 실시간 1:1 공명!)
+  // 7) 반동 전용 홈(◌) 개폐식 청록 셔터 & 동조 테두리(⬚) 개폐식 스틸 게이트
+  // 7-A) 반동 전용 홈(◌): 전진(미장전) 상태일 땐 두꺼운 청록 턱이 솟아 막고 있고,
+  //      해당 면으로 반동 진입이 가능한 장전이 켜지는 순간 턱이 열리며 진입 화살표가 나타남!
+  negTiles.forEach(nt => {
+    const cx = ox + (nt.x + 0.5) * tile;
+    const cy = oy + (nt.y + 0.5) * tile;
+    const halfT = tile / 2 - 2;
+    const playerInsideThis = (player.x === nt.x && player.y === nt.y);
+
+    ['R', 'D', 'L', 'U'].forEach((dirKey, idx) => {
+      const nx = nt.x + DIRS[dirKey].dx;
+      const ny = nt.y + DIRS[dirKey].dy;
+      // 인접 칸이 영구 벽(#)이면 그쪽 면에는 불필요한 셔터를 그리지 않음
+      if (ny < 0 || ny >= rows || nx < 0 || nx >= cols || grid[ny][nx] === '#') return;
+      // 이미 이 칸 안에 서 있을 때 일반 바닥으로 나가는 방향은 항상 열려 있으므로 숨김
+      if (playerInsideThis) return;
+
+      // 바깥에서 이 면(dirKey)을 넘어 들어오려면 OPP_DIR[dirKey] 방향 반동(= keyLocked[dirKey])이 켜져 있어야 함!
+      const openAmt = plungerAnim[dirKey]; // 0 = 막힘(턱 솟음), 1 = 반동 진입 열림!
+      const closedAmt = 1 - openAmt;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((Math.PI / 2) * idx);
+
+      const dist = halfT - 4.5;
+      const fullSpan = (halfT - 4) * 2;
+
+      if (closedAmt > 0.03) {
+        // 막혀 있을 때: 두꺼운 2.5D 다크 청록 바리케이드 턱이 입구를 가로막음
+        const curSpan = fullSpan * closedAmt;
+        ctx.fillStyle = '#184e4a';
+        rrect(dist - 4, -curSpan / 2 + 2, 8, curSpan, 3);
+        ctx.fill();
+
+        ctx.fillStyle = '#2b8a83';
+        rrect(dist - 4, -curSpan / 2 - 1, 8, curSpan, 3);
+        ctx.fill();
+      }
+
+      if (openAmt > 0.25) {
+        // 반동 진입이 열렸을 때: 안쪽(-X)으로 들어오라는 선명한 진입 셰브론 표시
+        ctx.globalAlpha = Math.min(1, (openAmt - 0.25) / 0.75);
+        ctx.strokeStyle = '#185954';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(dist + 1, -5.5);
+        ctx.lineTo(dist - 4.5, 0);
+        ctx.lineTo(dist + 1, 5.5);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    });
+  });
+
+  // 7-B) 동조 테두리(⬚): 4모서리 기둥 + 닫힌 면은 검은 벽 두께의 묵직한 게이트가 철컥 닫힘 (열린 면은 완전히 비워 통로 강조!)
   resTiles.forEach(rt => {
     const cx = ox + (rt.x + 0.5) * tile;
     const cy = oy + (rt.y + 0.5) * tile;
     const halfT = tile / 2 - 2;
-    const span = (halfT - 7) * 2;
-    const dist = halfT - 2.5;
-    const thick = 5;
+    const postSize = 8;
+    const gateSpan = (halfT - postSize + 1) * 2;
+    const dist = halfT - 4;
+    const thick = 8;
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(player.spinVisual);
 
+    // 닫힌 변에만 묵직한 다크 슬레이트+코랄 잠금 벽 렌더링 (열린 변은 완전히 뚫려 있어 한눈에 구분!)
     ['R', 'D', 'L', 'U'].forEach((dirKey, idx) => {
       const anim = plungerAnim[dirKey];
+      if (anim <= 0.02) return;
+
       ctx.save();
       ctx.rotate((Math.PI / 2) * idx);
+      const curSpan = gateSpan * (0.3 + 0.7 * anim);
+      ctx.globalAlpha = Math.min(1, anim * 1.2);
 
-      // 비활성 상태일 때의 얇은 가이드 홈 (열려 있음)
-      ctx.fillStyle = 'rgba(43, 45, 48, 0.16)';
-      rrect(dist - 1.5, -span / 2, 3, span, 1.5);
+      // 실제 벽(#)과 같은 다크 차콜 몸체로 '막힌 물리 벽'임을 즉각 전달
+      ctx.fillStyle = '#24272b';
+      rrect(dist - thick / 2, -curSpan / 2 + 1.5, thick, curSpan, 3);
       ctx.fill();
 
-      // 장전 시 캐릭터 안쪽 선과 똑같이 솟아오르는 코랄-앰버 선분 벽 (막힘!)
-      if (anim > 0.02) {
-        const curSpan = span * (0.4 + 0.6 * anim);
-        ctx.globalAlpha = Math.min(1, anim * 1.15);
-        ctx.fillStyle = '#a83c20';
-        rrect(dist - thick / 2, -curSpan / 2 + 1.5, thick, curSpan, 2.5);
-        ctx.fill();
-        ctx.fillStyle = '#ff8552';
-        rrect(dist - thick / 2, -curSpan / 2 - 0.5, thick, curSpan, 2.5);
-        ctx.fill();
-      }
+      // 상단 코랄 잠금 코어 라인 (캐릭터 안쪽 테두리와 같은 색으로 동기화 강조)
+      ctx.fillStyle = '#ff8552';
+      rrect(dist - 2, -curSpan / 2 + 2, 4, Math.max(4, curSpan - 4), 2);
+      ctx.fill();
+
       ctx.restore();
     });
 
     ctx.restore();
+
+    // 4모서리 고정 경첩 기둥 (문틀 경계를 또렷하게 잡아줌)
+    ctx.fillStyle = '#495464';
+    [
+      [-halfT, -halfT],
+      [halfT - postSize, -halfT],
+      [-halfT, halfT - postSize],
+      [halfT - postSize, halfT]
+    ].forEach(([px, py]) => {
+      rrect(cx + px, cy + py, postSize, postSize, 2.5);
+      ctx.fill();
+    });
   });
 
   requestAnimationFrame(render);
