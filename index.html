@@ -107,6 +107,25 @@
     background: #2b2d30;
   }
 
+  /* 32스테이지(최종 보스) 전용 붉은 점 표시 */
+  .dot.boss {
+    border-color: #df5a43;
+  }
+
+  .dot.boss:hover {
+    border-color: #b83723;
+  }
+
+  .dot.boss.done {
+    border-color: #df5a43;
+    background: rgba(223, 90, 67, 0.55);
+  }
+
+  .dot.boss.active {
+    border-color: #c93b2b;
+    background: #df5a43;
+  }
+
   .tools {
     width: 132px;
     display: flex;
@@ -984,6 +1003,7 @@ function renderDots() {
   for (let i = start; i < end; i++) {
     const d = document.createElement('button');
     let cls = 'dot';
+    if (i === 31) cls += ' boss';
     if (i === stageIdx) cls += ' active';
     else if (completedStages.has(i)) cls += ' done';
     d.className = cls;
