@@ -37,12 +37,47 @@
     height: 34px;
   }
 
-  .spacer { width: 84px; }
+  .chapters {
+    width: 96px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .chap-btn {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 6px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: #969086;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .chap-btn:hover {
+    color: #2b2d30;
+    background: rgba(43, 45, 48, 0.06);
+  }
+
+  .chap-btn.done {
+    color: #5c5850;
+  }
+
+  .chap-btn.active {
+    background: #dcd6cb;
+    color: #2b2d30;
+  }
 
   .dots {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 13px;
   }
 
   .dot {
@@ -73,7 +108,7 @@
   }
 
   .tools {
-    width: 84px;
+    width: 96px;
     display: flex;
     justify-content: flex-end;
     gap: 8px;
@@ -174,27 +209,31 @@
     .screen {
       padding: 16px 12px 24px;
     }
-    .spacer {
-      width: 56px;
+    .chapters {
+      width: 82px;
+      gap: 2px;
+    }
+    .chap-btn {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 4px;
+      font-size: 11px;
     }
     .tools {
-      width: 56px;
+      width: 68px;
       gap: 2px;
     }
     .dots {
-      display: grid;
-      grid-template-columns: repeat(8, auto);
-      gap: 6px 9px;
-      justify-items: center;
-      align-items: center;
+      display: flex;
+      gap: 8px;
     }
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
     }
     .dot.active {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
     }
     .bottom-spacer {
       display: none;
@@ -209,7 +248,7 @@
 
 <div class="screen">
   <div class="top-hud">
-    <div class="spacer"></div>
+    <div class="chapters" id="chapters"></div>
     <div class="dots" id="dots"></div>
     <div class="tools">
       <button class="icon-btn" id="undoBtn" title="Undo (Z)">
@@ -400,6 +439,75 @@ const STAGES = [
     '##↻..##',
     '#.@..★#',
     '#######'
+  ],
+  // === Chapter III (Stages 17 ~ 24) ===
+  // Stage 17: 상자 원격 파쇄 정식 등장 — 상자를 밀어 균열 블록 깨기 (최단 13수)
+  [
+    '#######',
+    '#▤.□▤.#',
+    '#@.#★##',
+    '#.#####',
+    '#######'
+  ],
+  // Stage 18: 무기믹 순수 기하학 2탄 — 쌍둥이 기둥 궤도 릴레이 (최단 12수)
+  [
+    '#########',
+    '#.......#',
+    '#.#.....#',
+    '#.......#',
+    '#.@#..★.#',
+    '#.......#',
+    '#########'
+  ],
+  // Stage 19: 중간 보스 — 2상자 교차 이동 릴레이 (두 상자 모두 이동 필수, 최단 17수)
+  [
+    '#######',
+    '#.★.###',
+    '#.#####',
+    '#..□.##',
+    '#.□..@#',
+    '#######'
+  ],
+  // Stage 20: 단편 반전 — 텅 빈 작은 방의 다중 회전 미스터리 (최단 11수)
+  [
+    '######',
+    '#...@#',
+    '#★...#',
+    '##↻..#',
+    '######'
+  ],
+  // Stage 21: 단편 반전 — 나란히 선 이중 균열 벽의 순서 (최단 10수)
+  [
+    '######',
+    '#....#',
+    '#.▤▤★#',
+    '#@.###',
+    '######'
+  ],
+  // Stage 22: 중간 보스 — 정면 이중 봉쇄 돌파 (최단 18수)
+  [
+    '#######',
+    '#@▤▤.★#',
+    '#.□.#.#',
+    '#...###',
+    '#######'
+  ],
+  // Stage 23: 단편 반전 — 기둥 하나와 상자 하나의 미니멀 역설 (최단 9수)
+  [
+    '######',
+    '#.#@.#',
+    '#★.□.#',
+    '#....#',
+    '######'
+  ],
+  // Stage 24: 진 최종 보스 — 더블 회전 발판(↻×2) + 상자(□) 피날레 (최단 19수)
+  [
+    '#######',
+    '#.↻...#',
+    '#.#.□.#',
+    '#..##@#',
+    '#★↻####',
+    '#######'
   ]
 ];
 
@@ -473,8 +581,20 @@ function playSwitchSound(type) {
   } catch (_) {}
 }
 
+const CHAPTER_SIZE = 8;
+const CHAPTER_LABELS = ['I', 'II', 'III'];
 let stageIdx = 0;
 let completedStages = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem('rebound_cleared_v1') || '[]');
+  if (Array.isArray(saved)) saved.forEach(n => completedStages.add(n));
+} catch (_) {}
+
+function saveProgress() {
+  try {
+    localStorage.setItem('rebound_cleared_v1', JSON.stringify([...completedStages]));
+  } catch (_) {}
+}
 let grid = [];
 let rows = 0;
 let cols = 0;
@@ -534,9 +654,34 @@ function loadStage(idx) {
 }
 
 function renderDots() {
-  const wrap = document.getElementById('dots');
-  wrap.innerHTML = '';
-  STAGES.forEach((_, i) => {
+  const chapWrap = document.getElementById('chapters');
+  const dotWrap = document.getElementById('dots');
+  const curChap = Math.floor(stageIdx / CHAPTER_SIZE);
+  const totalChaps = Math.ceil(STAGES.length / CHAPTER_SIZE);
+
+  chapWrap.innerHTML = '';
+  for (let c = 0; c < totalChaps; c++) {
+    const btn = document.createElement('button');
+    const start = c * CHAPTER_SIZE;
+    const end = Math.min(STAGES.length, start + CHAPTER_SIZE);
+    let allDone = true;
+    for (let s = start; s < end; s++) {
+      if (!completedStages.has(s)) { allDone = false; break; }
+    }
+    let cls = 'chap-btn';
+    if (c === curChap) cls += ' active';
+    else if (allDone) cls += ' done';
+    btn.className = cls;
+    btn.textContent = CHAPTER_LABELS[c] || `${c + 1}`;
+    btn.title = `${start + 1}–${end}`;
+    btn.onclick = () => loadStage(start);
+    chapWrap.appendChild(btn);
+  }
+
+  dotWrap.innerHTML = '';
+  const start = curChap * CHAPTER_SIZE;
+  const end = Math.min(STAGES.length, start + CHAPTER_SIZE);
+  for (let i = start; i < end; i++) {
     const d = document.createElement('button');
     let cls = 'dot';
     if (i === stageIdx) cls += ' active';
@@ -544,8 +689,8 @@ function renderDots() {
     d.className = cls;
     d.title = `${i + 1}`;
     d.onclick = () => loadStage(i);
-    wrap.appendChild(d);
-  });
+    dotWrap.appendChild(d);
+  }
 }
 
 function spawnCrumbs(gx, gy) {
@@ -669,6 +814,7 @@ function triggerKey(k) {
   if (player.x === goal.x && player.y === goal.y) {
     cleared = true;
     completedStages.add(stageIdx);
+    saveProgress();
     renderDots();
     playSwitchSound('win');
     setTimeout(() => {
