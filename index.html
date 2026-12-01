@@ -108,10 +108,19 @@
   }
 
   .tools {
-    width: 96px;
+    width: 116px;
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
+    gap: 6px;
+  }
+
+  .chapters {
+    width: 116px;
+  }
+
+  .icon-btn.active {
+    background: #2b2d30;
+    color: #eae5dc;
   }
 
   .icon-btn {
@@ -205,6 +214,105 @@
     pointer-events: none;
   }
 
+  /* 로컬 전용 스테이지 에디터 패널 (배포 웹에서는 노출되지 않음) */
+  .editor-panel {
+    display: none;
+    width: 100%;
+    max-width: 780px;
+    background: #dcd6cb;
+    border-radius: 12px;
+    padding: 10px 14px;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .editor-panel.open {
+    display: flex;
+  }
+
+  .ed-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ed-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .ed-btn, .brush-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid #bfb8ab;
+    background: #eae5dc;
+    color: #2b2d30;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.1s, color 0.1s, border-color 0.1s;
+  }
+
+  .ed-btn:hover, .brush-btn:hover {
+    border-color: #6e685f;
+  }
+
+  .brush-btn.active, .ed-btn.primary {
+    background: #2b2d30;
+    border-color: #2b2d30;
+    color: #faf7f2;
+  }
+
+  .ed-btn.play-active {
+    background: #2b9348;
+    border-color: #2b9348;
+    color: #fff;
+  }
+
+  .ed-dim {
+    font-weight: 700;
+    color: #4a4742;
+    padding: 0 3px;
+  }
+
+  .solver-box {
+    background: #eae5dc;
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 34px;
+  }
+
+  .solver-status {
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .solver-status.ok { color: #2b9348; }
+  .solver-status.err { color: #c9422e; }
+
+  .solver-moves {
+    flex: 1;
+    color: #4a4742;
+    font-size: 12px;
+    letter-spacing: 1px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
   @media (pointer: coarse), (max-width: 768px) {
     .screen {
       padding: 16px 12px 24px;
@@ -251,6 +359,9 @@
     <div class="chapters" id="chapters"></div>
     <div class="dots" id="dots"></div>
     <div class="tools">
+      <button class="icon-btn" id="editBtn" title="Stage Editor (Local Only)" style="display:none;">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
       <button class="icon-btn" id="undoBtn" title="Undo (Z)">
         <svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
       </button>
@@ -262,6 +373,37 @@
 
   <div class="stage-area" id="stageArea">
     <canvas id="board" width="720" height="520"></canvas>
+  </div>
+
+  <div class="editor-panel" id="editorPanel">
+    <div class="ed-row">
+      <div class="ed-group" id="brushGroup">
+        <button class="brush-btn active" data-tile="#">벽 #</button>
+        <button class="brush-btn" data-tile=".">바닥 ·</button>
+        <button class="brush-btn" data-tile="@">시작 @</button>
+        <button class="brush-btn" data-tile="★">골대 ★</button>
+        <button class="brush-btn" data-tile="□">상자 □</button>
+        <button class="brush-btn" data-tile="↻">회전 ↻</button>
+        <button class="brush-btn" data-tile="▤">파쇄 ▤</button>
+      </div>
+      <div class="ed-group">
+        <span class="ed-dim" id="dimLabel">7×5</span>
+        <button class="ed-btn" id="wMinus" title="가로 축소">W-</button>
+        <button class="ed-btn" id="wPlus" title="가로 확대">W+</button>
+        <button class="ed-btn" id="hMinus" title="세로 축소">H-</button>
+        <button class="ed-btn" id="hPlus" title="세로 확대">H+</button>
+        <button class="ed-btn" id="loadCurBtn" title="현재 스테이지 맵 가져오기">불러오기</button>
+        <button class="ed-btn" id="clearMapBtn" title="빈 방으로 초기화">초기화</button>
+        <button class="ed-btn primary" id="testPlayBtn">▶ 테스트</button>
+      </div>
+    </div>
+    <div class="solver-box">
+      <span class="solver-status" id="solverStatus">계산 중...</span>
+      <span class="solver-moves" id="solverMoves"></span>
+      <div class="ed-group">
+        <button class="ed-btn" id="copyCodeBtn">맵 코드 복사</button>
+      </div>
+    </div>
   </div>
 
   <div class="touch-pad" aria-label="Touch Controls">
@@ -311,58 +453,21 @@ const DIRS = {
 };
 
 const STAGES = [
+  // === Chapter I: 기본 규칙 & 상자(□) ===
+  // Stage 1: 기본 반동 튜토리얼 (최단 3수)
   [
     '#####',
     '#@.★#',
     '#####'
   ],
+  // Stage 2: 직교 래칫 (최단 9수)
   [
     '#######',
     '###.###',
     '#@...★#',
     '#######'
   ],
-  [
-    '######',
-    '#.□..#',
-    '#.@.★#',
-    '######'
-  ],
-  [
-    '######',
-    '#★..##',
-    '#..#@#',
-    '#..#.#',
-    '#..□.#',
-    '######'
-  ],
-  // Stage 5: 교차 수송과 2층 발판 (최단 14수)
-  [
-    '#######',
-    '#★.#..#',
-    '#..#..#',
-    '#..□.@#',
-    '#....□#',
-    '#######'
-  ],
-  // Stage 6: 90° 시계방향 회전 발판 입문 (↻, 최단 8수)
-  [
-    '########',
-    '#.....★#',
-    '####.###',
-    '#.@↻...#',
-    '########'
-  ],
-  // Stage 7: 일회용 균열 블록 입문 (▤, 최단 9수)
-  [
-    '#####',
-    '##★##',
-    '##▤##',
-    '#.@.#',
-    '#.▤.#',
-    '#####'
-  ],
-  // Stage 8: 무기믹 순수 퍼즐 — 외로운 기둥 스윙바이 (최단 10수)
+  // Stage 3: 외로운 기둥 스윙바이 (최단 10수)
   [
     '#########',
     '#.......#',
@@ -372,76 +477,38 @@ const STAGES = [
     '#.......#',
     '#########'
   ],
-  // Stage 9: 회전 발판(↻) + 상자(□) 결합 (최단 13수)
-  [
-    '#######',
-    '#.↻.@.#',
-    '#.#...#',
-    '#★..□.#',
-    '#######'
-  ],
-  // Stage 10: 균열 블록(▤) + 상자(□) 직접 타격 결합 (최단 13수)
-  [
-    '#######',
-    '###@▤##',
-    '#★▤...#',
-    '###.□.#',
-    '#######'
-  ],
-  // Stage 11: 회전 발판(↻) + 균열 블록(▤) 결합 (최단 14수)
-  [
-    '#######',
-    '#★###@#',
-    '#▤↻...#',
-    '###.▤.#',
-    '#######'
-  ],
-  // Stage 12: 더블 회전 발판(↻×2) 굴절 퍼즐 (최단 12수)
-  [
-    '#######',
-    '#.↻..★#',
-    '#...↻.#',
-    '#.@.#.#',
-    '#.##..#',
-    '#######'
-  ],
-  // Stage 13: 회전 발판(↻) + 상자(□) 심화 (최단 15수)
-  [
-    '#######',
-    '#.@↻..#',
-    '#..□..#',
-    '#..#.##',
-    '#.★#..#',
-    '#######'
-  ],
-  // Stage 14: 회전 발판(↻) + 이중 균열 블록(▤×2) 심화 (최단 16수)
-  [
-    '#######',
-    '#★##..#',
-    '#.##@.#',
-    '#.↻▤.▤#',
-    '#######'
-  ],
-  // Stage 15: 상자(□) + 이중 균열 블록(▤×2) 심화 (최단 16수)
+  // Stage 4: 상자 튜토리얼 — 반동으로 상자 밀어 길 열기 (최단 4수)
   [
     '######',
-    '#...★#',
-    '#@▤#.#',
-    '#.□..#',
-    '#...▤#',
+    '#@□..#',
+    '###★##',
     '######'
   ],
-  // Stage 16: 눈앞의 3칸 — 회전 발판(↻) + 상자(□) 대단원 (최단 18수)
+  // Stage 5: 상자 기본 — 닿지 않는 벽 연장 모루 (최단 7수)
   [
-    '#######',
-    '#....##',
-    '##.□###',
-    '##↻..##',
-    '#.@..★#',
-    '#######'
+    '######',
+    '#.□..#',
+    '#.@.★#',
+    '######'
   ],
-  // === Chapter III (Stages 17 ~ 24) ===
-  // Stage 17: 쌍둥이 상자 입문 — 두 상자를 모두 움직여 길 열기 (최단 14수)
+  // Stage 6: 상자 중급 — 기둥 하나와 상자 하나 (최단 9수)
+  [
+    '######',
+    '#.#@.#',
+    '#★.□.#',
+    '#....#',
+    '######'
+  ],
+  // Stage 7: 상자 심화 — U자 통로 4중 래칫 (최단 12수)
+  [
+    '######',
+    '#★..##',
+    '#..#@#',
+    '#..#.#',
+    '#..□.#',
+    '######'
+  ],
+  // Stage 8: Chapter I 보스 — 쌍둥이 상자 동시 활용 (최단 14수)
   [
     '#######',
     '##....#',
@@ -450,7 +517,75 @@ const STAGES = [
     '#....##',
     '#######'
   ],
-  // Stage 18: 무기믹 순수 기하학 2탄 — 쌍둥이 기둥 궤도 릴레이 (최단 12수)
+
+  // === Chapter II: 회전(↻) & 파쇄(▤) ===
+  // Stage 9: 회전 발판 튜토리얼 — 90° 방향 전환 (최단 4수)
+  [
+    '######',
+    '#...★#',
+    '####.#',
+    '#.@↻.#',
+    '######'
+  ],
+  // Stage 10: 회전 발판 기본 — 바닥 반동을 수평 추진으로 (최단 8수)
+  [
+    '########',
+    '#.....★#',
+    '####.###',
+    '#.@↻...#',
+    '########'
+  ],
+  // Stage 11: 회전 발판 중급 — 작은 방 다중 회전 미스터리 (최단 11수)
+  [
+    '######',
+    '#...@#',
+    '#★...#',
+    '##↻..#',
+    '######'
+  ],
+  // Stage 12: 회전 발판 심화 — 더블 회전 발판 2단 굴절 (최단 12수)
+  [
+    '#######',
+    '#.↻..★#',
+    '#...↻.#',
+    '#.@.#.#',
+    '#.##..#',
+    '#######'
+  ],
+  // Stage 13: 균열 블록 튜토리얼 — 부수며 반동 얻기 (최단 5수)
+  [
+    '#####',
+    '#@▤★#',
+    '#####'
+  ],
+  // Stage 14: 균열 블록 기본 — 부술 블록과 아껴둘 블록 (최단 9수)
+  [
+    '#####',
+    '##★##',
+    '##▤##',
+    '#.@.#',
+    '#.▤.#',
+    '#####'
+  ],
+  // Stage 15: 균열 블록 중급 — 나란히 선 이중 균열 벽 (최단 10수)
+  [
+    '######',
+    '#....#',
+    '#.▤▤★#',
+    '#@.###',
+    '######'
+  ],
+  // Stage 16: Chapter II 보스 — 회전 발판 + 균열 블록 결합 (최단 14수)
+  [
+    '#######',
+    '#★###@#',
+    '#▤↻...#',
+    '###.▤.#',
+    '#######'
+  ],
+
+  // === Chapter III: 응용 챕터 ===
+  // Stage 17: 무기믹 응용 — 쌍둥이 기둥 궤도 릴레이 (최단 12수)
   [
     '#########',
     '#.......#',
@@ -460,7 +595,40 @@ const STAGES = [
     '#.......#',
     '#########'
   ],
-  // Stage 19: 중간 보스 — 2상자 교차 이동 릴레이 (두 상자 모두 이동 필수, 최단 17수)
+  // Stage 18: 회전 + 상자 응용 (최단 13수)
+  [
+    '#######',
+    '#.↻.@.#',
+    '#.#...#',
+    '#★..□.#',
+    '#######'
+  ],
+  // Stage 19: 파쇄 + 상자 응용 (최단 13수)
+  [
+    '#######',
+    '###@▤##',
+    '#★▤...#',
+    '###.□.#',
+    '#######'
+  ],
+  // Stage 20: 회전 + 이중 파쇄 응용 (최단 16수)
+  [
+    '#######',
+    '#★##..#',
+    '#.##@.#',
+    '#.↻▤.▤#',
+    '#######'
+  ],
+  // Stage 21: 상자 + 이중 파쇄 응용 (최단 16수)
+  [
+    '######',
+    '#...★#',
+    '#@▤#.#',
+    '#.□..#',
+    '#...▤#',
+    '######'
+  ],
+  // Stage 22: 2상자 교차 이동 보스 (최단 17수)
   [
     '#######',
     '#.★.###',
@@ -469,39 +637,16 @@ const STAGES = [
     '#.□..@#',
     '#######'
   ],
-  // Stage 20: 단편 반전 — 텅 빈 작은 방의 다중 회전 미스터리 (최단 11수)
-  [
-    '######',
-    '#...@#',
-    '#★...#',
-    '##↻..#',
-    '######'
-  ],
-  // Stage 21: 단편 반전 — 나란히 선 이중 균열 벽의 순서 (최단 10수)
-  [
-    '######',
-    '#....#',
-    '#.▤▤★#',
-    '#@.###',
-    '######'
-  ],
-  // Stage 22: 중간 보스 — 정면 이중 봉쇄 돌파 (최단 18수)
+  // Stage 23: 눈앞의 3칸 — 회전 + 상자 보스 (최단 18수)
   [
     '#######',
-    '#@▤▤.★#',
-    '#.□.#.#',
-    '#...###',
+    '#....##',
+    '##.□###',
+    '##↻..##',
+    '#.@..★#',
     '#######'
   ],
-  // Stage 23: 단편 반전 — 기둥 하나와 상자 하나의 미니멀 역설 (최단 9수)
-  [
-    '######',
-    '#.#@.#',
-    '#★.□.#',
-    '#....#',
-    '######'
-  ],
-  // Stage 24: 진 최종 보스 — 더블 회전 발판(↻×2) + 상자(□) 피날레 (최단 19수)
+  // Stage 24: 진 최종 보스 — 더블 회전 + 상자 피날레 (최단 19수)
   [
     '#######',
     '#.↻...#',
@@ -615,9 +760,26 @@ let clearAnim = 0;
 let bumpOffset = { x: 0, y: 0 };
 let tick = 0;
 
-function loadStage(idx) {
-  stageIdx = idx;
-  const map = STAGES[idx];
+let editorOpen = false;
+let editorTesting = false;
+let currentBrush = '#';
+let editorMap = [
+  '#######',
+  '#.....#',
+  '#.@.★.#',
+  '#.....#',
+  '#######'
+];
+let isPainting = false;
+
+const IS_LOCAL =
+  window.location.protocol === 'file:' ||
+  window.location.hostname === 'localhost' ||
+  window.location.hostname === '127.0.0.1' ||
+  window.location.hostname === '[::1]' ||
+  window.location.hostname === '';
+
+function loadMapData(map) {
   rows = map.length;
   cols = map[0].length;
   grid = [];
@@ -632,6 +794,8 @@ function loadStage(idx) {
   cleared = false;
   clearAnim = 0;
   bumpOffset = { x: 0, y: 0 };
+  player = { x: -10, y: -10, rx: -10, ry: -10, lookX: 1, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
+  goal = { x: -10, y: -10 };
 
   for (let y = 0; y < rows; y++) {
     const r = [];
@@ -650,8 +814,28 @@ function loadStage(idx) {
     }
     grid.push(r);
   }
+}
 
+function loadStage(idx) {
+  if (editorOpen) {
+    editorOpen = false;
+    editorTesting = false;
+    document.getElementById('editorPanel').classList.remove('open');
+    document.getElementById('editBtn').classList.remove('active');
+    syncTestBtn();
+    setTimeout(resizeCanvas, 0);
+  }
+  stageIdx = idx;
+  loadMapData(STAGES[idx]);
   renderDots();
+}
+
+function resetCurrent() {
+  if (editorOpen) {
+    loadMapData(editorMap);
+  } else {
+    loadStage(stageIdx);
+  }
 }
 
 function renderDots() {
@@ -711,6 +895,12 @@ function spawnCrumbs(gx, gy) {
 
 function triggerKey(k) {
   if (cleared) return;
+  if (editorOpen && !editorTesting) {
+    editorTesting = true;
+    loadMapData(editorMap);
+    syncTestBtn();
+  }
+  if (player.x < 0 || goal.x < 0) return;
 
   history.push({
     px: player.x,
@@ -809,15 +999,17 @@ function triggerKey(k) {
 
   if (player.x === goal.x && player.y === goal.y) {
     cleared = true;
-    completedStages.add(stageIdx);
-    saveProgress();
-    renderDots();
     playSwitchSound('win');
-    setTimeout(() => {
-      if (cleared && stageIdx + 1 < STAGES.length) {
-        loadStage(stageIdx + 1);
-      }
-    }, 950);
+    if (!editorOpen) {
+      completedStages.add(stageIdx);
+      saveProgress();
+      renderDots();
+      setTimeout(() => {
+        if (cleared && !editorOpen && stageIdx + 1 < STAGES.length) {
+          loadStage(stageIdx + 1);
+        }
+      }, 950);
+    }
   }
 }
 
@@ -1198,7 +1390,7 @@ window.addEventListener('keydown', e => {
   else if (e.code === 'KeyA' || e.code === 'ArrowLeft') triggerKey('L');
   else if (e.code === 'KeyD' || e.code === 'ArrowRight') triggerKey('R');
   else if (e.code === 'KeyZ' || e.code === 'Backspace') undo();
-  else if (e.code === 'KeyR') loadStage(stageIdx);
+  else if (e.code === 'KeyR') resetCurrent();
 });
 
 document.querySelectorAll('.touch-btn').forEach(btn => {
@@ -1208,8 +1400,328 @@ document.querySelectorAll('.touch-btn').forEach(btn => {
   });
 });
 
+// === 로컬 전용 스테이지 에디터 & 내장 BFS 최단 수순 계산기 ===
+const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
+
+function solveStageBFS(lines, maxVis = 60000) {
+  const h = lines.length;
+  const w = lines[0].length;
+  const walls = new Set();
+  const turns = new Set();
+  const initCracks = [];
+  const initCrates = [];
+  let pStart = null;
+  let gPos = null;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = lines[y][x];
+      const key = `${x},${y}`;
+      if (c === '#') walls.add(key);
+      else if (c === '@') pStart = [x, y];
+      else if (c === '★') gPos = [x, y];
+      else if (c === '↻') turns.add(key);
+      else if (c === '▤') initCracks.push(key);
+      else if (c === '□') initCrates.push([x, y]);
+    }
+  }
+
+  if (!pStart || !gPos) return { status: 'incomplete' };
+
+  initCracks.sort();
+  const encode = (px, py, crs, cks, ks) => {
+    const crStr = crs.map(c => `${c[0]},${c[1]}`).sort().join(';');
+    return `${px},${py}|${crStr}|${cks.join(';')}|${ks[0]}${ks[1]}${ks[2]}${ks[3]}`;
+  };
+
+  const s0 = { px: pStart[0], py: pStart[1], crs: initCrates, cks: initCracks, ks: [0, 0, 0, 0], path: [] };
+  const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.ks)]);
+  const queue = [s0];
+  let head = 0;
+  const order = ['U', 'D', 'L', 'R'];
+
+  while (head < queue.length) {
+    const cur = queue[head++];
+    if (cur.px === gPos[0] && cur.py === gPos[1]) {
+      return { status: 'solved', moves: cur.path.length, path: cur.path };
+    }
+    if (vis.size > maxVis) {
+      return { status: 'overflow' };
+    }
+
+    for (let i = 0; i < 4; i++) {
+      const k = order[i];
+      const was = cur.ks[i];
+      const sign = was ? -1 : 1;
+      const dx = DIRS[k].dx * sign;
+      const dy = DIRS[k].dy * sign;
+      let nk = cur.ks.slice();
+      nk[i] = was ? 0 : 1;
+
+      const nx = cur.px + dx;
+      const ny = cur.py + dy;
+      if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
+      const nKey = `${nx},${ny}`;
+
+      let npx = cur.px;
+      let npy = cur.py;
+      let ncrs = cur.crs;
+      let ncks = cur.cks;
+
+      if (walls.has(nKey)) {
+        // 벽 충돌
+      } else {
+        const ckIdx = cur.cks.indexOf(nKey);
+        if (ckIdx !== -1) {
+          ncks = cur.cks.slice();
+          ncks.splice(ckIdx, 1);
+        } else {
+          const crIdx = cur.crs.findIndex(c => c[0] === nx && c[1] === ny);
+          if (crIdx !== -1) {
+            const bx = nx + dx;
+            const by = ny + dy;
+            const bKey = `${bx},${by}`;
+            if (
+              bx < 0 || bx >= w || by < 0 || by >= h ||
+              walls.has(bKey) ||
+              cur.cks.includes(bKey) ||
+              cur.crs.some(c => c[0] === bx && c[1] === by)
+            ) {
+              // 막힌 상자 충돌
+            } else {
+              ncrs = cur.crs.map((c, idx) => (idx === crIdx ? [bx, by] : c));
+              npx = nx;
+              npy = ny;
+            }
+          } else {
+            npx = nx;
+            npy = ny;
+          }
+        }
+      }
+
+      if ((npx !== cur.px || npy !== cur.py) && turns.has(`${npx},${npy}`)) {
+        const [u, d, l, r] = nk;
+        nk = [l, r, d, u];
+      }
+
+      const sig = encode(npx, npy, ncrs, ncks, nk);
+      if (!vis.has(sig)) {
+        vis.add(sig);
+        queue.push({ px: npx, py: npy, crs: ncrs, cks: ncks, ks: nk, path: cur.path.concat(k) });
+      }
+    }
+  }
+
+  return { status: 'impossible' };
+}
+
+function updateSolverDisplay() {
+  if (!editorOpen) return;
+  document.getElementById('dimLabel').textContent = `${editorMap[0].length}×${editorMap.length}`;
+  const statusEl = document.getElementById('solverStatus');
+  const movesEl = document.getElementById('solverMoves');
+  const res = solveStageBFS(editorMap);
+
+  if (res.status === 'incomplete') {
+    statusEl.className = 'solver-status err';
+    statusEl.textContent = '시작(@)·골대(★) 필요';
+    movesEl.textContent = '';
+  } else if (res.status === 'impossible') {
+    statusEl.className = 'solver-status err';
+    statusEl.textContent = '클리어 불가';
+    movesEl.textContent = '도달 가능한 경로가 없습니다';
+  } else if (res.status === 'overflow') {
+    statusEl.className = 'solver-status err';
+    statusEl.textContent = '탐색 한도 초과';
+    movesEl.textContent = '상태 공간이 너무 큽니다';
+  } else {
+    statusEl.className = 'solver-status ok';
+    statusEl.textContent = `최단 ${res.moves}수`;
+    movesEl.textContent = res.path.map(k => ARROW_SYM[k]).join(' ');
+  }
+}
+
+function syncTestBtn() {
+  const btn = document.getElementById('testPlayBtn');
+  if (!btn) return;
+  if (editorTesting) {
+    btn.textContent = '✎ 편집 복귀';
+    btn.classList.add('play-active');
+  } else {
+    btn.textContent = '▶ 테스트';
+    btn.classList.remove('play-active');
+  }
+}
+
+function resizeEditorGrid(dw, dh) {
+  const oldH = editorMap.length;
+  const oldW = editorMap[0].length;
+  const newW = Math.max(5, Math.min(11, oldW + dw));
+  const newH = Math.max(3, Math.min(9, oldH + dh));
+  if (newW === oldW && newH === oldH) return;
+
+  const next = [];
+  for (let y = 0; y < newH; y++) {
+    let row = '';
+    for (let x = 0; x < newW; x++) {
+      if (x === 0 || x === newW - 1 || y === 0 || y === newH - 1) {
+        row += '#';
+      } else if (y < oldH - 1 && x < oldW - 1) {
+        row += editorMap[y][x];
+      } else {
+        row += '.';
+      }
+    }
+    next.push(row);
+  }
+  editorMap = next;
+  editorTesting = false;
+  syncTestBtn();
+  loadMapData(editorMap);
+  updateSolverDisplay();
+}
+
+function paintAtClientPos(clientX, clientY, erase = false) {
+  if (!editorOpen) return;
+  if (editorTesting) {
+    editorTesting = false;
+    syncTestBtn();
+    loadMapData(editorMap);
+  }
+
+  const rect = canvas.getBoundingClientRect();
+  const mx = clientX - rect.left;
+  const my = clientY - rect.top;
+  const tile = Math.min(Math.floor((viewW - 24) / cols), Math.floor((viewH - 24) / rows), 78);
+  const ox = Math.floor((viewW - cols * tile) / 2);
+  const oy = Math.floor((viewH - rows * tile) / 2);
+
+  const gx = Math.floor((mx - ox) / tile);
+  const gy = Math.floor((my - oy) / tile);
+  if (gx <= 0 || gx >= cols - 1 || gy <= 0 || gy >= rows - 1) return;
+
+  const ch = erase ? '.' : currentBrush;
+  if (editorMap[gy][gx] === ch) return;
+
+  const rowsArr = editorMap.map(r => r.split(''));
+  if (ch === '@' || ch === '★') {
+    for (let y = 1; y < rows - 1; y++) {
+      for (let x = 1; x < cols - 1; x++) {
+        if (rowsArr[y][x] === ch) rowsArr[y][x] = '.';
+      }
+    }
+  }
+  rowsArr[gy][gx] = ch;
+  editorMap = rowsArr.map(r => r.join(''));
+  loadMapData(editorMap);
+}
+
+if (IS_LOCAL) {
+  const editBtn = document.getElementById('editBtn');
+  const editorPanel = document.getElementById('editorPanel');
+  editBtn.style.display = 'flex';
+
+  editBtn.onclick = () => {
+    editorOpen = !editorOpen;
+    editorTesting = false;
+    editBtn.classList.toggle('active', editorOpen);
+    editorPanel.classList.toggle('open', editorOpen);
+    syncTestBtn();
+    setTimeout(resizeCanvas, 0);
+    if (editorOpen) {
+      loadMapData(editorMap);
+      updateSolverDisplay();
+    } else {
+      loadStage(stageIdx);
+    }
+  };
+
+  document.querySelectorAll('.brush-btn').forEach(btn => {
+    btn.onclick = () => {
+      currentBrush = btn.dataset.tile;
+      document.querySelectorAll('.brush-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (editorTesting) {
+        editorTesting = false;
+        syncTestBtn();
+        loadMapData(editorMap);
+      }
+    };
+  });
+
+  document.getElementById('wMinus').onclick = () => resizeEditorGrid(-1, 0);
+  document.getElementById('wPlus').onclick = () => resizeEditorGrid(1, 0);
+  document.getElementById('hMinus').onclick = () => resizeEditorGrid(0, -1);
+  document.getElementById('hPlus').onclick = () => resizeEditorGrid(0, 1);
+
+  document.getElementById('loadCurBtn').onclick = () => {
+    editorMap = STAGES[stageIdx].slice();
+    editorTesting = false;
+    syncTestBtn();
+    loadMapData(editorMap);
+    updateSolverDisplay();
+  };
+
+  document.getElementById('clearMapBtn').onclick = () => {
+    const h = editorMap.length;
+    const w = editorMap[0].length;
+    editorMap = Array.from({ length: h }, (_, y) =>
+      Array.from({ length: w }, (_, x) =>
+        x === 0 || x === w - 1 || y === 0 || y === h - 1 ? '#' : '.'
+      ).join('')
+    );
+    const rMid = Math.floor(h / 2);
+    const arr = editorMap.map(r => r.split(''));
+    arr[rMid][1] = '@';
+    arr[rMid][w - 2] = '★';
+    editorMap = arr.map(r => r.join(''));
+    editorTesting = false;
+    syncTestBtn();
+    loadMapData(editorMap);
+    updateSolverDisplay();
+  };
+
+  document.getElementById('testPlayBtn').onclick = () => {
+    editorTesting = !editorTesting;
+    syncTestBtn();
+    loadMapData(editorMap);
+  };
+
+  document.getElementById('copyCodeBtn').onclick = async () => {
+    const code = '[\n' + editorMap.map(r => `    '${r}'`).join(',\n') + '\n  ]';
+    try {
+      await navigator.clipboard.writeText(code);
+      const btn = document.getElementById('copyCodeBtn');
+      const prev = btn.textContent;
+      btn.textContent = '복사됨!';
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    } catch (_) {}
+  };
+
+  canvas.addEventListener('contextmenu', e => {
+    if (editorOpen) e.preventDefault();
+  });
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!editorOpen) return;
+    isPainting = true;
+    paintAtClientPos(e.clientX, e.clientY, e.button === 2);
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (!editorOpen || !isPainting) return;
+    paintAtClientPos(e.clientX, e.clientY, e.buttons === 2);
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (!editorOpen || !isPainting) return;
+    isPainting = false;
+    updateSolverDisplay();
+  });
+}
+
 document.getElementById('undoBtn').onclick = undo;
-document.getElementById('resetBtn').onclick = () => loadStage(stageIdx);
+document.getElementById('resetBtn').onclick = resetCurrent;
 
 resizeCanvas();
 loadStage(0);
