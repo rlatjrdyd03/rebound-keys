@@ -790,9 +790,11 @@ const STAGES = [
     '#.□....#',
     '###↻@□★#',
     '########'
-  ],
+  ]
+];
 
-  // === Chapter V: 신규 기믹 쇼케이스 (Stages 33 ~ 36) ===
+// 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 Chapter V 쇼케이스 맵
+const LOCAL_EXTRA_STAGES = [
   // Stage 33: 동조 테두리(⬚) 튜토리얼 — 자동 잠금 현관문과 90° 우회 (최단 6수)
   [
     '#####',
@@ -959,6 +961,10 @@ const IS_LOCAL =
   window.location.hostname === '127.0.0.1' ||
   window.location.hostname === '[::1]' ||
   window.location.hostname === '';
+
+if (IS_LOCAL) {
+  STAGES.push(...LOCAL_EXTRA_STAGES);
+}
 
 function loadMapData(map) {
   rows = map.length;
