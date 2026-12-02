@@ -893,6 +893,17 @@ const STAGES = [
     '#.□....#',
     '###↻@□★#',
     '########'
+  ],
+
+  // === Chapter EX: 번외 챌린지 (Stage 41) ===
+  // Stage 41: 번외 — 2상자 + 1회전판 34수 대장정 (최단 34수)
+  [
+    '#######',
+    '#...□.#',
+    '##...↻#',
+    '#★.□@.#',
+    '##....#',
+    '#######'
   ]
 ];
 
@@ -1004,14 +1015,21 @@ function playSwitchSound(type) {
   } catch (_) {}
 }
 
-const CHAPTER_SIZE = 8;
-const CHAPTER_LABELS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const CHAPTER_DEFS = [
+  { label: 'I', start: 0, end: 8 },
+  { label: 'II', start: 8, end: 16 },
+  { label: 'III', start: 16, end: 24 },
+  { label: 'IV', start: 24, end: 32 },
+  { label: 'V', start: 32, end: 40 },
+  { label: 'EX', start: 40, end: 41 }
+];
 const STAGE_PARS = [
   3, 6, 8, 9, 10, 10, 10, 16,
   4, 7, 9, 12, 13, 14, 14, 20,
   5, 9, 10, 11, 13, 16, 17, 18,
   4, 8, 11, 12, 14, 14, 18, 19,
-  17, 17, 19, 20, 20, 24, 26, 30
+  17, 17, 19, 20, 20, 24, 26, 30,
+  34
 ];
 const LOCAL_EXTRA_PARS = [6, 8, 7, 12];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
@@ -1078,8 +1096,10 @@ const IS_LOCAL =
   window.location.hostname === '';
 
 if (IS_LOCAL) {
+  const labStart = STAGES.length;
   STAGES.push(...LOCAL_EXTRA_STAGES);
   STAGE_PARS.push(...LOCAL_EXTRA_PARS);
+  CHAPTER_DEFS.push({ label: 'LAB', start: labStart, end: STAGES.length });
 }
 
 function updateParCounter() {
@@ -1168,14 +1188,13 @@ function resetCurrent() {
 function renderDots() {
   const chapWrap = document.getElementById('chapters');
   const dotWrap = document.getElementById('dots');
-  const curChap = Math.floor(stageIdx / CHAPTER_SIZE);
-  const totalChaps = Math.ceil(STAGES.length / CHAPTER_SIZE);
+  const curChap = Math.max(0, CHAPTER_DEFS.findIndex(ch => stageIdx >= ch.start && stageIdx < ch.end));
 
   chapWrap.innerHTML = '';
-  for (let c = 0; c < totalChaps; c++) {
+  CHAPTER_DEFS.forEach((ch, c) => {
     const btn = document.createElement('button');
-    const start = c * CHAPTER_SIZE;
-    const end = Math.min(STAGES.length, start + CHAPTER_SIZE);
+    const start = ch.start;
+    const end = Math.min(STAGES.length, ch.end);
     let allDone = true;
     for (let s = start; s < end; s++) {
       if (!completedStages.has(s)) { allDone = false; break; }
@@ -1184,15 +1203,16 @@ function renderDots() {
     if (c === curChap) cls += ' active';
     else if (allDone) cls += ' done';
     btn.className = cls;
-    btn.textContent = CHAPTER_LABELS[c] || `${c + 1}`;
-    btn.title = `${start + 1}–${end}`;
+    btn.textContent = ch.label;
+    btn.title = end - start === 1 ? `${start + 1}` : `${start + 1}–${end}`;
     btn.onclick = () => loadStage(start);
     chapWrap.appendChild(btn);
-  }
+  });
 
   dotWrap.innerHTML = '';
-  const start = curChap * CHAPTER_SIZE;
-  const end = Math.min(STAGES.length, start + CHAPTER_SIZE);
+  const activeChap = CHAPTER_DEFS[curChap];
+  const start = activeChap.start;
+  const end = Math.min(STAGES.length, activeChap.end);
   for (let i = start; i < end; i++) {
     const d = document.createElement('button');
     let cls = 'dot';
