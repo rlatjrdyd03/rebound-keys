@@ -117,7 +117,7 @@
     background: #2b2d30;
   }
 
-  /* 32스테이지(최종 보스) 전용 붉은 점 표시 */
+  /* 40스테이지(최종 보스) 전용 붉은 점 표시 */
   .dot.boss {
     border-color: #df5a43;
   }
@@ -1591,11 +1591,14 @@ function render() {
 
     ctx.rotate(t.angle);
     ctx.strokeStyle = '#5c5850';
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = Math.max(1.5, 2.4 * s);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
     const arcR = discR * 0.55;
+    const tipW = Math.max(2.2, 3.8 * s);
+    const tipH = Math.max(1.9, 3.2 * s);
+    const tipTip = Math.max(0.5, 0.8 * s);
     // 시계방향 호 + 화살촉 두 쌍으로 회전판임을 직관적으로 표현
     [0, Math.PI].forEach(base => {
       ctx.beginPath();
@@ -1609,9 +1612,9 @@ function render() {
       ctx.translate(ax, ay);
       ctx.rotate(tipAngle + Math.PI / 2);
       ctx.beginPath();
-      ctx.moveTo(-3.8, -3.2);
-      ctx.lineTo(0, 0.8);
-      ctx.lineTo(3.8, -3.2);
+      ctx.moveTo(-tipW, -tipH);
+      ctx.lineTo(0, tipTip);
+      ctx.lineTo(tipW, -tipH);
       ctx.stroke();
       ctx.restore();
     });
@@ -1627,11 +1630,11 @@ function render() {
     const inner = tile * 0.24;
 
     ctx.fillStyle = '#df5a43';
-    rrect(gx - outer / 2, gy - outer / 2, outer, outer, 7);
+    rrect(gx - outer / 2, gy - outer / 2, outer, outer, Math.max(3, 7 * s));
     ctx.fill();
 
     ctx.fillStyle = '#ddd7cb';
-    rrect(gx - inner / 2, gy - inner / 2, inner, inner, 3.5);
+    rrect(gx - inner / 2, gy - inner / 2, inner, inner, Math.max(1.5, 3.5 * s));
     ctx.fill();
   }
 
