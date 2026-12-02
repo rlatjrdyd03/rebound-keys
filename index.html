@@ -244,6 +244,9 @@
     justify-content: center;
     cursor: pointer;
     touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .touch-btn:active {
@@ -560,416 +563,557 @@ const DIRS = {
 const STAGES = [
   // === Chapter I: 순수 반동 입문 (Stages 1 ~ 8, 기믹 없음) ===
   // Stage 1: 기본 반동 튜토리얼 (최단 3수)
-  [
-    '#####',
-    '#@.★#',
-    '#####'
-  ],
+  {
+    par: 3,
+    map: [
+      '#####',
+      '#@.★#',
+      '#####'
+    ]
+  },
   // Stage 2: 자작 11번 — 계단 S자 입문 (최단 6수)
-  [
-    '######',
-    '##..★#',
-    '#@..##',
-    '######'
-  ],
+  {
+    par: 6,
+    map: [
+      '######',
+      '##..★#',
+      '#@..##',
+      '######'
+    ]
+  },
   // Stage 3: 자작 15번 — 하단 돌출 포켓 (최단 8수)
-  [
-    '######',
-    '##..★#',
-    '##...#',
-    '#@...#',
-    '##.###',
-    '######'
-  ],
+  {
+    par: 8,
+    map: [
+      '######',
+      '##..★#',
+      '##...#',
+      '#@...#',
+      '##.###',
+      '######'
+    ]
+  },
   // Stage 4: 직교 래칫 (최단 9수)
-  [
-    '#######',
-    '###.###',
-    '#@...★#',
-    '#######'
-  ],
+  {
+    par: 9,
+    map: [
+      '#######',
+      '###.###',
+      '#@...★#',
+      '#######'
+    ]
+  },
   // Stage 5: 자작 9번 — 계단턱 수평 재충전 (최단 10수)
-  [
-    '#######',
-    '#@.#★.#',
-    '#.....#',
-    '##....#',
-    '#######'
-  ],
+  {
+    par: 10,
+    map: [
+      '#######',
+      '#@.#★.#',
+      '#.....#',
+      '##....#',
+      '#######'
+    ]
+  },
   // Stage 6: 자작 12번 — 중앙 기둥 양면 활용 (최단 10수)
-  [
-    '######',
-    '#...★#',
-    '#....#',
-    '#@#..#',
-    '##...#',
-    '######'
-  ],
+  {
+    par: 10,
+    map: [
+      '######',
+      '#...★#',
+      '#....#',
+      '#@#..#',
+      '##...#',
+      '######'
+    ]
+  },
   // Stage 7: 외로운 기둥 스윙바이 — 우측 출발 좌상단 역공략 (최단 10수)
-  [
-    '#######',
-    '#★.#..#',
-    '#....@#',
-    '#....##',
-    '#######'
-  ],
+  {
+    par: 10,
+    map: [
+      '#######',
+      '#★.#..#',
+      '#....@#',
+      '#....##',
+      '#######'
+    ]
+  },
   // Stage 8: Chapter I 보스 (자작 6번) — 대칭 5기둥 격자 (최단 16수)
-  [
-    '#######',
-    '#.....#',
-    '#.#.#.#',
-    '#@.#.★#',
-    '#.#.#.#',
-    '#.....#',
-    '#######'
-  ],
+  {
+    par: 16,
+    map: [
+      '#######',
+      '#.....#',
+      '#.#.#.#',
+      '#@.#.★#',
+      '#.#.#.#',
+      '#.....#',
+      '#######'
+    ]
+  },
 
   // === Chapter II: 상자(□) 마스터 (Stages 9 ~ 16) ===
   // Stage 9: 상자 튜토리얼 — 반동으로 상자 밀어 길 열기 (최단 4수)
-  [
-    '######',
-    '#@□..#',
-    '###★##',
-    '######'
-  ],
+  {
+    par: 4,
+    map: [
+      '######',
+      '#@□..#',
+      '###★##',
+      '######'
+    ]
+  },
   // Stage 10: 상자 기본 — 닿지 않는 벽 연장 모루 (최단 7수)
-  [
-    '######',
-    '#.□..#',
-    '#.@.★#',
-    '######'
-  ],
+  {
+    par: 7,
+    map: [
+      '######',
+      '#.□..#',
+      '#.@.★#',
+      '######'
+    ]
+  },
   // Stage 11: 상자 중급 — 기둥 하나와 상자 하나 (최단 9수)
-  [
-    '######',
-    '#.#@.#',
-    '#★.□.#',
-    '#....#',
-    '######'
-  ],
+  {
+    par: 9,
+    map: [
+      '######',
+      '#.#@.#',
+      '#★.□.#',
+      '#....#',
+      '######'
+    ]
+  },
   // Stage 12: 상자 심화 — U자 통로 4중 래칫 (최단 12수)
-  [
-    '######',
-    '#★..##',
-    '#..#@#',
-    '#..#.#',
-    '#..□.#',
-    '######'
-  ],
+  {
+    par: 12,
+    map: [
+      '######',
+      '#★..##',
+      '#..#@#',
+      '#..#.#',
+      '#..□.#',
+      '######'
+    ]
+  },
   // Stage 13: 자작 14번 — 나란히 선 2상자와 골목 (최단 13수)
-  [
-    '######',
-    '##.#.#',
-    '#....#',
-    '#@.□□#',
-    '#.#★.#',
-    '######'
-  ],
+  {
+    par: 13,
+    map: [
+      '######',
+      '##.#.#',
+      '#....#',
+      '#@.□□#',
+      '#.#★.#',
+      '######'
+    ]
+  },
   // Stage 14: 자작 13번 — 대각선 2상자 교차 모루 (최단 14수)
-  [
-    '######',
-    '#...★#',
-    '#.□..#',
-    '#..□.#',
-    '#@...#',
-    '######'
-  ],
+  {
+    par: 14,
+    map: [
+      '######',
+      '#...★#',
+      '#.□..#',
+      '#..□.#',
+      '#@...#',
+      '######'
+    ]
+  },
   // Stage 15: 쌍둥이 상자 동시 활용 (최단 14수)
-  [
-    '#######',
-    '##....#',
-    '#...□.#',
-    '#★#□@.#',
-    '#....##',
-    '#######'
-  ],
+  {
+    par: 14,
+    map: [
+      '#######',
+      '##....#',
+      '#...□.#',
+      '#★#□@.#',
+      '#....##',
+      '#######'
+    ]
+  },
   // Stage 16: Chapter II 보스 (자작 8번) — 3상자 계단형 천장 모루 (최단 20수)
-  [
-    '#######',
-    '#..□.★#',
-    '#.□...#',
-    '#@.□..#',
-    '#######'
-  ],
+  {
+    par: 20,
+    map: [
+      '#######',
+      '#..□.★#',
+      '#.□...#',
+      '#@.□..#',
+      '#######'
+    ]
+  },
 
   // === Chapter III: 파쇄(▤) 등장 (Stages 17 ~ 24, 회전 없음) ===
   // Stage 17: 균열 블록 튜토리얼 — 부수며 반동 얻기 (최단 5수)
-  [
-    '#####',
-    '#@▤★#',
-    '#####'
-  ],
+  {
+    par: 5,
+    map: [
+      '#####',
+      '#@▤★#',
+      '#####'
+    ]
+  },
   // Stage 18: 균열 블록 기본 — 부술 블록과 아껴둘 블록 (최단 9수)
-  [
-    '#####',
-    '##★##',
-    '##▤##',
-    '#.@.#',
-    '#.▤.#',
-    '#####'
-  ],
+  {
+    par: 9,
+    map: [
+      '#####',
+      '##★##',
+      '##▤##',
+      '#.@.#',
+      '#.▤.#',
+      '#####'
+    ]
+  },
   // Stage 19: 균열 블록 중급 — 나란히 선 이중 균열 벽 (최단 10수)
-  [
-    '######',
-    '#....#',
-    '#.▤▤★#',
-    '#@.###',
-    '######'
-  ],
+  {
+    par: 10,
+    map: [
+      '######',
+      '#....#',
+      '#.▤▤★#',
+      '#@.###',
+      '######'
+    ]
+  },
   // Stage 20: 미끼 기믹 함정 — 눈앞의 상자·균열 블록을 둘 다 무시해야 풀리는 방 (최단 11수)
-  [
-    '#######',
-    '#.....#',
-    '#★..#.#',
-    '##.▤□@#',
-    '#######'
-  ],
+  {
+    par: 11,
+    map: [
+      '#######',
+      '#.....#',
+      '#★..#.#',
+      '##.▤□@#',
+      '#######'
+    ]
+  },
   // Stage 21: 파쇄 + 상자 응용 (최단 13수)
-  [
-    '#######',
-    '###@▤##',
-    '#★▤...#',
-    '###.□.#',
-    '#######'
-  ],
+  {
+    par: 13,
+    map: [
+      '#######',
+      '###@▤##',
+      '#★▤...#',
+      '###.□.#',
+      '#######'
+    ]
+  },
   // Stage 22: 파쇄 + 상자 중상급 — 우하단 이중 균열과 상자 모루 (최단 16수)
-  [
-    '#######',
-    '#..#.##',
-    '#★.#□@#',
-    '#..#..#',
-    '#...▤▤#',
-    '#######'
-  ],
+  {
+    par: 16,
+    map: [
+      '#######',
+      '#..#.##',
+      '#★.#□@#',
+      '#..#..#',
+      '#...▤▤#',
+      '#######'
+    ]
+  },
   // Stage 23: 파쇄 + 상자 심화 — 균열 양면 돌파와 하단 상자 (최단 17수)
-  [
-    '#######',
-    '#.★...#',
-    '##.#@.#',
-    '#.▤...#',
-    '#.□.▤.#',
-    '#######'
-  ],
+  {
+    par: 17,
+    map: [
+      '#######',
+      '#.★...#',
+      '##.#@.#',
+      '#.▤...#',
+      '#.□.▤.#',
+      '#######'
+    ]
+  },
   // Stage 24: Chapter III 보스 — 3중 균열 블록 연쇄 수읽기 (최단 18수)
-  [
-    '######',
-    '#▤▤.@#',
-    '#★#▤##',
-    '###..#',
-    '######'
-  ],
+  {
+    par: 18,
+    map: [
+      '######',
+      '#▤▤.@#',
+      '#★#▤##',
+      '###..#',
+      '######'
+    ]
+  },
 
   // === Chapter IV: 회전(↻) 추가 (Stages 25 ~ 32) ===
   // Stage 25: 회전 발판 튜토리얼 — 90° 방향 전환 (최단 4수)
-  [
-    '######',
-    '#...★#',
-    '####.#',
-    '#.@↻.#',
-    '######'
-  ],
+  {
+    par: 4,
+    map: [
+      '######',
+      '#...★#',
+      '####.#',
+      '#.@↻.#',
+      '######'
+    ]
+  },
   // Stage 26: 회전 발판 기본 — 바닥 반동을 수평 추진으로 (최단 8수)
-  [
-    '########',
-    '#.....★#',
-    '####.###',
-    '#.@↻...#',
-    '########'
-  ],
+  {
+    par: 8,
+    map: [
+      '########',
+      '#.....★#',
+      '####.###',
+      '#.@↻...#',
+      '########'
+    ]
+  },
   // Stage 27: 회전 발판 중급 — 작은 방 다중 회전 미스터리 (최단 11수)
-  [
-    '######',
-    '#...@#',
-    '#★...#',
-    '##↻..#',
-    '######'
-  ],
+  {
+    par: 11,
+    map: [
+      '######',
+      '#...@#',
+      '#★...#',
+      '##↻..#',
+      '######'
+    ]
+  },
   // Stage 28: 회전 발판 심화 — 더블 회전 발판 2단 굴절 (최단 12수)
-  [
-    '#######',
-    '#.↻..★#',
-    '#...↻.#',
-    '#.@.#.#',
-    '#.##..#',
-    '#######'
-  ],
+  {
+    par: 12,
+    map: [
+      '#######',
+      '#.↻..★#',
+      '#...↻.#',
+      '#.@.#.#',
+      '#.##..#',
+      '#######'
+    ]
+  },
   // Stage 29: 미끼 기믹 함정 — 밟는 순간 데드락인 유혹의 회전판 (회전판 미사용 필수, 최단 14수)
-  [
-    '#######',
-    '###...#',
-    '#@....#',
-    '####..#',
-    '##★..↻#',
-    '#######'
-  ],
+  {
+    par: 14,
+    map: [
+      '#######',
+      '###...#',
+      '#@....#',
+      '####..#',
+      '##★..↻#',
+      '#######'
+    ]
+  },
   // Stage 30: 회전 발판 + 균열 블록 결합 (최단 14수)
-  [
-    '#######',
-    '#★###@#',
-    '#▤↻...#',
-    '###.▤.#',
-    '#######'
-  ],
+  {
+    par: 14,
+    map: [
+      '#######',
+      '#★###@#',
+      '#▤↻...#',
+      '###.▤.#',
+      '#######'
+    ]
+  },
   // Stage 31: 회전 + 상자 심화 — 상단 회전판과 우측 상자 견인 (최단 18수)
-  [
-    '######',
-    '#.↻.★#',
-    '#..###',
-    '#..□.#',
-    '#...@#',
-    '######'
-  ],
+  {
+    par: 18,
+    map: [
+      '######',
+      '#.↻.★#',
+      '#..###',
+      '#..□.#',
+      '#...@#',
+      '######'
+    ]
+  },
   // Stage 32: Chapter IV 보스 — 더블 회전 + 상자 (최단 19수)
-  [
-    '#######',
-    '#.↻...#',
-    '#.#.□.#',
-    '#..##@#',
-    '#★↻####',
-    '#######'
-  ],
+  {
+    par: 19,
+    map: [
+      '#######',
+      '#.↻...#',
+      '#.#.□.#',
+      '#..##@#',
+      '#★↻####',
+      '#######'
+    ]
+  },
 
   // === Chapter V: 마스터 & 자작 보스 (Stages 33 ~ 40) ===
   // Stage 33: 2상자 교차 이동 보스 (최단 17수)
-  [
-    '#######',
-    '##....#',
-    '#★..□@#',
-    '#.#.□.#',
-    '#######'
-  ],
+  {
+    par: 17,
+    map: [
+      '#######',
+      '##....#',
+      '#★..□@#',
+      '#.#.□.#',
+      '#######'
+    ]
+  },
   // Stage 34: 자작 1번 — 중앙 격벽과 일렬 2상자 (회전 없음, 최단 17수)
-  [
-    '#######',
-    '##.#..#',
-    '#..#.★#',
-    '#..□..#',
-    '#@.□..#',
-    '#######'
-  ],
+  {
+    par: 17,
+    map: [
+      '#######',
+      '##.#..#',
+      '#..#.★#',
+      '#..□..#',
+      '#@.□..#',
+      '#######'
+    ]
+  },
   // Stage 35: 자작 10번 — 회전 발판 봉인과 4상자 (회전 1회, 최단 19수)
-  [
-    '########',
-    '#...□..#',
-    '#@.□.□★#',
-    '#.□↻..##',
-    '########'
-  ],
+  {
+    par: 19,
+    map: [
+      '########',
+      '#...□..#',
+      '#@.□.□★#',
+      '#.□↻..##',
+      '########'
+    ]
+  },
   // Stage 36: 우상단 천장 도약판 배달 (회전 없음, 최단 20수)
-  [
-    '######',
-    '##..##',
-    '#@...#',
-    '#.□..#',
-    '#....#',
-    '#.##★#',
-    '######'
-  ],
+  {
+    par: 20,
+    map: [
+      '######',
+      '##..##',
+      '#@...#',
+      '#.□..#',
+      '#....#',
+      '#.##★#',
+      '######'
+    ]
+  },
   // Stage 37: 자작 2번 — 코너 포위 3상자 돌파 (회전 없음, 최단 20수)
-  [
-    '#######',
-    '#....##',
-    '#□.□..#',
-    '#@□...#',
-    '#...#.#',
-    '#...#★#',
-    '#######'
-  ],
+  {
+    par: 20,
+    map: [
+      '#######',
+      '#....##',
+      '#□.□..#',
+      '#@□...#',
+      '#...#.#',
+      '#...#★#',
+      '#######'
+    ]
+  },
   // Stage 38: 자작 3번 — 상하 대칭 다이아몬드 4상자 (회전 없음, 최단 24수)
-  [
-    '#######',
-    '#.#...#',
-    '#..□.##',
-    '#@□.□★#',
-    '#..□.##',
-    '#.#...#',
-    '#######'
-  ],
+  {
+    par: 24,
+    map: [
+      '#######',
+      '#.#...#',
+      '#..□.##',
+      '#@□.□★#',
+      '#..□.##',
+      '#.#...#',
+      '#######'
+    ]
+  },
   // Stage 39: 자작 5번 — 대각선 2상자 도약과 하단 균열 블록 (회전 없음, 최단 26수)
-  [
-    '######',
-    '##.@.#',
-    '#..□.#',
-    '#.□..#',
-    '#..▤.#',
-    '####★#',
-    '######'
-  ],
+  {
+    par: 26,
+    map: [
+      '######',
+      '##.@.#',
+      '#..□.#',
+      '#.□..#',
+      '#..▤.#',
+      '####★#',
+      '######'
+    ]
+  },
   // Stage 40: 자작 4번 진 최종 보스 — 골대 막힘 함정과 30수 대장정 (최단 30수)
-  [
-    '########',
-    '#↻.....#',
-    '#.□....#',
-    '###↻@□★#',
-    '########'
-  ],
+  {
+    par: 30,
+    map: [
+      '########',
+      '#↻.....#',
+      '#.□....#',
+      '###↻@□★#',
+      '########'
+    ]
+  },
 
   // === Chapter EX: 번외 챌린지 (Stages 41 ~ 43) ===
   // Stage 41: 번외 1 — 회전판 중심 5회 회전 + 1상자 궤도 (최단 32수)
-  [
-    '#######',
-    '#.★...#',
-    '##..#↻#',
-    '#...#.#',
-    '#..@□.#',
-    '#...↻.#',
-    '#######'
-  ],
+  {
+    par: 32,
+    map: [
+      '#######',
+      '#.★...#',
+      '##..#↻#',
+      '#...#.#',
+      '#..@□.#',
+      '#...↻.#',
+      '#######'
+    ]
+  },
   // Stage 42: 번외 2 — 2상자 + 1회전판 34수 대장정 (최단 34수)
-  [
-    '#######',
-    '#...□.#',
-    '##...↻#',
-    '#★.□@.#',
-    '##....#',
-    '#######'
-  ],
+  {
+    par: 34,
+    map: [
+      '#######',
+      '#...□.#',
+      '##...↻#',
+      '#★.□@.#',
+      '##....#',
+      '#######'
+    ]
+  },
   // Stage 43: 번외 3 — 3중 파쇄 순서와 상자 끼워넣기 37수 (최단 37수)
-  [
-    '########',
-    '#@...▤.#',
-    '#..□..★#',
-    '#.#▤▤###',
-    '########'
-  ]
+  {
+    par: 37,
+    map: [
+      '########',
+      '#@...▤.#',
+      '#..□..★#',
+      '#.#▤▤###',
+      '########'
+    ]
+  }
 ];
 
 // 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 Chapter V 쇼케이스 맵
 const LOCAL_EXTRA_STAGES = [
   // Stage 33: 동조 테두리(⬚) 튜토리얼 — 자동 잠금 현관문과 90° 우회 (최단 6수)
-  [
-    '#####',
-    '##★##',
-    '#.⬚##',
-    '##@##',
-    '#####'
-  ],
+  {
+    par: 6,
+    map: [
+      '#####',
+      '##★##',
+      '#.⬚##',
+      '##@##',
+      '#####'
+    ]
+  },
   // Stage 34: 동조 테두리(⬚) 기본 — 외벽 없는 허공의 이중 지붕 등반 (최단 8수)
-  [
-    '#########',
-    '#...★...#',
-    '#.......#',
-    '#.......#',
-    '#...⬚...#',
-    '#..@⬚...#',
-    '#.......#',
-    '#########'
-  ],
+  {
+    par: 8,
+    map: [
+      '#########',
+      '#...★...#',
+      '#.......#',
+      '#.......#',
+      '#...⬚...#',
+      '#..@⬚...#',
+      '#.......#',
+      '#########'
+    ]
+  },
   // Stage 35: 반동 전용 홈(◌) 튜토리얼 — 반동으로만 열리는 도미노 다리 (최단 7수)
-  [
-    '######',
-    '#@####',
-    '#◌◌◌★#',
-    '######'
-  ],
+  {
+    par: 7,
+    map: [
+      '######',
+      '#@####',
+      '#◌◌◌★#',
+      '######'
+    ]
+  },
   // Stage 36: 반동 전용 홈(◌) 기본 — 통로와 임시 벽의 이중성 (최단 12수)
-  [
-    '#######',
-    '#..#◌.#',
-    '##◌..◌#',
-    '#★...@#',
-    '#######'
-  ]
+  {
+    par: 12,
+    map: [
+      '#######',
+      '#..#◌.#',
+      '##◌..◌#',
+      '#★...@#',
+      '#######'
+    ]
+  }
 ];
 
 let audioCtx = null;
@@ -1050,15 +1194,6 @@ const CHAPTER_DEFS = [
   { label: 'V', start: 32, end: 40 },
   { label: 'EX', start: 40, end: 43 }
 ];
-const STAGE_PARS = [
-  3, 6, 8, 9, 10, 10, 10, 16,
-  4, 7, 9, 12, 13, 14, 14, 20,
-  5, 9, 10, 11, 13, 16, 17, 18,
-  4, 8, 11, 12, 14, 14, 18, 19,
-  17, 17, 19, 20, 20, 24, 26, 30,
-  32, 34, 37
-];
-const LOCAL_EXTRA_PARS = [6, 8, 7, 12];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
   if (dy < 0) return 'U';
@@ -1067,7 +1202,7 @@ function vecToDir(dx, dy) {
   return 'R';
 }
 function stageKey(idx) {
-  return STAGES[idx] ? STAGES[idx].join('|') : '';
+  return STAGES[idx] ? STAGES[idx].map.join('|') : '';
 }
 let stageIdx = 0;
 let completedStages = new Set();
@@ -1128,8 +1263,18 @@ const IS_LOCAL =
 if (IS_LOCAL) {
   const labStart = STAGES.length;
   STAGES.push(...LOCAL_EXTRA_STAGES);
-  STAGE_PARS.push(...LOCAL_EXTRA_PARS);
   CHAPTER_DEFS.push({ label: 'LAB', start: labStart, end: STAGES.length });
+}
+
+let currentStaticMap = null;
+
+function movesSinceReset() {
+  let count = 0;
+  for (let i = history.length - 1; i >= 0; i--) {
+    if (history[i].isReset) break;
+    count++;
+  }
+  return count;
 }
 
 function updateParCounter() {
@@ -1140,18 +1285,118 @@ function updateParCounter() {
     el.className = 'par-counter';
     return;
   }
-  const par = STAGE_PARS[stageIdx];
+  const par = STAGES[stageIdx] ? STAGES[stageIdx].par : null;
   if (par == null) {
     el.textContent = '';
     el.className = 'par-counter';
     return;
   }
-  const rem = par - history.length;
+  const rem = par - movesSinceReset();
   el.textContent = `${rem}`;
   el.className = rem < 0 ? 'par-counter over' : (rem === 0 ? 'par-counter zero' : 'par-counter');
 }
 
-function loadMapData(map) {
+function buildStaticMap(mapLines) {
+  const h = mapLines.length;
+  const w = mapLines[0].length;
+  const walls = new Set();
+  const turns = new Set();
+  const resSet = new Set();
+  const negSet = new Set();
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const ch = mapLines[y][x];
+      const key = `${x},${y}`;
+      if (ch === '#') walls.add(key);
+      else if (ch === '↻') turns.add(key);
+      else if (ch === '⬚') resSet.add(key);
+      else if (ch === '◌') negSet.add(key);
+    }
+  }
+  return { w, h, walls, turns, resSet, negSet };
+}
+
+function isStepBlocked(ax, ay, bx, by, mDir, preLock, isRebound, sMap = currentStaticMap) {
+  if (!sMap || bx < 0 || bx >= sMap.w || by < 0 || by >= sMap.h) return true;
+  const aKey = `${ax},${ay}`;
+  const bKey = `${bx},${by}`;
+  if (sMap.walls.has(bKey)) return true;
+  if (sMap.negSet.has(bKey) && !isRebound) return true;
+  if (sMap.resSet.has(aKey) && preLock[mDir]) return true;
+  if (sMap.resSet.has(bKey) && preLock[OPP_DIR[mDir]]) return true;
+  return false;
+}
+
+function stepState(px, py, crs, cks, locks, k, sMap) {
+  const wasLocked = locks[k];
+  const sign = wasLocked ? -1 : 1;
+  const dx = DIRS[k].dx * sign;
+  const dy = DIRS[k].dy * sign;
+  const mDir = vecToDir(dx, dy);
+
+  let nLocks = { ...locks, [k]: !wasLocked };
+  const nx = px + dx;
+  const ny = py + dy;
+  const nKey = `${nx},${ny}`;
+
+  let npx = px;
+  let npy = py;
+  let ncrs = crs;
+  let ncks = cks;
+  let blocked = false;
+  let shattered = false;
+  let pushedIdx = -1;
+  let pushTo = null;
+
+  const ckIdx = cks.indexOf(nKey);
+  if (isStepBlocked(px, py, nx, ny, mDir, locks, wasLocked, sMap)) {
+    blocked = true;
+  } else if (ckIdx !== -1) {
+    blocked = true;
+    shattered = true;
+    ncks = cks.slice();
+    ncks.splice(ckIdx, 1);
+  } else {
+    const crIdx = crs.findIndex(c => c[0] === nx && c[1] === ny);
+    if (crIdx !== -1) {
+      const bx = nx + dx;
+      const by = ny + dy;
+      const bKey = `${bx},${by}`;
+      if (
+        crs.some(c => c[0] === bx && c[1] === by) ||
+        cks.includes(bKey) ||
+        isStepBlocked(nx, ny, bx, by, mDir, locks, wasLocked, sMap)
+      ) {
+        blocked = true;
+      } else {
+        ncrs = crs.map((c, idx) => (idx === crIdx ? [bx, by] : c));
+        npx = nx;
+        npy = ny;
+        pushedIdx = crIdx;
+        pushTo = [bx, by];
+      }
+    } else {
+      npx = nx;
+      npy = ny;
+    }
+  }
+
+  let rotated = false;
+  if (!blocked && sMap.turns.has(`${npx},${npy}`)) {
+    const { U, D, L, R } = nLocks;
+    nLocks = { U: L, R: U, D: R, L: D };
+    rotated = true;
+  }
+
+  return {
+    px: npx, py: npy, crs: ncrs, cks: ncks, locks: nLocks,
+    dx, dy, wasLocked, blocked, shattered, shatteredPos: shattered ? [nx, ny] : null,
+    pushedIdx, pushTo, rotated
+  };
+}
+
+function loadMapData(map, keepHistory = false) {
+  currentStaticMap = buildStaticMap(map);
   rows = map.length;
   cols = map[0].length;
   grid = [];
@@ -1164,7 +1409,7 @@ function loadMapData(map) {
   keyLocked = { U: false, D: false, L: false, R: false };
   plungerAnim = { U: 0, D: 0, L: 0, R: 0 };
   recoilWaves = [];
-  history = [];
+  if (!keepHistory) history = [];
   cleared = false;
   clearAnim = 0;
   bumpOffset = { x: 0, y: 0 };
@@ -1203,15 +1448,27 @@ function loadStage(idx) {
     setTimeout(resizeCanvas, 0);
   }
   stageIdx = idx;
-  loadMapData(STAGES[idx]);
+  loadMapData(STAGES[idx].map);
   renderDots();
 }
 
 function resetCurrent() {
+  if (movesSinceReset() === 0 && !cleared) return;
+  history.push({
+    px: player.x,
+    py: player.y,
+    lookX: player.lookX,
+    lookY: player.lookY,
+    crates: crates.map(c => ({ x: c.x, y: c.y })),
+    crackedBlocks: crackedBlocks.map(b => ({ x: b.x, y: b.y })),
+    turntableAngles: turntables.map(t => t.targetAngle),
+    keyLocked: { ...keyLocked },
+    isReset: true
+  });
   if (editorOpen) {
-    loadMapData(editorMap);
+    loadMapData(editorMap, true);
   } else {
-    loadStage(stageIdx);
+    loadMapData(STAGES[stageIdx].map, true);
   }
 }
 
@@ -1275,14 +1532,6 @@ function spawnCrumbs(gx, gy) {
   }
 }
 
-function isStepBlocked(ax, ay, bx, by, mDir, preLock, isRebound) {
-  if (grid[by][bx] === '#') return true;
-  if (negTiles.some(n => n.x === bx && n.y === by) && !isRebound) return true;
-  if (resTiles.some(r => r.x === ax && r.y === ay) && preLock[mDir]) return true;
-  if (resTiles.some(r => r.x === bx && r.y === by) && preLock[OPP_DIR[mDir]]) return true;
-  return false;
-}
-
 function triggerKey(k) {
   if (cleared) return;
   if (editorOpen && !editorTesting) {
@@ -1303,19 +1552,24 @@ function triggerKey(k) {
     keyLocked: { ...keyLocked }
   });
 
-  const preLocked = { ...keyLocked };
-  const wasLocked = keyLocked[k];
-  const sign = wasLocked ? -1 : 1;
-  const dx = DIRS[k].dx * sign;
-  const dy = DIRS[k].dy * sign;
-  const mDir = vecToDir(dx, dy);
-
   const prevX = player.x;
   const prevY = player.y;
+  const res = stepState(
+    player.x,
+    player.y,
+    crates.map(c => [c.x, c.y]),
+    crackedBlocks.map(b => `${b.x},${b.y}`),
+    keyLocked,
+    k,
+    currentStaticMap
+  );
 
-  keyLocked[k] = !wasLocked;
+  const { dx, dy, wasLocked, blocked, shattered, shatteredPos, pushedIdx, pushTo, rotated } = res;
+  keyLocked = res.locks;
   player.lookX = dx;
   player.lookY = dy;
+  player.x = res.px;
+  player.y = res.py;
 
   if (wasLocked) {
     recoilWaves.push({
@@ -1327,54 +1581,23 @@ function triggerKey(k) {
     });
   }
 
-  const nx = player.x + dx;
-  const ny = player.y + dy;
-
-  let blocked = false;
-  let shattered = false;
-
-  const directCrackIdx = crackedBlocks.findIndex(b => b.x === nx && b.y === ny);
-  if (isStepBlocked(player.x, player.y, nx, ny, mDir, preLocked, wasLocked)) {
-    blocked = true;
-  } else if (directCrackIdx !== -1) {
-    blocked = true;
-    shattered = true;
-    spawnCrumbs(nx, ny);
-    crackedBlocks.splice(directCrackIdx, 1);
-  } else {
-    const crate = crates.find(c => c.x === nx && c.y === ny);
-    if (crate) {
-      const bx = nx + dx;
-      const by = ny + dy;
-      const otherCrate = crates.find(c => c.x === bx && c.y === by);
-      const beyondCrackIdx = crackedBlocks.findIndex(b => b.x === bx && b.y === by);
-      if (otherCrate || beyondCrackIdx !== -1 || isStepBlocked(nx, ny, bx, by, mDir, preLocked, wasLocked)) {
-        blocked = true;
-      } else {
-        crate.x = bx;
-        crate.y = by;
-        player.x = nx;
-        player.y = ny;
-      }
-    } else {
-      player.x = nx;
-      player.y = ny;
-    }
+  if (shattered && shatteredPos) {
+    spawnCrumbs(shatteredPos[0], shatteredPos[1]);
+    const ckIdx = crackedBlocks.findIndex(b => b.x === shatteredPos[0] && b.y === shatteredPos[1]);
+    if (ckIdx !== -1) crackedBlocks.splice(ckIdx, 1);
   }
 
-  // 회전 발판(↻) 진입 체크: 이동에 성공해 회전 발판 위에 올라서면 안쪽 테두리 장전 상태가 시계방향 90° 회전!
-  let rotated = false;
-  if (!blocked) {
+  if (pushedIdx !== -1 && pushTo) {
+    crates[pushedIdx].x = pushTo[0];
+    crates[pushedIdx].y = pushTo[1];
+  }
+
+  if (rotated) {
     const tt = turntables.find(t => t.x === player.x && t.y === player.y);
-    if (tt) {
-      const { U, D, L, R } = keyLocked;
-      keyLocked = { U: L, R: U, D: R, L: D };
-      const pU = plungerAnim.U, pD = plungerAnim.D, pL = plungerAnim.L, pR = plungerAnim.R;
-      plungerAnim = { U: pL, R: pU, D: pR, L: pD };
-      tt.targetAngle += Math.PI / 2;
-      player.spinVisual = -Math.PI / 2; // -90도에서 0도로 스르륵 시계방향 회전 연출!
-      rotated = true;
-    }
+    if (tt) tt.targetAngle += Math.PI / 2;
+    const pU = plungerAnim.U, pD = plungerAnim.D, pL = plungerAnim.L, pR = plungerAnim.R;
+    plungerAnim = { U: pL, R: pU, D: pR, L: pD };
+    player.spinVisual = -Math.PI / 2;
   }
 
   if (blocked) {
@@ -1395,7 +1618,8 @@ function triggerKey(k) {
     if (!editorOpen) {
       const key = stageKey(stageIdx);
       completedStages.add(key);
-      if (STAGE_PARS[stageIdx] != null && history.length <= STAGE_PARS[stageIdx]) {
+      const par = STAGES[stageIdx] ? STAGES[stageIdx].par : null;
+      if (par != null && movesSinceReset() <= par) {
         parStages.add(key);
       }
       saveProgress();
@@ -1962,54 +2186,41 @@ document.querySelectorAll('.touch-btn').forEach(btn => {
 const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
 
 function solveStageBFS(lines, maxVis = 150000) {
-  const h = lines.length;
-  const w = lines[0].length;
-  const walls = new Set();
-  const turns = new Set();
-  const resSet = new Set();
-  const negSet = new Set();
+  const sMap = buildStaticMap(lines);
   const initCracks = [];
   const initCrates = [];
   let pStart = null;
   let gPos = null;
 
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
+  for (let y = 0; y < sMap.h; y++) {
+    for (let x = 0; x < sMap.w; x++) {
       const c = lines[y][x];
-      const key = `${x},${y}`;
-      if (c === '#') walls.add(key);
-      else if (c === '@') pStart = [x, y];
+      if (c === '@') pStart = [x, y];
       else if (c === '★') gPos = [x, y];
-      else if (c === '↻') turns.add(key);
-      else if (c === '⬚') resSet.add(key);
-      else if (c === '◌') negSet.add(key);
-      else if (c === '▤') initCracks.push(key);
+      else if (c === '▤') initCracks.push(`${x},${y}`);
       else if (c === '□') initCrates.push([x, y]);
     }
   }
 
   if (!pStart || !gPos) return { status: 'incomplete' };
 
-  const order = ['U', 'D', 'L', 'R'];
-  const dirIdx = { U: 0, D: 1, L: 2, R: 3 };
-  const stepBlockedBFS = (ax, ay, bx, by, mDir, ksArr, isReb) => {
-    const aKey = `${ax},${ay}`;
-    const bKey = `${bx},${by}`;
-    if (walls.has(bKey)) return true;
-    if (negSet.has(bKey) && !isReb) return true;
-    if (resSet.has(aKey) && ksArr[dirIdx[mDir]]) return true;
-    if (resSet.has(bKey) && ksArr[dirIdx[OPP_DIR[mDir]]]) return true;
-    return false;
-  };
-
   initCracks.sort();
-  const encode = (px, py, crs, cks, ks) => {
+  const order = ['U', 'D', 'L', 'R'];
+  const encode = (px, py, crs, cks, locks) => {
     const crStr = crs.map(c => `${c[0]},${c[1]}`).sort().join(';');
-    return `${px},${py}|${crStr}|${cks.join(';')}|${ks[0]}${ks[1]}${ks[2]}${ks[3]}`;
+    const lStr = `${locks.U ? 1 : 0}${locks.D ? 1 : 0}${locks.L ? 1 : 0}${locks.R ? 1 : 0}`;
+    return `${px},${py}|${crStr}|${cks.join(';')}|${lStr}`;
   };
 
-  const s0 = { px: pStart[0], py: pStart[1], crs: initCrates, cks: initCracks, ks: [0, 0, 0, 0], path: [] };
-  const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.ks)]);
+  const s0 = {
+    px: pStart[0],
+    py: pStart[1],
+    crs: initCrates,
+    cks: initCracks,
+    locks: { U: false, D: false, L: false, R: false },
+    path: []
+  };
+  const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.locks)]);
   const queue = [s0];
   let head = 0;
 
@@ -2024,66 +2235,18 @@ function solveStageBFS(lines, maxVis = 150000) {
 
     for (let i = 0; i < 4; i++) {
       const k = order[i];
-      const was = cur.ks[i];
-      const isReb = was === 1;
-      const sign = isReb ? -1 : 1;
-      const dx = DIRS[k].dx * sign;
-      const dy = DIRS[k].dy * sign;
-      const mDir = vecToDir(dx, dy);
-      let nk = cur.ks.slice();
-      nk[i] = was ? 0 : 1;
-
-      const nx = cur.px + dx;
-      const ny = cur.py + dy;
-      if (nx < 0 || nx >= w || ny < 0 || ny >= h) continue;
-      const nKey = `${nx},${ny}`;
-
-      let npx = cur.px;
-      let npy = cur.py;
-      let ncrs = cur.crs;
-      let ncks = cur.cks;
-
-      if (stepBlockedBFS(cur.px, cur.py, nx, ny, mDir, cur.ks, isReb)) {
-        // 경계/벽 충돌
-      } else {
-        const ckIdx = cur.cks.indexOf(nKey);
-        if (ckIdx !== -1) {
-          ncks = cur.cks.slice();
-          ncks.splice(ckIdx, 1);
-        } else {
-          const crIdx = cur.crs.findIndex(c => c[0] === nx && c[1] === ny);
-          if (crIdx !== -1) {
-            const bx = nx + dx;
-            const by = ny + dy;
-            const bKey = `${bx},${by}`;
-            if (
-              bx < 0 || bx >= w || by < 0 || by >= h ||
-              cur.cks.includes(bKey) ||
-              cur.crs.some(c => c[0] === bx && c[1] === by) ||
-              stepBlockedBFS(nx, ny, bx, by, mDir, cur.ks, isReb)
-            ) {
-              // 막힌 상자 충돌
-            } else {
-              ncrs = cur.crs.map((c, idx) => (idx === crIdx ? [bx, by] : c));
-              npx = nx;
-              npy = ny;
-            }
-          } else {
-            npx = nx;
-            npy = ny;
-          }
-        }
-      }
-
-      if ((npx !== cur.px || npy !== cur.py) && turns.has(`${npx},${npy}`)) {
-        const [u, d, l, r] = nk;
-        nk = [l, r, d, u];
-      }
-
-      const sig = encode(npx, npy, ncrs, ncks, nk);
+      const next = stepState(cur.px, cur.py, cur.crs, cur.cks, cur.locks, k, sMap);
+      const sig = encode(next.px, next.py, next.crs, next.cks, next.locks);
       if (!vis.has(sig)) {
         vis.add(sig);
-        queue.push({ px: npx, py: npy, crs: ncrs, cks: ncks, ks: nk, path: cur.path.concat(k) });
+        queue.push({
+          px: next.px,
+          py: next.py,
+          crs: next.crs,
+          cks: next.cks,
+          locks: next.locks,
+          path: cur.path.concat(k)
+        });
       }
     }
   }
@@ -2230,7 +2393,7 @@ if (IS_LOCAL) {
   document.getElementById('hPlus').onclick = () => resizeEditorGrid(0, 1);
 
   document.getElementById('loadCurBtn').onclick = () => {
-    editorMap = STAGES[stageIdx].slice();
+    editorMap = STAGES[stageIdx].map.slice();
     editorTesting = false;
     syncTestBtn();
     loadMapData(editorMap);
