@@ -392,34 +392,35 @@
 
   @media (pointer: coarse), (max-width: 768px) {
     .screen {
-      padding: 16px 10px 24px;
+      padding: 14px 10px 20px;
     }
     .chapters {
-      width: 120px;
+      width: auto;
+      min-width: 0;
       gap: 2px;
     }
     .chap-btn {
-      min-width: 22px;
+      min-width: 20px;
       height: 24px;
       padding: 0 3px;
       font-size: 11px;
     }
     .tools {
       width: auto;
-      min-width: 92px;
+      min-width: 0;
       gap: 2px;
     }
     .dots {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
     .dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
     }
     .dot.active {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
     }
     .bottom-spacer {
       display: none;
@@ -524,8 +525,11 @@ let viewH = 520;
 
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  viewW = Math.min(stageArea.clientWidth || 720, 760);
-  viewH = Math.min(stageArea.clientHeight || 520, 560);
+  const w = Math.floor(stageArea.clientWidth);
+  const h = Math.floor(stageArea.clientHeight);
+  if (w <= 0 || h <= 0) return;
+  viewW = Math.min(w, 760);
+  viewH = Math.min(h, 560);
   canvas.style.width = viewW + 'px';
   canvas.style.height = viewH + 'px';
   canvas.width = Math.floor(viewW * dpr);
@@ -533,6 +537,9 @@ function resizeCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 window.addEventListener('resize', resizeCanvas);
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(resizeCanvas).observe(stageArea);
+}
 
 const DIRS = {
   U: { dx: 0, dy: -1 },
@@ -589,15 +596,13 @@ const STAGES = [
     '##...#',
     '######'
   ],
-  // Stage 7: 외로운 기둥 스윙바이 (최단 10수)
+  // Stage 7: 외로운 기둥 스윙바이 — 우측 출발 좌상단 역공략 (최단 10수)
   [
-    '#########',
-    '#.......#',
-    '#..★....#',
-    '#.......#',
-    '#....@#.#',
-    '#.......#',
-    '#########'
+    '#######',
+    '#★.#..#',
+    '#....@#',
+    '#....##',
+    '#######'
   ],
   // Stage 8: Chapter I 보스 (자작 6번) — 대칭 5기둥 격자 (최단 16수)
   [
@@ -1390,42 +1395,43 @@ function rrect(x, y, w, h, r) {
 }
 
 // 네모 바깥 실루엣은 100% 매끈하게 유지하고, 안쪽 4변 테두리에만 미니멀한 인셋 컬러 바 렌더링
-function drawInnerEdgeBar(cx, cy, halfW, halfH, dirKey) {
+function drawInnerEdgeBar(cx, cy, halfW, halfH, dirKey, s = 1) {
   const anim = plungerAnim[dirKey]; // 0 = 비활성, 1 = 반동 장전됨
-  const inset = 6.5;
-  const cornerGap = 9;
-  const thickness = 4;
+  const inset = Math.max(3.2, 6.5 * s);
+  const cornerGap = Math.max(4.5, 9 * s);
+  const thickness = Math.max(2.2, 4 * s);
+  const r = Math.max(1.2, 2 * s);
 
   ctx.save();
   ctx.translate(cx, cy);
 
   let angle = 0;
-  let span = halfH * 2 - cornerGap * 2;
+  let span = Math.max(4, halfH * 2 - cornerGap * 2);
   let dist = halfW - inset;
 
   if (dirKey === 'R') {
     angle = 0;
     dist = halfW - inset;
-    span = halfH * 2 - cornerGap * 2;
+    span = Math.max(4, halfH * 2 - cornerGap * 2);
   } else if (dirKey === 'L') {
     angle = Math.PI;
     dist = halfW - inset;
-    span = halfH * 2 - cornerGap * 2;
+    span = Math.max(4, halfH * 2 - cornerGap * 2);
   } else if (dirKey === 'D') {
     angle = Math.PI / 2;
     dist = halfH - inset;
-    span = halfW * 2 - cornerGap * 2;
+    span = Math.max(4, halfW * 2 - cornerGap * 2);
   } else if (dirKey === 'U') {
     angle = -Math.PI / 2;
     dist = halfH - inset;
-    span = halfW * 2 - cornerGap * 2;
+    span = Math.max(4, halfW * 2 - cornerGap * 2);
   }
 
   ctx.rotate(angle);
 
   // 기본 음각 홈 (조용한 가이드 슬롯)
   ctx.fillStyle = 'rgba(12, 22, 38, 0.36)';
-  rrect(dist - thickness / 2, -span / 2, thickness, span, 2);
+  rrect(dist - thickness / 2, -span / 2, thickness, span, r);
   ctx.fill();
 
   // 장전 시 안쪽 테두리에 차오르는 선명한 코랄-앰버 라인
@@ -1433,7 +1439,7 @@ function drawInnerEdgeBar(cx, cy, halfW, halfH, dirKey) {
     const activeSpan = span * (0.35 + 0.65 * anim);
     ctx.globalAlpha = Math.min(1, anim * 1.15);
     ctx.fillStyle = '#ff8552';
-    rrect(dist - thickness / 2, -activeSpan / 2, thickness, activeSpan, 2);
+    rrect(dist - thickness / 2, -activeSpan / 2, thickness, activeSpan, r);
     ctx.fill();
   }
 
@@ -1469,9 +1475,12 @@ function render() {
 
   ctx.clearRect(0, 0, viewW, viewH);
 
-  const tile = Math.min(Math.floor((viewW - 24) / cols), Math.floor((viewH - 24) / rows), 78);
+  const tile = Math.min(Math.floor((viewW - 16) / cols), Math.floor((viewH - 16) / rows), 78);
+  const s = tile / 78;
   const ox = Math.floor((viewW - cols * tile) / 2);
   const oy = Math.floor((viewH - rows * tile) / 2);
+  const floorGap = Math.max(1, Math.round(2 * s));
+  const floorR = Math.max(3, 7 * s);
 
   // 1) 바닥 타일
   for (let y = 0; y < rows; y++) {
@@ -1480,7 +1489,7 @@ function render() {
         const tx = ox + x * tile;
         const ty = oy + y * tile;
         ctx.fillStyle = '#ddd7cb';
-        rrect(tx + 2, ty + 2, tile - 4, tile - 4, 7);
+        rrect(tx + floorGap, ty + floorGap, tile - floorGap * 2, tile - floorGap * 2, floorR);
         ctx.fill();
       }
     }
@@ -1603,42 +1612,46 @@ function render() {
   }
 
   // 4) 벽 블록
+  const lip = Math.max(2, Math.round(4 * s));
+  const topLift = Math.max(1, Math.round(2 * s));
+  const blockR = Math.max(3.5, 8 * s);
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
       if (grid[y][x] === '#') {
-        const tx = ox + x * tile + 2;
-        const ty = oy + y * tile + 2;
-        const w = tile - 4;
-        const h = tile - 4;
+        const tx = ox + x * tile + floorGap;
+        const ty = oy + y * tile + floorGap;
+        const w = tile - floorGap * 2;
+        const h = tile - floorGap * 2;
         ctx.fillStyle = '#24272b';
-        rrect(tx, ty + 4, w, h - 2, 8);
+        rrect(tx, ty + lip, w, h - topLift, blockR);
         ctx.fill();
 
         ctx.fillStyle = '#383c42';
-        rrect(tx, ty - 2, w, h - 4, 8);
+        rrect(tx, ty - topLift, w, h - lip, blockR);
         ctx.fill();
       }
     }
   }
 
   // 4.5) 일회용 균열 블록 (▤: 충돌 시 반동을 받아주고 부서지는 석재 블록)
+  const crackGap = Math.max(1.5, Math.round(3 * s));
   crackedBlocks.forEach(b => {
-    const bx = ox + b.x * tile + 3;
-    const by = oy + b.y * tile + 3;
-    const w = tile - 6;
-    const h = tile - 6;
+    const bx = ox + b.x * tile + crackGap;
+    const by = oy + b.y * tile + crackGap;
+    const w = tile - crackGap * 2;
+    const h = tile - crackGap * 2;
 
     ctx.fillStyle = '#5c4d42';
-    rrect(bx, by + 4, w, h - 2, 8);
+    rrect(bx, by + lip, w, h - topLift, blockR);
     ctx.fill();
 
     ctx.fillStyle = '#8d7968';
-    rrect(bx, by - 2, w, h - 4, 8);
+    rrect(bx, by - topLift, w, h - lip, blockR);
     ctx.fill();
 
     // 심플한 기하학적 균열 금 표현
     ctx.strokeStyle = '#4a3d33';
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = Math.max(1.4, 2.2 * s);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -1672,77 +1685,82 @@ function render() {
   }
 
   // 5) 상자 블록
+  const cratePad = Math.max(2.5, Math.round(5 * s));
+  const crateIn = Math.max(4, Math.round(8 * s));
   crates.forEach(c => {
-    const cx = ox + c.rx * tile + 5;
-    const cy = oy + c.ry * tile + 5;
-    const w = tile - 10;
-    const h = tile - 10;
+    const cx = ox + c.rx * tile + cratePad;
+    const cy = oy + c.ry * tile + cratePad;
+    const w = tile - cratePad * 2;
+    const h = tile - cratePad * 2;
 
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
-    rrect(cx + 1, cy + 6, w, h - 2, 8);
+    rrect(cx + 1, cy + lip + topLift, w, h - topLift, blockR);
     ctx.fill();
 
     ctx.fillStyle = '#a87028';
-    rrect(cx, cy + 4, w, h - 4, 8);
+    rrect(cx, cy + lip, w, h - lip, blockR);
     ctx.fill();
 
     ctx.fillStyle = '#de9e48';
-    rrect(cx, cy - 2, w, h - 4, 8);
+    rrect(cx, cy - topLift, w, h - lip, blockR);
     ctx.fill();
 
     ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-    ctx.lineWidth = 2;
-    rrect(cx + 8, cy + 5, w - 16, h - 18, 4);
+    ctx.lineWidth = Math.max(1.3, 2 * s);
+    rrect(cx + crateIn, cy + crateIn - topLift - 1, w - crateIn * 2, h - crateIn * 2 - lip + 2, Math.max(2, 4 * s));
     ctx.stroke();
   });
 
   // 6) 플레이어: 바깥 장식 없는 매끈한 정사각형 + 안쪽 4변 인셋 라인
   {
-    const cx = ox + (player.rx + 0.5) * tile + bumpOffset.x;
-    const cy = oy + (player.ry + 0.5) * tile + bumpOffset.y;
-    const coreSize = tile - 12;
+    const cx = ox + (player.rx + 0.5) * tile + bumpOffset.x * s;
+    const cy = oy + (player.ry + 0.5) * tile + bumpOffset.y * s;
+    const coreSize = tile - Math.max(6, Math.round(12 * s));
     const halfW = (coreSize * player.sx) / 2;
     const halfH = (coreSize * player.sy) / 2;
     const px = cx - halfW;
     const py = cy - halfH;
+    const playerR = Math.max(4.5, 10 * s);
 
     // 바닥 그림자
     ctx.fillStyle = 'rgba(0,0,0,0.13)';
-    rrect(px + 1, py + 6, halfW * 2, halfH * 2 - 2, 10);
+    rrect(px + 1, py + lip + topLift, halfW * 2, halfH * 2 - topLift, playerR);
     ctx.fill();
 
     // 입체 하단 턱
     ctx.fillStyle = cleared ? '#1e6b34' : '#1f4e78';
-    rrect(px, py + 4, halfW * 2, halfH * 2 - 4, 10);
+    rrect(px, py + lip, halfW * 2, halfH * 2 - lip, playerR);
     ctx.fill();
 
     // 매끈한 상단 정사각형 면
     ctx.fillStyle = cleared ? '#2b9348' : '#2f6ea6';
-    rrect(px, py - 2, halfW * 2, halfH * 2 - 4, 10);
+    rrect(px, py - topLift, halfW * 2, halfH * 2 - lip, playerR);
     ctx.fill();
 
     // 안쪽 4변 테두리 인셋 라인 (장전된 방향만 코랄-앰버 컬러 점등, 회전 발판 진입 시 90° 회전 애니메이션!)
-    const topCenterY = cy - 4;
+    const topCenterY = cy - lip;
     if (!cleared) {
-      const faceHalfH = (halfH * 2 - 4) / 2;
+      const faceHalfH = (halfH * 2 - lip) / 2;
       ctx.save();
       ctx.translate(cx, topCenterY);
       ctx.rotate(player.spinVisual);
-      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'U');
-      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'D');
-      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'L');
-      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'R');
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'U', s);
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'D', s);
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'L', s);
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'R', s);
       ctx.restore();
     }
 
     // 시선 방향을 바라보는 심플한 두 눈 복원
-    const eyeShiftX = player.lookX * 3.6;
-    const eyeShiftY = player.lookY * 3.0;
+    const eyeShiftX = player.lookX * 3.6 * s;
+    const eyeShiftY = player.lookY * 3.0 * s;
+    const eyeSpread = 5.8 * s;
+    const eyeR = Math.max(1.7, 3.0 * s);
     const eyeY = topCenterY + eyeShiftY;
     ctx.fillStyle = '#faf7f2';
     ctx.beginPath();
-    ctx.arc(cx - 5.8 + eyeShiftX, eyeY, 3.0, 0, Math.PI * 2);
-    ctx.arc(cx + 5.8 + eyeShiftX, eyeY, 3.0, 0, Math.PI * 2);
+    ctx.arc(cx - eyeSpread + eyeShiftX, eyeY, eyeR, 0, Math.PI * 2);
+    ctx.arc(cx + eyeSpread + eyeShiftX, eyeY, eyeR, 0, Math.PI * 2);
     ctx.fill();
   }
 
