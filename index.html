@@ -2348,6 +2348,17 @@ function render() {
     ctx.stroke();
 
     if (c.heavy) {
+      ctx.strokeStyle = '#333f52';
+      ctx.lineWidth = Math.max(2, 3.2 * s);
+      ctx.lineCap = 'round';
+      const xIn = Math.max(7, 13 * s);
+      ctx.beginPath();
+      ctx.moveTo(cx + xIn, cy + xIn - topLift);
+      ctx.lineTo(cx + w - xIn, cy + h - lip - xIn - topLift);
+      ctx.moveTo(cx + w - xIn, cy + xIn - topLift);
+      ctx.lineTo(cx + xIn, cy + h - lip - xIn - topLift);
+      ctx.stroke();
+
       const rv = Math.max(3, 6 * s);
       const rDot = Math.max(1.3, 2.1 * s);
       ctx.fillStyle = '#9aa8bd';
@@ -2361,21 +2372,6 @@ function render() {
         ctx.arc(rx, ry, rDot, 0, Math.PI * 2);
         ctx.fill();
       });
-
-      const dcx = cx + w / 2;
-      const dcy = cy + (h - lip) / 2 - topLift;
-      const dr = Math.max(4, 8 * s);
-      ctx.fillStyle = '#e07a5f';
-      ctx.beginPath();
-      ctx.moveTo(dcx, dcy - dr);
-      ctx.lineTo(dcx + dr, dcy);
-      ctx.lineTo(dcx, dcy + dr);
-      ctx.lineTo(dcx - dr, dcy);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#faf7f2';
-      ctx.lineWidth = Math.max(1, 1.4 * s);
-      ctx.stroke();
     }
   });
 
