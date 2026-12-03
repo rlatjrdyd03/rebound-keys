@@ -2663,7 +2663,7 @@ document.querySelectorAll('.touch-btn').forEach(btn => {
 // === 로컬 전용 스테이지 에디터 & 내장 BFS 최단 수순 계산기 ===
 const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
 
-function solveStageBFS(lines, maxVis = 150000) {
+function solveStageBFS(lines, maxVis = 600000) {
   const sMap = buildStaticMap(lines);
   const initCracks = [];
   const initTurns = [];
