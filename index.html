@@ -2792,7 +2792,7 @@ function paintAtClientPos(clientX, clientY, erase = false) {
   loadMapData(editorMap);
 }
 
-if (IS_LOCAL && LOCAL_EXTRA_STAGES.length > 0) {
+if (IS_LOCAL) {
   const editBtn = document.getElementById('editBtn');
   const editorPanel = document.getElementById('editorPanel');
   editBtn.style.display = 'flex';
