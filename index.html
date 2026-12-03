@@ -1759,6 +1759,9 @@ function loadStage(idx) {
     setTimeout(resizeCanvas, 0);
   }
   stageIdx = idx;
+  try {
+    localStorage.setItem('rebound_last_stage_key', stageKey(idx));
+  } catch (_) {}
   loadMapData(STAGES[idx].map);
   renderDots();
 }
@@ -2970,7 +2973,15 @@ document.getElementById('undoBtn').onclick = undo;
 document.getElementById('resetBtn').onclick = resetCurrent;
 
 resizeCanvas();
-loadStage(0);
+let initialIdx = 0;
+try {
+  const savedLastKey = localStorage.getItem('rebound_last_stage_key');
+  if (savedLastKey) {
+    const foundIdx = STAGES.findIndex((_, i) => stageKey(i) === savedLastKey && isStageUnlocked(i));
+    if (foundIdx >= 0) initialIdx = foundIdx;
+  }
+} catch (_) {}
+loadStage(initialIdx);
 render();
 </script>
 </body>
