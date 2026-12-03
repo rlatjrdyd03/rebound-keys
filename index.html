@@ -1185,8 +1185,69 @@ const STAGES = [
       '#######'
     ]
   },
+  // Stage 45: 회전과 초기화 순서 — 6×6 회전+초기화 교차 (최단 16수)
+  {
+    par: 16,
+    map: [
+      '######',
+      '##..##',
+      '#↻..##',
+      '#.@..#',
+      '#◇..★#',
+      '######'
+    ]
+  },
+  // Stage 46: 파쇄 돌파와 초기화 — 7×6 2파쇄+초기화 (최단 18수)
+  {
+    par: 18,
+    map: [
+      '#######',
+      '#.#▤▤.#',
+      '#...@.#',
+      '#.....#',
+      '#★#◇..#',
+      '#######'
+    ]
+  },
+  // Stage 47: 상자·파쇄·초기화 삼중주 — 7×6 기믹 교차 (최단 18수)
+  {
+    par: 18,
+    map: [
+      '#######',
+      '#★.◇..#',
+      '##....#',
+      '#...▤.#',
+      '###□@.#',
+      '#######'
+    ]
+  },
+  // Stage 48: 2회전 상자 초기화 — 8×6 상자+2회전+초기화 (최단 21수)
+  {
+    par: 21,
+    map: [
+      '########',
+      '#..###@#',
+      '#....□.#',
+      '##.◇.↻.#',
+      '#★↻....#',
+      '########'
+    ]
+  },
+  // Stage 49: Chapter VI 히든 보스 — 8×6 3파쇄+3회전+초기화 (최단 26수, 6-8 클리어 시 해금)
+  {
+    par: 26,
+    requiresPrevClear: true,
+    map: [
+      '########',
+      '#★▤◇...#',
+      '##....@#',
+      '#...▤▤↻#',
+      '##...↻↻#',
+      '########'
+    ]
+  },
 
-  // === Chapter EX: 번외 챌린지 (Stages 45 ~ 48) ===
+  // === Chapter EX: 번외 챌린지 (Stages 50 ~ 55) ===
   // Stage 45: 번외 1 — 1회용 회전 1 + 2파쇄 + 2상자 32수 (최단 32수)
   {
     par: 32,
@@ -1394,8 +1455,8 @@ const CHAPTER_DEFS = [
   { label: 'III', start: 16, end: 24 },
   { label: 'IV', start: 24, end: 32 },
   { label: 'V', start: 32, end: 40 },
-  { label: 'VI', start: 40, end: 44 },
-  { label: 'EX', start: 44, end: 50 }
+  { label: 'VI', start: 40, end: 49 },
+  { label: 'EX', start: 49, end: 55 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
@@ -1406,6 +1467,11 @@ function vecToDir(dx, dy) {
 }
 function stageKey(idx) {
   return STAGES[idx] ? STAGES[idx].map.join('|') : '';
+}
+function isStageUnlocked(idx) {
+  const st = STAGES[idx];
+  if (!st || !st.requiresPrevClear) return true;
+  return idx > 0 && completedStages.has(stageKey(idx - 1));
 }
 let stageIdx = 0;
 let completedStages = new Set();
@@ -1734,6 +1800,7 @@ function renderDots() {
   const start = activeChap.start;
   const end = Math.min(STAGES.length, activeChap.end);
   for (let i = start; i < end; i++) {
+    if (!isStageUnlocked(i)) continue;
     const d = document.createElement('button');
     let cls = 'dot';
     const pVal = STAGES[i] ? STAGES[i].par : 0;
