@@ -1435,6 +1435,21 @@ const STAGES = [
       '#..▤#.@###',
       '##########'
     ]
+  },
+  // EX-7: 9×9 이중 반동 상자(2■) 71수 (최단 71수)
+  {
+    par: 71,
+    map: [
+      '#########',
+      '##......#',
+      '#....#★.#',
+      '#.....#.#',
+      '#.■.....#',
+      '#.......#',
+      '#.@.■...#',
+      '##.....##',
+      '#########'
+    ]
   }
 ];
 
@@ -1527,7 +1542,7 @@ const CHAPTER_DEFS = [
   { label: 'V', start: 36, end: 44 },
   { label: 'VI', start: 44, end: 53 },
   { label: 'VII', start: 53, end: 61 },
-  { label: 'EX', start: 61, end: 67 }
+  { label: 'EX', start: 61, end: 68 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
