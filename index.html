@@ -857,27 +857,27 @@ const STAGES = [
       '########'
     ]
   },
-  // Stage 27: 회전 발판 중급 — 작은 방 다중 회전 미스터리 (최단 11수)
+  // Stage 27: 1회용 회전 발판 중급 — 좁은 방 1회 회전 돌파 (최단 11수)
   {
     par: 11,
     map: [
-      '######',
-      '#...@#',
-      '#★...#',
-      '##↻..#',
-      '######'
+      '#######',
+      '#@...##',
+      '#..#..#',
+      '#....##',
+      '#.↻.★.#',
+      '#######'
     ]
   },
-  // Stage 28: 회전 발판 심화 — 더블 회전 발판 2단 굴절 (최단 12수)
+  // Stage 28: 1회용 더블 회전 발판 — 두 회전판 순차 소모 (최단 12수)
   {
     par: 12,
     map: [
-      '#######',
-      '#.↻..★#',
-      '#...↻.#',
-      '#.@.#.#',
-      '#.##..#',
-      '#######'
+      '######',
+      '#.↻..#',
+      '#.↻#.#',
+      '#@.#★#',
+      '######'
     ]
   },
   // Stage 29: 미끼 기믹 함정 — 밟는 순간 데드락인 유혹의 회전판 (회전판 미사용 필수, 최단 14수)
@@ -903,16 +903,16 @@ const STAGES = [
       '#######'
     ]
   },
-  // Stage 31: 회전 + 상자 심화 — 상단 회전판과 우측 상자 견인 (최단 18수)
+  // Stage 31: 1회용 회전 + 상자 심화 — 1회 회전과 3단 상자 조립 (최단 18수)
   {
     par: 18,
     map: [
-      '######',
-      '#.↻.★#',
-      '#..###',
-      '#..□.#',
-      '#...@#',
-      '######'
+      '#######',
+      '##...★#',
+      '#..↻.##',
+      '#.□@.##',
+      '#.#...#',
+      '#######'
     ]
   },
   // Stage 32: Chapter IV 보스 — 더블 회전 + 상자 (최단 19수)
@@ -1013,45 +1013,21 @@ const STAGES = [
       '######'
     ]
   },
-  // Stage 40: 자작 4번 진 최종 보스 — 골대 막힘 함정과 30수 대장정 (최단 30수)
+  // Stage 40: 진 최종 보스 — 1회용 회전판 2개 + 2상자 28수 대장정 (최단 28수)
   {
-    par: 30,
+    par: 28,
     map: [
       '########',
-      '#↻.....#',
-      '#.□....#',
-      '###↻@□★#',
+      '#@...#★#',
+      '#↻..□#.#',
+      '#......#',
+      '#.□↻..##',
       '########'
     ]
   },
 
-  // === Chapter EX: 번외 챌린지 (Stages 41 ~ 43) ===
-  // Stage 41: 번외 1 — 회전판 중심 5회 회전 + 1상자 궤도 (최단 32수)
-  {
-    par: 32,
-    map: [
-      '#######',
-      '#.★...#',
-      '##..#↻#',
-      '#...#.#',
-      '#..@□.#',
-      '#...↻.#',
-      '#######'
-    ]
-  },
-  // Stage 42: 번외 2 — 2상자 + 1회전판 34수 대장정 (최단 34수)
-  {
-    par: 34,
-    map: [
-      '#######',
-      '#...□.#',
-      '##...↻#',
-      '#★.□@.#',
-      '##....#',
-      '#######'
-    ]
-  },
-  // Stage 43: 번외 3 — 3중 파쇄 순서와 상자 끼워넣기 37수 (최단 37수)
+  // === Chapter EX: 번외 챌린지 (Stages 41 ~ 42) ===
+  // Stage 41: 번외 1 — 3중 파쇄 순서와 상자 끼워넣기 37수 (최단 37수)
   {
     par: 37,
     map: [
@@ -1059,6 +1035,18 @@ const STAGES = [
       '#@...▤.#',
       '#..□..★#',
       '#.#▤▤###',
+      '########'
+    ]
+  },
+  // Stage 42: 번외 2 — 1회용 회전판 2개 + 2상자 51수 대장정 (최단 51수)
+  {
+    par: 51,
+    map: [
+      '########',
+      '##.....#',
+      '##↻.□.★#',
+      '#..↻□###',
+      '##.@.#.#',
       '########'
     ]
   }
@@ -1190,7 +1178,7 @@ const CHAPTER_DEFS = [
   { label: 'III', start: 16, end: 24 },
   { label: 'IV', start: 24, end: 32 },
   { label: 'V', start: 32, end: 40 },
-  { label: 'EX', start: 40, end: 43 }
+  { label: 'EX', start: 40, end: 42 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
@@ -1325,7 +1313,7 @@ function isStepBlocked(ax, ay, bx, by, mDir, preLock, isRebound, sMap = currentS
   return false;
 }
 
-function stepState(px, py, crs, cks, locks, k, sMap) {
+function stepState(px, py, crs, cks, rts, locks, k, sMap) {
   const wasLocked = locks[k];
   const sign = wasLocked ? -1 : 1;
   const dx = DIRS[k].dx * sign;
@@ -1341,6 +1329,7 @@ function stepState(px, py, crs, cks, locks, k, sMap) {
   let npy = py;
   let ncrs = crs;
   let ncks = cks;
+  let nrts = rts;
   let blocked = false;
   let shattered = false;
   let pushedIdx = -1;
@@ -1380,14 +1369,19 @@ function stepState(px, py, crs, cks, locks, k, sMap) {
   }
 
   let rotated = false;
-  if (!blocked && sMap.turns.has(`${npx},${npy}`)) {
-    const { U, D, L, R } = nLocks;
-    nLocks = { U: L, R: U, D: R, L: D };
-    rotated = true;
+  if (!blocked) {
+    const rtIdx = rts.indexOf(`${npx},${npy}`);
+    if (rtIdx !== -1) {
+      nrts = rts.slice();
+      nrts.splice(rtIdx, 1);
+      const { U, D, L, R } = nLocks;
+      nLocks = { U: L, R: U, D: R, L: D };
+      rotated = true;
+    }
   }
 
   return {
-    px: npx, py: npy, crs: ncrs, cks: ncks, locks: nLocks,
+    px: npx, py: npy, crs: ncrs, cks: ncks, rts: nrts, locks: nLocks,
     dx, dy, wasLocked, blocked, shattered, shatteredPos: shattered ? [nx, ny] : null,
     pushedIdx, pushTo, rotated
   };
@@ -1424,7 +1418,7 @@ function loadMapData(map, keepHistory = false) {
         r.push('.');
         if (ch === '@') player = { x, y, rx: x, ry: y, lookX: 1, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
         if (ch === '□') crates.push({ x, y, rx: x, ry: y });
-        if (ch === '↻') turntables.push({ x, y, angle: 0, targetAngle: 0 });
+        if (ch === '↻') turntables.push({ x, y, angle: 0, targetAngle: 0, used: false });
         if (ch === '▤') crackedBlocks.push({ x, y });
         if (ch === '⬚') resTiles.push({ x, y });
         if (ch === '◌') negTiles.push({ x, y });
@@ -1460,6 +1454,7 @@ function resetCurrent() {
     crates: crates.map(c => ({ x: c.x, y: c.y })),
     crackedBlocks: crackedBlocks.map(b => ({ x: b.x, y: b.y })),
     turntableAngles: turntables.map(t => t.targetAngle),
+    turntableUsed: turntables.map(t => t.used),
     keyLocked: { ...keyLocked },
     isReset: true
   });
@@ -1547,6 +1542,7 @@ function triggerKey(k) {
     crates: crates.map(c => ({ x: c.x, y: c.y })),
     crackedBlocks: crackedBlocks.map(b => ({ x: b.x, y: b.y })),
     turntableAngles: turntables.map(t => t.targetAngle),
+    turntableUsed: turntables.map(t => t.used),
     keyLocked: { ...keyLocked }
   });
 
@@ -1557,6 +1553,7 @@ function triggerKey(k) {
     player.y,
     crates.map(c => [c.x, c.y]),
     crackedBlocks.map(b => `${b.x},${b.y}`),
+    turntables.filter(t => !t.used).map(t => `${t.x},${t.y}`),
     keyLocked,
     k,
     currentStaticMap
@@ -1592,7 +1589,10 @@ function triggerKey(k) {
 
   if (rotated) {
     const tt = turntables.find(t => t.x === player.x && t.y === player.y);
-    if (tt) tt.targetAngle += Math.PI / 2;
+    if (tt) {
+      tt.used = true;
+      tt.targetAngle += Math.PI / 2;
+    }
     const pU = plungerAnim.U, pD = plungerAnim.D, pL = plungerAnim.L, pR = plungerAnim.R;
     plungerAnim = { U: pL, R: pU, D: pR, L: pD };
     player.spinVisual = -Math.PI / 2;
@@ -1650,6 +1650,11 @@ function undo() {
   prev.turntableAngles.forEach((ang, i) => {
     turntables[i].targetAngle = ang;
   });
+  if (prev.turntableUsed) {
+    prev.turntableUsed.forEach((u, i) => {
+      turntables[i].used = u;
+    });
+  }
   keyLocked = { ...prev.keyLocked };
   updateParCounter();
 }
@@ -1798,48 +1803,54 @@ function render() {
     ctx.fill();
   });
 
-  // 1.5) 회전 발판 타일 (↻: 시계방향 90° 회전 디스크)
+  // 1.5) 회전 발판 타일 (↻: 1회용 시계방향 90° 회전 디스크 — 사용 후 비활성화)
   turntables.forEach(t => {
     const tx = ox + (t.x + 0.5) * tile;
     const ty = oy + (t.y + 0.5) * tile;
-    const discR = tile * 0.33;
+    const discR = tile * 0.34;
 
     ctx.save();
     ctx.translate(tx, ty);
-    ctx.fillStyle = '#cbc3b4';
+
+    // 디스크 본체 (사용 완료 시 바닥 색에 가깝게 가라앉음)
+    ctx.fillStyle = t.used ? '#d7d1c5' : '#cbc3b4';
     ctx.beginPath();
     ctx.arc(0, 0, discR, 0, Math.PI * 2);
     ctx.fill();
 
+    ctx.strokeStyle = t.used ? '#c4bdb1' : '#b5ad9e';
+    ctx.lineWidth = Math.max(1.2, 1.8 * s);
+    ctx.stroke();
+
     ctx.rotate(t.angle);
-    ctx.strokeStyle = '#5c5850';
-    ctx.lineWidth = Math.max(1.5, 2.4 * s);
+    ctx.globalAlpha = t.used ? 0.34 : 1.0;
+
+    // 굵고 선명한 단일 260° 시계방향 호 + 채워진 삼각형 화살촉
+    const arcR = discR * 0.54;
+    const startA = -Math.PI * 0.72;
+    const endA = Math.PI * 0.72;
+    ctx.strokeStyle = t.used ? '#8a8378' : '#43403a';
+    ctx.fillStyle = t.used ? '#8a8378' : '#43403a';
+    ctx.lineWidth = Math.max(2.0, 3.2 * s);
     ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, arcR, startA, endA);
+    ctx.stroke();
 
-    const arcR = discR * 0.55;
-    const tipW = Math.max(2.2, 3.8 * s);
-    const tipH = Math.max(1.9, 3.2 * s);
-    const tipTip = Math.max(0.5, 0.8 * s);
-    // 시계방향 호 + 화살촉 두 쌍으로 회전판임을 직관적으로 표현
-    [0, Math.PI].forEach(base => {
-      ctx.beginPath();
-      ctx.arc(0, 0, arcR, base - 0.85, base + 0.55);
-      ctx.stroke();
-
-      const tipAngle = base + 0.55;
-      const ax = Math.cos(tipAngle) * arcR;
-      const ay = Math.sin(tipAngle) * arcR;
-      ctx.save();
-      ctx.translate(ax, ay);
-      ctx.rotate(tipAngle + Math.PI / 2);
-      ctx.beginPath();
-      ctx.moveTo(-tipW, -tipH);
-      ctx.lineTo(0, tipTip);
-      ctx.lineTo(tipW, -tipH);
-      ctx.stroke();
-      ctx.restore();
-    });
+    const ax = Math.cos(endA) * arcR;
+    const ay = Math.sin(endA) * arcR;
+    const tipLen = Math.max(3.6, 6.2 * s);
+    const tipWing = Math.max(2.8, 4.6 * s);
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(endA + Math.PI / 2);
+    ctx.beginPath();
+    ctx.moveTo(0, tipLen * 0.65);
+    ctx.lineTo(-tipWing, -tipLen * 0.45);
+    ctx.lineTo(tipWing, -tipLen * 0.45);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
     ctx.restore();
   });
@@ -2186,6 +2197,7 @@ const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
 function solveStageBFS(lines, maxVis = 150000) {
   const sMap = buildStaticMap(lines);
   const initCracks = [];
+  const initTurns = [];
   const initCrates = [];
   let pStart = null;
   let gPos = null;
@@ -2196,6 +2208,7 @@ function solveStageBFS(lines, maxVis = 150000) {
       if (c === '@') pStart = [x, y];
       else if (c === '★') gPos = [x, y];
       else if (c === '▤') initCracks.push(`${x},${y}`);
+      else if (c === '↻') initTurns.push(`${x},${y}`);
       else if (c === '□') initCrates.push([x, y]);
     }
   }
@@ -2203,11 +2216,12 @@ function solveStageBFS(lines, maxVis = 150000) {
   if (!pStart || !gPos) return { status: 'incomplete' };
 
   initCracks.sort();
+  initTurns.sort();
   const order = ['U', 'D', 'L', 'R'];
-  const encode = (px, py, crs, cks, locks) => {
+  const encode = (px, py, crs, cks, rts, locks) => {
     const crStr = crs.map(c => `${c[0]},${c[1]}`).sort().join(';');
     const lStr = `${locks.U ? 1 : 0}${locks.D ? 1 : 0}${locks.L ? 1 : 0}${locks.R ? 1 : 0}`;
-    return `${px},${py}|${crStr}|${cks.join(';')}|${lStr}`;
+    return `${px},${py}|${crStr}|${cks.join(';')}|${rts.join(';')}|${lStr}`;
   };
 
   const s0 = {
@@ -2215,10 +2229,11 @@ function solveStageBFS(lines, maxVis = 150000) {
     py: pStart[1],
     crs: initCrates,
     cks: initCracks,
+    rts: initTurns,
     locks: { U: false, D: false, L: false, R: false },
     path: []
   };
-  const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.locks)]);
+  const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.rts, s0.locks)]);
   const queue = [s0];
   let head = 0;
 
@@ -2233,8 +2248,8 @@ function solveStageBFS(lines, maxVis = 150000) {
 
     for (let i = 0; i < 4; i++) {
       const k = order[i];
-      const next = stepState(cur.px, cur.py, cur.crs, cur.cks, cur.locks, k, sMap);
-      const sig = encode(next.px, next.py, next.crs, next.cks, next.locks);
+      const next = stepState(cur.px, cur.py, cur.crs, cur.cks, cur.rts, cur.locks, k, sMap);
+      const sig = encode(next.px, next.py, next.crs, next.cks, next.rts, next.locks);
       if (!vis.has(sig)) {
         vis.add(sig);
         queue.push({
@@ -2242,6 +2257,7 @@ function solveStageBFS(lines, maxVis = 150000) {
           py: next.py,
           crs: next.crs,
           cks: next.cks,
+          rts: next.rts,
           locks: next.locks,
           path: cur.path.concat(k)
         });
