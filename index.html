@@ -94,6 +94,21 @@
     color: #faf7f2;
   }
 
+  /* 50수 이상 챌린지 챕터 보라색 토글 표시 */
+  .chap-btn.ultra {
+    color: #7350b8;
+  }
+
+  .chap-btn.ultra:hover {
+    color: #563796;
+    background: rgba(115, 80, 184, 0.12);
+  }
+
+  .chap-btn.ultra.active {
+    background: #7350b8;
+    color: #faf7f2;
+  }
+
   .dots {
     display: flex;
     align-items: center;
@@ -149,6 +164,25 @@
   .dot.boss.active {
     border-color: #c93b2b;
     background: #df5a43;
+  }
+
+  /* 50수 이상 스테이지 전용 보라색 점 표시 */
+  .dot.ultra {
+    border-color: #7350b8;
+  }
+
+  .dot.ultra:hover {
+    border-color: #563796;
+  }
+
+  .dot.ultra.done {
+    border-color: #7350b8;
+    background: rgba(115, 80, 184, 0.55);
+  }
+
+  .dot.ultra.active {
+    border-color: #563796;
+    background: #7350b8;
   }
 
   .tools {
@@ -492,6 +526,7 @@
         <button class="brush-btn" data-tile="□">상자 □</button>
         <button class="brush-btn" data-tile="↻">회전 ↻</button>
         <button class="brush-btn" data-tile="▤">파쇄 ▤</button>
+        <button class="brush-btn" data-tile="◇">초기화 ◇</button>
         <button class="brush-btn" data-tile="⬚">동조 ⬚</button>
         <button class="brush-btn" data-tile="◌">반동홈 ◌</button>
       </div>
@@ -1041,7 +1076,53 @@ const STAGES = [
     ]
   },
 
-  // === Chapter EX: 번외 챌린지 (Stages 41 ~ 42) ===
+  // === Chapter VI: 충전 초기화(◇, 1회용) ===
+  // Stage 41: 초기화 발판 튜토리얼 — 장전 비우고 직진하기 (최단 5수)
+  {
+    par: 5,
+    map: [
+      '######',
+      '#@.◇.#',
+      '####★#',
+      '######'
+    ]
+  },
+  // Stage 42: 초기화 발판 기본 — 우회와 초기화 타이밍 (최단 10수)
+  {
+    par: 10,
+    map: [
+      '#######',
+      '#.###★#',
+      '#@.#..#',
+      '#..◇..#',
+      '#######'
+    ]
+  },
+  // Stage 43: 초기화 발판 중급 — 2연속 초기화 릴레이 (최단 11수)
+  {
+    par: 11,
+    map: [
+      '#######',
+      '#★#◇..#',
+      '#...◇@#',
+      '##.##.#',
+      '#######'
+    ]
+  },
+  // Stage 44: 초기화 발판 심화 — 2상자와 초기화 발판 (최단 16수)
+  {
+    par: 16,
+    map: [
+      '#######',
+      '#□◇..##',
+      '#..@.##',
+      '#..□..#',
+      '#...★.#',
+      '#######'
+    ]
+  },
+
+  // === Chapter EX: 번외 챌린지 (Stages 45 ~ 46) ===
   // Stage 41: 번외 1 — 3중 파쇄 순서와 상자 끼워넣기 37수 (최단 37수)
   {
     par: 37,
@@ -1162,6 +1243,14 @@ function playSwitchSound(type) {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
       osc.start(now);
       osc.stop(now + 0.07);
+    } else if (type === 'resetTile') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(460, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.075);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.085);
     } else if (type === 'crumble') {
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(150, now);
@@ -1193,7 +1282,8 @@ const CHAPTER_DEFS = [
   { label: 'III', start: 16, end: 24 },
   { label: 'IV', start: 24, end: 32 },
   { label: 'V', start: 32, end: 40 },
-  { label: 'EX', start: 40, end: 42 }
+  { label: 'VI', start: 40, end: 44 },
+  { label: 'EX', start: 44, end: 46 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
@@ -1227,6 +1317,7 @@ let cols = 0;
 let player = { x: 0, y: 0, rx: 0, ry: 0, lookX: 1, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
 let crates = [];
 let turntables = [];
+let resetTiles = [];
 let crackedBlocks = [];
 let resTiles = [];
 let negTiles = [];
@@ -1328,7 +1419,7 @@ function isStepBlocked(ax, ay, bx, by, mDir, preLock, isRebound, sMap = currentS
   return false;
 }
 
-function stepState(px, py, crs, cks, rts, locks, k, sMap) {
+function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
   const wasLocked = locks[k];
   const sign = wasLocked ? -1 : 1;
   const dx = DIRS[k].dx * sign;
@@ -1345,6 +1436,7 @@ function stepState(px, py, crs, cks, rts, locks, k, sMap) {
   let ncrs = crs;
   let ncks = cks;
   let nrts = rts;
+  let nrsts = rsts;
   let blocked = false;
   let shattered = false;
   let pushedIdx = -1;
@@ -1384,8 +1476,10 @@ function stepState(px, py, crs, cks, rts, locks, k, sMap) {
   }
 
   let rotated = false;
+  let resetTriggered = false;
   if (!blocked) {
-    const rtIdx = rts.indexOf(`${npx},${npy}`);
+    const posKey = `${npx},${npy}`;
+    const rtIdx = rts.indexOf(posKey);
     if (rtIdx !== -1) {
       nrts = rts.slice();
       nrts.splice(rtIdx, 1);
@@ -1393,12 +1487,19 @@ function stepState(px, py, crs, cks, rts, locks, k, sMap) {
       nLocks = { U: L, R: U, D: R, L: D };
       rotated = true;
     }
+    const rstIdx = rsts.indexOf(posKey);
+    if (rstIdx !== -1) {
+      nrsts = rsts.slice();
+      nrsts.splice(rstIdx, 1);
+      nLocks = { U: false, D: false, L: false, R: false };
+      resetTriggered = true;
+    }
   }
 
   return {
-    px: npx, py: npy, crs: ncrs, cks: ncks, rts: nrts, locks: nLocks,
+    px: npx, py: npy, crs: ncrs, cks: ncks, rts: nrts, rsts: nrsts, locks: nLocks,
     dx, dy, wasLocked, blocked, shattered, shatteredPos: shattered ? [nx, ny] : null,
-    pushedIdx, pushTo, rotated
+    pushedIdx, pushTo, rotated, resetTriggered
   };
 }
 
@@ -1409,6 +1510,7 @@ function loadMapData(map, keepHistory = false) {
   grid = [];
   crates = [];
   turntables = [];
+  resetTiles = [];
   crackedBlocks = [];
   resTiles = [];
   negTiles = [];
@@ -1434,6 +1536,7 @@ function loadMapData(map, keepHistory = false) {
         if (ch === '@') player = { x, y, rx: x, ry: y, lookX: 1, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
         if (ch === '□') crates.push({ x, y, rx: x, ry: y });
         if (ch === '↻') turntables.push({ x, y, angle: 0, targetAngle: 0, used: false });
+        if (ch === '◇') resetTiles.push({ x, y, used: false });
         if (ch === '▤') crackedBlocks.push({ x, y });
         if (ch === '⬚') resTiles.push({ x, y });
         if (ch === '◌') negTiles.push({ x, y });
@@ -1470,6 +1573,7 @@ function resetCurrent() {
     crackedBlocks: crackedBlocks.map(b => ({ x: b.x, y: b.y })),
     turntableAngles: turntables.map(t => t.targetAngle),
     turntableUsed: turntables.map(t => t.used),
+    resetUsed: resetTiles.map(r => r.used),
     keyLocked: { ...keyLocked },
     isReset: true
   });
@@ -1491,13 +1595,14 @@ function renderDots() {
     const start = ch.start;
     const end = Math.min(STAGES.length, ch.end);
     let allDone = true;
-    let has30Plus = false;
+    let maxPar = 0;
     for (let s = start; s < end; s++) {
       if (!completedStages.has(stageKey(s))) allDone = false;
-      if (STAGES[s] && STAGES[s].par >= 30) has30Plus = true;
+      if (STAGES[s] && STAGES[s].par > maxPar) maxPar = STAGES[s].par;
     }
     let cls = 'chap-btn';
-    if (has30Plus) cls += ' boss';
+    if (maxPar >= 50) cls += ' ultra';
+    else if (maxPar >= 30) cls += ' boss';
     if (c === curChap) cls += ' active';
     else if (allDone) cls += ' done';
     btn.className = cls;
@@ -1514,7 +1619,9 @@ function renderDots() {
   for (let i = start; i < end; i++) {
     const d = document.createElement('button');
     let cls = 'dot';
-    if (STAGES[i] && STAGES[i].par >= 30) cls += ' boss';
+    const pVal = STAGES[i] ? STAGES[i].par : 0;
+    if (pVal >= 50) cls += ' ultra';
+    else if (pVal >= 30) cls += ' boss';
     const key = stageKey(i);
     if (i === stageIdx) cls += ' active';
     else if (completedStages.has(key)) {
@@ -1561,6 +1668,7 @@ function triggerKey(k) {
     crackedBlocks: crackedBlocks.map(b => ({ x: b.x, y: b.y })),
     turntableAngles: turntables.map(t => t.targetAngle),
     turntableUsed: turntables.map(t => t.used),
+    resetUsed: resetTiles.map(r => r.used),
     keyLocked: { ...keyLocked }
   });
 
@@ -1572,12 +1680,13 @@ function triggerKey(k) {
     crates.map(c => [c.x, c.y]),
     crackedBlocks.map(b => `${b.x},${b.y}`),
     turntables.filter(t => !t.used).map(t => `${t.x},${t.y}`),
+    resetTiles.filter(r => !r.used).map(r => `${r.x},${r.y}`),
     keyLocked,
     k,
     currentStaticMap
   );
 
-  const { dx, dy, wasLocked, blocked, shattered, shatteredPos, pushedIdx, pushTo, rotated } = res;
+  const { dx, dy, wasLocked, blocked, shattered, shatteredPos, pushedIdx, pushTo, rotated, resetTriggered } = res;
   keyLocked = res.locks;
   player.lookX = dx;
   player.lookY = dy;
@@ -1616,6 +1725,11 @@ function triggerKey(k) {
     player.spinVisual = -Math.PI / 2;
   }
 
+  if (resetTriggered) {
+    const rt = resetTiles.find(r => r.x === player.x && r.y === player.y);
+    if (rt) rt.used = true;
+  }
+
   if (blocked) {
     playSwitchSound(shattered ? 'crumble' : 'thud');
     bumpOffset.x = dx * 8;
@@ -1623,7 +1737,7 @@ function triggerKey(k) {
     player.sx = dx !== 0 ? 0.78 : 1.18;
     player.sy = dy !== 0 ? 0.78 : 1.18;
   } else {
-    playSwitchSound(rotated ? 'rotate' : (wasLocked ? 'rebound' : 'latch'));
+    playSwitchSound(resetTriggered ? 'resetTile' : (rotated ? 'rotate' : (wasLocked ? 'rebound' : 'latch')));
     player.sx = dx !== 0 ? 1.2 : 0.85;
     player.sy = dy !== 0 ? 1.2 : 0.85;
   }
@@ -1671,6 +1785,11 @@ function undo() {
   if (prev.turntableUsed) {
     prev.turntableUsed.forEach((u, i) => {
       turntables[i].used = u;
+    });
+  }
+  if (prev.resetUsed) {
+    prev.resetUsed.forEach((u, i) => {
+      resetTiles[i].used = u;
     });
   }
   keyLocked = { ...prev.keyLocked };
@@ -1870,6 +1989,42 @@ function render() {
     ctx.fill();
     ctx.restore();
 
+    ctx.restore();
+  });
+
+  // 1.6) 충전 초기화 발판 (◇: 1회용 — 밟으면 4방향 장전을 전부 비움, 사용 후 비활성화)
+  resetTiles.forEach(rt => {
+    const cx = ox + (rt.x + 0.5) * tile;
+    const cy = oy + (rt.y + 0.5) * tile;
+    const padR = tile * 0.34;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // 둥근 받침 소켓
+    ctx.fillStyle = rt.used ? '#d7d1c5' : '#e4ddd0';
+    rrect(-padR, -padR, padR * 2, padR * 2, Math.max(4, 7 * s));
+    ctx.fill();
+    ctx.strokeStyle = rt.used ? '#c4bdb1' : '#c7bfb0';
+    ctx.lineWidth = Math.max(1.2, 1.8 * s);
+    ctx.stroke();
+
+    // 중앙 다이아몬드(◇) 코어: 활성 시 선명한 코랄-앰버 링, 사용 후 희미하게 소등
+    ctx.globalAlpha = rt.used ? 0.3 : 1.0;
+    const dR = tile * 0.19;
+    ctx.rotate(Math.PI / 4);
+    ctx.strokeStyle = rt.used ? '#8a8378' : '#e06d44';
+    ctx.lineWidth = Math.max(2.0, 3.0 * s);
+    rrect(-dR, -dR, dR * 2, dR * 2, Math.max(2, 3.5 * s));
+    ctx.stroke();
+
+    if (!rt.used) {
+      const dotR = Math.max(1.8, 3.0 * s);
+      ctx.fillStyle = '#e06d44';
+      ctx.beginPath();
+      ctx.arc(0, 0, dotR, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   });
 
@@ -2216,6 +2371,7 @@ function solveStageBFS(lines, maxVis = 150000) {
   const sMap = buildStaticMap(lines);
   const initCracks = [];
   const initTurns = [];
+  const initResets = [];
   const initCrates = [];
   let pStart = null;
   let gPos = null;
@@ -2227,6 +2383,7 @@ function solveStageBFS(lines, maxVis = 150000) {
       else if (c === '★') gPos = [x, y];
       else if (c === '▤') initCracks.push(`${x},${y}`);
       else if (c === '↻') initTurns.push(`${x},${y}`);
+      else if (c === '◇') initResets.push(`${x},${y}`);
       else if (c === '□') initCrates.push([x, y]);
     }
   }
@@ -2235,11 +2392,12 @@ function solveStageBFS(lines, maxVis = 150000) {
 
   initCracks.sort();
   initTurns.sort();
+  initResets.sort();
   const order = ['U', 'D', 'L', 'R'];
-  const encode = (px, py, crs, cks, rts, locks) => {
+  const encode = (px, py, crs, cks, rts, rsts, locks) => {
     const crStr = crs.map(c => `${c[0]},${c[1]}`).sort().join(';');
     const lStr = `${locks.U ? 1 : 0}${locks.D ? 1 : 0}${locks.L ? 1 : 0}${locks.R ? 1 : 0}`;
-    return `${px},${py}|${crStr}|${cks.join(';')}|${rts.join(';')}|${lStr}`;
+    return `${px},${py}|${crStr}|${cks.join(';')}|${rts.join(';')}|${rsts.join(';')}|${lStr}`;
   };
 
   const s0 = {
@@ -2248,10 +2406,11 @@ function solveStageBFS(lines, maxVis = 150000) {
     crs: initCrates,
     cks: initCracks,
     rts: initTurns,
+    rsts: initResets,
     locks: { U: false, D: false, L: false, R: false },
     path: []
   };
-  const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.rts, s0.locks)]);
+  const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.rts, s0.rsts, s0.locks)]);
   const queue = [s0];
   let head = 0;
 
@@ -2266,8 +2425,8 @@ function solveStageBFS(lines, maxVis = 150000) {
 
     for (let i = 0; i < 4; i++) {
       const k = order[i];
-      const next = stepState(cur.px, cur.py, cur.crs, cur.cks, cur.rts, cur.locks, k, sMap);
-      const sig = encode(next.px, next.py, next.crs, next.cks, next.rts, next.locks);
+      const next = stepState(cur.px, cur.py, cur.crs, cur.cks, cur.rts, cur.rsts, cur.locks, k, sMap);
+      const sig = encode(next.px, next.py, next.crs, next.cks, next.rts, next.rsts, next.locks);
       if (!vis.has(sig)) {
         vis.add(sig);
         queue.push({
@@ -2276,6 +2435,7 @@ function solveStageBFS(lines, maxVis = 150000) {
           crs: next.crs,
           cks: next.cks,
           rts: next.rts,
+          rsts: next.rsts,
           locks: next.locks,
           path: cur.path.concat(k)
         });
@@ -2458,7 +2618,7 @@ if (IS_LOCAL) {
   };
 
   function parseStageCode(raw) {
-    const validChars = new Set(['#', '.', '@', '★', '□', '↻', '▤', '⬚', '◌']);
+    const validChars = new Set(['#', '.', '@', '★', '□', '↻', '▤', '◇', '⬚', '◌']);
     // 따옴표로 감싸진 문자열 우선 추출, 없으면 줄 단위로 파싱
     const quoted = [...raw.matchAll(/['"`]([^'"`\r\n]+)['"`]/g)].map(m => m[1].trim());
     let rowsCandidate = quoted.length >= 3
