@@ -729,8 +729,60 @@ const STAGES = [
       '#######'
     ]
   },
+  // Stage 9 (1-9): 순수 벽 심화 1 — 8×6 20수 (4-8 클리어 시 해금)
+  {
+    par: 20,
+    requiresStageIdx: 35,
+    map: [
+      '########',
+      '####...#',
+      '#......#',
+      '#@.##..#',
+      '##...#★#',
+      '########'
+    ]
+  },
+  // Stage 10 (1-10): 순수 벽 심화 2 — 9×6 24수 (4-8 클리어 시 해금)
+  {
+    par: 24,
+    requiresStageIdx: 35,
+    map: [
+      '#########',
+      '#@..#.#.#',
+      '##......#',
+      '#....##★#',
+      '#.#.#.#.#',
+      '#########'
+    ]
+  },
+  // Stage 11 (1-11): 순수 벽 심화 3 — 9×6 26수 (4-8 클리어 시 해금)
+  {
+    par: 26,
+    requiresStageIdx: 35,
+    map: [
+      '#########',
+      '#★....#.#',
+      '#.......#',
+      '#....#..#',
+      '##.#.#.@#',
+      '#########'
+    ]
+  },
+  // Stage 12 (1-12): 순수 벽 심화 4 — 9×6 29수 (4-8 클리어 시 해금)
+  {
+    par: 29,
+    requiresStageIdx: 35,
+    map: [
+      '#########',
+      '#@..##..#',
+      '#..#...##',
+      '#.....#★#',
+      '##.#....#',
+      '#########'
+    ]
+  },
 
-  // === Chapter II: 상자(□) 마스터 (Stages 9 ~ 16) ===
+  // === Chapter II: 상자(□) 마스터 (Stages 13 ~ 20) ===
   // Stage 9: 상자 튜토리얼 — 반동으로 상자 밀어 길 열기 (최단 4수)
   {
     par: 4,
@@ -1465,14 +1517,14 @@ function playSwitchSound(type) {
 }
 
 const CHAPTER_DEFS = [
-  { label: 'I', start: 0, end: 8 },
-  { label: 'II', start: 8, end: 16 },
-  { label: 'III', start: 16, end: 24 },
-  { label: 'IV', start: 24, end: 32 },
-  { label: 'V', start: 32, end: 40 },
-  { label: 'VI', start: 40, end: 49 },
-  { label: 'VII', start: 49, end: 57 },
-  { label: 'EX', start: 57, end: 63 }
+  { label: 'I', start: 0, end: 12 },
+  { label: 'II', start: 12, end: 20 },
+  { label: 'III', start: 20, end: 28 },
+  { label: 'IV', start: 28, end: 36 },
+  { label: 'V', start: 36, end: 44 },
+  { label: 'VI', start: 44, end: 53 },
+  { label: 'VII', start: 53, end: 61 },
+  { label: 'EX', start: 61, end: 67 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
@@ -1486,8 +1538,10 @@ function stageKey(idx) {
 }
 function isStageUnlocked(idx) {
   const st = STAGES[idx];
-  if (!st || !st.requiresPrevClear) return true;
-  return idx > 0 && completedStages.has(stageKey(idx - 1));
+  if (!st) return true;
+  if (st.requiresPrevClear && !(idx > 0 && completedStages.has(stageKey(idx - 1)))) return false;
+  if (st.requiresStageIdx != null && !completedStages.has(stageKey(st.requiresStageIdx))) return false;
+  return true;
 }
 let stageIdx = 0;
 let completedStages = new Set();
@@ -1967,8 +2021,10 @@ function triggerKey(k) {
       saveProgress();
       renderDots();
       setTimeout(() => {
-        if (cleared && !editorOpen && stageIdx + 1 < STAGES.length) {
-          loadStage(stageIdx + 1);
+        if (cleared && !editorOpen) {
+          let nextIdx = stageIdx + 1;
+          while (nextIdx < STAGES.length && !isStageUnlocked(nextIdx)) nextIdx++;
+          if (nextIdx < STAGES.length) loadStage(nextIdx);
         }
       }, 950);
     }
