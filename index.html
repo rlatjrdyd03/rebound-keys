@@ -1179,6 +1179,18 @@ const STAGES = [
       '##.@.#.#',
       '########'
     ]
+  },
+  // Stage 49: 번외 5 — 단일 방 복합 기믹(2회전+2상자+2파쇄) 56수 대장정 (최단 56수)
+  {
+    par: 56,
+    map: [
+      '#########',
+      '#..#.@.★#',
+      '#......##',
+      '#↻↻..□▤.#',
+      '#▤□....##',
+      '#########'
+    ]
   }
 ];
 
@@ -1317,7 +1329,7 @@ const CHAPTER_DEFS = [
   { label: 'IV', start: 24, end: 32 },
   { label: 'V', start: 32, end: 40 },
   { label: 'VI', start: 40, end: 44 },
-  { label: 'EX', start: 44, end: 48 }
+  { label: 'EX', start: 44, end: 49 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
