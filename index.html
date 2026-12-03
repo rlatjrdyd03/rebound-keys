@@ -71,7 +71,11 @@
   }
 
   .chap-btn.done {
-    color: #5c5850;
+    color: #2b9348;
+  }
+
+  .chap-btn.par {
+    color: #c28408;
   }
 
   .chap-btn.active {
@@ -109,6 +113,30 @@
     color: #faf7f2;
   }
 
+  /* 70수 이상 챌린지 챕터 진홍 마젠타 토글 표시 */
+  .chap-btn.mythic {
+    color: #b81858;
+  }
+
+  .chap-btn.mythic:hover {
+    color: #8f1042;
+    background: rgba(184, 24, 88, 0.12);
+  }
+
+  .chap-btn.mythic.active {
+    background: #b81858;
+    color: #faf7f2;
+  }
+
+  /* 챕터 전체 클리어(초록) / 전체 최단수(노랑) 우선 표시 */
+  .chap-btn.done:not(.active) {
+    color: #2b9348;
+  }
+
+  .chap-btn.par:not(.active) {
+    color: #c28408;
+  }
+
   .dots {
     display: flex;
     align-items: center;
@@ -132,12 +160,13 @@
   }
 
   .dot.done {
-    background: #9e988e;
+    border-color: #2b9348;
+    background: #2b9348;
   }
 
   .dot.done.par {
-    border-color: #2b9348;
-    background: #2b9348;
+    border-color: #e0a11b;
+    background: #e0a11b;
   }
 
   .dot.active {
@@ -147,7 +176,7 @@
     background: #2b2d30;
   }
 
-  /* 30수 이상 스테이지 전용 붉은 점 표시 */
+  /* 30수 이상 스테이지: 빨간 테두리 + 클리어 초록 / 최단수 노랑 */
   .dot.boss {
     border-color: #df5a43;
   }
@@ -158,12 +187,12 @@
 
   .dot.boss.done {
     border-color: #df5a43;
-    background: #9e988e;
+    background: #2b9348;
   }
 
   .dot.boss.done.par {
     border-color: #df5a43;
-    background: #2b9348;
+    background: #e0a11b;
   }
 
   .dot.boss.active {
@@ -171,7 +200,7 @@
     background: #df5a43;
   }
 
-  /* 50수 이상 스테이지 전용 보라색 점 표시 */
+  /* 50수 이상 스테이지: 보라 테두리 + 클리어 초록 / 최단수 노랑 */
   .dot.ultra {
     border-color: #7350b8;
   }
@@ -182,17 +211,41 @@
 
   .dot.ultra.done {
     border-color: #7350b8;
-    background: #9e988e;
+    background: #2b9348;
   }
 
   .dot.ultra.done.par {
     border-color: #7350b8;
-    background: #2b9348;
+    background: #e0a11b;
   }
 
   .dot.ultra.active {
     border-color: #563796;
     background: #7350b8;
+  }
+
+  /* 70수 이상 스테이지: 진홍 마젠타 테두리 + 클리어 초록 / 최단수 노랑 */
+  .dot.mythic {
+    border-color: #b81858;
+  }
+
+  .dot.mythic:hover {
+    border-color: #8f1042;
+  }
+
+  .dot.mythic.done {
+    border-color: #b81858;
+    background: #2b9348;
+  }
+
+  .dot.mythic.done.par {
+    border-color: #b81858;
+    background: #e0a11b;
+  }
+
+  .dot.mythic.active {
+    border-color: #8f1042;
+    background: #b81858;
   }
 
   .tools {
@@ -1191,6 +1244,23 @@ const STAGES = [
       '#▤□....##',
       '#########'
     ]
+  },
+  // Stage 50: 번외 6 — 13×11 초대형 2상자·2파쇄 78수 대작 (최단 78수)
+  {
+    par: 78,
+    map: [
+      '#############',
+      '###..######@#',
+      '###....###..#',
+      '#...####.##.#',
+      '###..###.#..#',
+      '#▤....##..□.#',
+      '#★#....#.##.#',
+      '##...▤#..#..#',
+      '#......#..□.#',
+      '###.#.......#',
+      '#############'
+    ]
   }
 ];
 
@@ -1329,7 +1399,7 @@ const CHAPTER_DEFS = [
   { label: 'IV', start: 24, end: 32 },
   { label: 'V', start: 32, end: 40 },
   { label: 'VI', start: 40, end: 44 },
-  { label: 'EX', start: 44, end: 49 }
+  { label: 'EX', start: 44, end: 50 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
@@ -1641,15 +1711,20 @@ function renderDots() {
     const start = ch.start;
     const end = Math.min(STAGES.length, ch.end);
     let allDone = true;
+    let allPar = true;
     let maxPar = 0;
     for (let s = start; s < end; s++) {
-      if (!completedStages.has(stageKey(s))) allDone = false;
+      const k = stageKey(s);
+      if (!completedStages.has(k)) allDone = false;
+      if (!parStages.has(k)) allPar = false;
       if (STAGES[s] && STAGES[s].par > maxPar) maxPar = STAGES[s].par;
     }
     let cls = 'chap-btn';
-    if (maxPar >= 50) cls += ' ultra';
+    if (maxPar >= 70) cls += ' mythic';
+    else if (maxPar >= 50) cls += ' ultra';
     else if (maxPar >= 30) cls += ' boss';
     if (c === curChap) cls += ' active';
+    if (allPar) cls += ' par';
     else if (allDone) cls += ' done';
     btn.className = cls;
     btn.textContent = ch.label;
@@ -1666,7 +1741,8 @@ function renderDots() {
     const d = document.createElement('button');
     let cls = 'dot';
     const pVal = STAGES[i] ? STAGES[i].par : 0;
-    if (pVal >= 50) cls += ' ultra';
+    if (pVal >= 70) cls += ' mythic';
+    else if (pVal >= 50) cls += ' ultra';
     else if (pVal >= 30) cls += ' boss';
     const key = stageKey(i);
     if (i === stageIdx) cls += ' active';
