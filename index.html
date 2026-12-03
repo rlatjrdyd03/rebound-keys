@@ -1767,6 +1767,8 @@ function renderDots() {
   const dotWrap = document.getElementById('dots');
   const curChap = Math.max(0, CHAPTER_DEFS.findIndex(ch => stageIdx >= ch.start && stageIdx < ch.end));
 
+  const chapPrefix = (ch, c) => (ch.label === 'EX' || ch.label === 'LAB') ? ch.label : `${c + 1}`;
+
   chapWrap.innerHTML = '';
   CHAPTER_DEFS.forEach((ch, c) => {
     const btn = document.createElement('button');
@@ -1775,7 +1777,9 @@ function renderDots() {
     let allDone = true;
     let allPar = true;
     let maxPar = 0;
+    let visibleCount = 0;
     for (let s = start; s < end; s++) {
+      if (isStageUnlocked(s)) visibleCount++;
       const k = stageKey(s);
       if (!completedStages.has(k)) allDone = false;
       if (!parStages.has(k)) allPar = false;
@@ -1790,13 +1794,15 @@ function renderDots() {
     else if (allDone) cls += ' done';
     btn.className = cls;
     btn.textContent = ch.label;
-    btn.title = end - start === 1 ? `${start + 1}` : `${start + 1}–${end}`;
+    const prefix = chapPrefix(ch, c);
+    btn.title = visibleCount <= 1 ? `${prefix}-1` : `${prefix}-1 ~ ${prefix}-${visibleCount}`;
     btn.onclick = () => loadStage(start);
     chapWrap.appendChild(btn);
   });
 
   dotWrap.innerHTML = '';
   const activeChap = CHAPTER_DEFS[curChap];
+  const activePrefix = chapPrefix(activeChap, curChap);
   const start = activeChap.start;
   const end = Math.min(STAGES.length, activeChap.end);
   for (let i = start; i < end; i++) {
@@ -1814,7 +1820,7 @@ function renderDots() {
       if (parStages.has(key)) cls += ' par';
     }
     d.className = cls;
-    d.title = `${i + 1}`;
+    d.title = `${activePrefix}-${i - start + 1}`;
     d.onclick = () => loadStage(i);
     dotWrap.appendChild(d);
   }
