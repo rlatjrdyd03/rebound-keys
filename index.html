@@ -96,10 +96,8 @@
   }
 
   .chap-btn.boss.active {
-    background: #df5a43;
-    color: #faf7f2;
-    border-radius: 6px;
-    box-shadow: none;
+    background: rgba(223, 90, 67, 0.16);
+    color: #b83723;
   }
 
   /* 50수 이상 챌린지 챕터 보라색 토글 표시 */
@@ -115,10 +113,8 @@
   }
 
   .chap-btn.ultra.active {
-    background: #7350b8;
-    color: #faf7f2;
-    border-radius: 6px;
-    box-shadow: none;
+    background: rgba(115, 80, 184, 0.16);
+    color: #563796;
   }
 
   /* 70수 이상 챌린지 챕터 진홍 마젠타 토글 표시 */
@@ -134,19 +130,25 @@
   }
 
   .chap-btn.mythic.active {
-    background: #b81858;
-    color: #faf7f2;
-    border-radius: 6px;
-    box-shadow: none;
+    background: rgba(184, 24, 88, 0.16);
+    color: #8f1042;
   }
 
-  /* 챕터 전체 클리어(초록) / 전체 최단수(노랑) 우선 표시 */
-  .chap-btn.done:not(.active) {
+  /* 챕터 전체 클리어(초록) / 전체 최단수(노랑) — 선택 중에도 유지 */
+  .chap-btn.done {
     color: #2b9348;
   }
 
-  .chap-btn.par:not(.active) {
+  .chap-btn.done.active {
+    color: #217a38;
+  }
+
+  .chap-btn.par {
     color: #c28408;
+  }
+
+  .chap-btn.par.active {
+    color: #a86e04;
   }
 
   .dots {
