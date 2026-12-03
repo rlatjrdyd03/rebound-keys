@@ -158,7 +158,12 @@
 
   .dot.boss.done {
     border-color: #df5a43;
-    background: rgba(223, 90, 67, 0.55);
+    background: #9e988e;
+  }
+
+  .dot.boss.done.par {
+    border-color: #df5a43;
+    background: #2b9348;
   }
 
   .dot.boss.active {
@@ -177,7 +182,12 @@
 
   .dot.ultra.done {
     border-color: #7350b8;
-    background: rgba(115, 80, 184, 0.55);
+    background: #9e988e;
+  }
+
+  .dot.ultra.done.par {
+    border-color: #7350b8;
+    background: #2b9348;
   }
 
   .dot.ultra.active {
@@ -1122,8 +1132,32 @@ const STAGES = [
     ]
   },
 
-  // === Chapter EX: 번외 챌린지 (Stages 45 ~ 46) ===
-  // Stage 41: 번외 1 — 3중 파쇄 순서와 상자 끼워넣기 37수 (최단 37수)
+  // === Chapter EX: 번외 챌린지 (Stages 45 ~ 48) ===
+  // Stage 45: 번외 1 — 1회용 회전 1 + 2파쇄 + 2상자 32수 (최단 32수)
+  {
+    par: 32,
+    map: [
+      '#######',
+      '#..▤□.#',
+      '#.▤.@.#',
+      '#.□.↻##',
+      '#★...##',
+      '#######'
+    ]
+  },
+  // Stage 46: 번외 2 — 전 기믹(2상자+회전+초기화+파쇄) 36수 (최단 36수)
+  {
+    par: 36,
+    map: [
+      '########',
+      '##...#★#',
+      '##□↻.◇▤#',
+      '#...@#.#',
+      '#.□..#.#',
+      '########'
+    ]
+  },
+  // Stage 47: 번외 3 — 3중 파쇄 순서와 상자 끼워넣기 37수 (최단 37수)
   {
     par: 37,
     map: [
@@ -1134,7 +1168,7 @@ const STAGES = [
       '########'
     ]
   },
-  // Stage 42: 번외 2 — 1회용 회전판 2개 + 2상자 51수 대장정 (최단 51수)
+  // Stage 48: 번외 4 — 1회용 회전판 2개 + 2상자 51수 대장정 (최단 51수)
   {
     par: 51,
     map: [
@@ -1283,7 +1317,7 @@ const CHAPTER_DEFS = [
   { label: 'IV', start: 24, end: 32 },
   { label: 'V', start: 32, end: 40 },
   { label: 'VI', start: 40, end: 44 },
-  { label: 'EX', start: 44, end: 46 }
+  { label: 'EX', start: 44, end: 48 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
