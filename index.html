@@ -1264,7 +1264,103 @@ const STAGES = [
     ]
   },
 
-  // === Chapter EX: 번외 챌린지 (Stages 50 ~ 54) ===
+  // === Chapter VII: 반동 상자(■, 반동으로만 밀림) ===
+  // Stage 50: 반동 상자 튜토리얼 — 일반 전진 불가, 반동으로만 밀기 (최단 4수)
+  {
+    par: 4,
+    map: [
+      '#######',
+      '#....##',
+      '#....★#',
+      '#.■@..#',
+      '#######'
+    ]
+  },
+  // Stage 51: 반동 상자 기본 — 반동 밀기 각도 잡기 (최단 8수)
+  {
+    par: 8,
+    map: [
+      '#######',
+      '#.■..★#',
+      '#.@...#',
+      '#.....#',
+      '#######'
+    ]
+  },
+  // Stage 52: 반동 상자 + 파쇄 벽 — 장전 발판과 파쇄 돌파 (최단 14수)
+  {
+    par: 14,
+    map: [
+      '#######',
+      '#..@.##',
+      '#.....#',
+      '#.■...#',
+      '##★.▤.#',
+      '#######'
+    ]
+  },
+  // Stage 53: 반동 상자 + 일반 상자 — 벽과 상자의 이중 역할 (최단 15수)
+  {
+    par: 15,
+    map: [
+      '#######',
+      '#★#.■@#',
+      '#.....#',
+      '#□#...#',
+      '#######'
+    ]
+  },
+  // Stage 54: 반동 상자 + 회전 — 회전 후 반동 밀기 (최단 16수)
+  {
+    par: 16,
+    map: [
+      '########',
+      '#★...#.#',
+      '#.#@.■.#',
+      '#.↻....#',
+      '########'
+    ]
+  },
+  // Stage 55: 반동 상자 + 일반 상자 + 회전 교차 (최단 20수)
+  {
+    par: 20,
+    map: [
+      '########',
+      '#..■.@.#',
+      '#......#',
+      '#★#↻..□#',
+      '##.....#',
+      '########'
+    ]
+  },
+  // Stage 56: 반동 상자 + 회전 + 초기화 — 장전 재조정과 반동 밀기 (최단 26수)
+  {
+    par: 26,
+    map: [
+      '########',
+      '##..◇..#',
+      '#.#@...#',
+      '#....■.#',
+      '#★..↻..#',
+      '########'
+    ]
+  },
+  // Stage 57: Chapter VII 보스 — 무벽 8×8 이중 반동 상자 (최단 32수)
+  {
+    par: 32,
+    map: [
+      '########',
+      '##....★#',
+      '#......#',
+      '#......#',
+      '#.■....#',
+      '#..■...#',
+      '#@....##',
+      '########'
+    ]
+  },
+
+  // === Chapter EX: 번외 챌린지 (Stages 58 ~ 62) ===
   // Stage 50: 번외 1 — 전 기믹(2상자+회전+초기화+파쇄) 36수 (최단 36수)
   {
     par: 36,
@@ -1327,30 +1423,7 @@ const STAGES = [
 ];
 
 // 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 LAB 프로토타입 맵
-const LOCAL_EXTRA_STAGES = [
-  // LAB 1: 반동 상자(■) 기본 — 일반 전진 불가, 반동으로만 밀기 (최단 8수)
-  {
-    par: 8,
-    map: [
-      '#######',
-      '#.■..★#',
-      '#.@...#',
-      '#.....#',
-      '#######'
-    ]
-  },
-  // LAB 2: 반동 상자(■) + 일반 상자(□) 교차 — 벽과 상자의 이중 역할 (최단 15수)
-  {
-    par: 15,
-    map: [
-      '#######',
-      '#★#.■@#',
-      '#.....#',
-      '#□#...#',
-      '#######'
-    ]
-  }
-];
+const LOCAL_EXTRA_STAGES = [];
 
 let audioCtx = null;
 function playSwitchSound(type) {
@@ -1437,7 +1510,8 @@ const CHAPTER_DEFS = [
   { label: 'IV', start: 24, end: 32 },
   { label: 'V', start: 32, end: 40 },
   { label: 'VI', start: 40, end: 49 },
-  { label: 'EX', start: 49, end: 54 }
+  { label: 'VII', start: 49, end: 57 },
+  { label: 'EX', start: 57, end: 62 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
@@ -1511,7 +1585,7 @@ const IS_LOCAL =
   window.location.hostname === '[::1]' ||
   window.location.hostname === '';
 
-if (IS_LOCAL) {
+if (IS_LOCAL && LOCAL_EXTRA_STAGES.length > 0) {
   const labStart = STAGES.length;
   STAGES.push(...LOCAL_EXTRA_STAGES);
   CHAPTER_DEFS.push({ label: 'LAB', start: labStart, end: STAGES.length });
@@ -2748,7 +2822,7 @@ function paintAtClientPos(clientX, clientY, erase = false) {
   loadMapData(editorMap);
 }
 
-if (IS_LOCAL) {
+if (IS_LOCAL && LOCAL_EXTRA_STAGES.length > 0) {
   const editBtn = document.getElementById('editBtn');
   const editorPanel = document.getElementById('editorPanel');
   editBtn.style.display = 'flex';
