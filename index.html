@@ -79,6 +79,21 @@
     color: #2b2d30;
   }
 
+  /* 30수 이상 챌린지 챕터 붉은 토글 표시 */
+  .chap-btn.boss {
+    color: #df5a43;
+  }
+
+  .chap-btn.boss:hover {
+    color: #b83723;
+    background: rgba(223, 90, 67, 0.12);
+  }
+
+  .chap-btn.boss.active {
+    background: #df5a43;
+    color: #faf7f2;
+  }
+
   .dots {
     display: flex;
     align-items: center;
@@ -117,7 +132,7 @@
     background: #2b2d30;
   }
 
-  /* 40스테이지(최종 보스) 전용 붉은 점 표시 */
+  /* 30수 이상 스테이지 전용 붉은 점 표시 */
   .dot.boss {
     border-color: #df5a43;
   }
@@ -1476,10 +1491,13 @@ function renderDots() {
     const start = ch.start;
     const end = Math.min(STAGES.length, ch.end);
     let allDone = true;
+    let has30Plus = false;
     for (let s = start; s < end; s++) {
-      if (!completedStages.has(stageKey(s))) { allDone = false; break; }
+      if (!completedStages.has(stageKey(s))) allDone = false;
+      if (STAGES[s] && STAGES[s].par >= 30) has30Plus = true;
     }
     let cls = 'chap-btn';
+    if (has30Plus) cls += ' boss';
     if (c === curChap) cls += ' active';
     else if (allDone) cls += ' done';
     btn.className = cls;
@@ -1496,7 +1514,7 @@ function renderDots() {
   for (let i = start; i < end; i++) {
     const d = document.createElement('button');
     let cls = 'dot';
-    if (i === 39) cls += ' boss';
+    if (STAGES[i] && STAGES[i].par >= 30) cls += ' boss';
     const key = stageKey(i);
     if (i === stageIdx) cls += ' active';
     else if (completedStages.has(key)) {
