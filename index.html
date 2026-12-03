@@ -1128,6 +1128,18 @@ const STAGES = [
       '########'
     ]
   },
+  // Stage 40: Chapter V 최종 보스 — 1회용 회전 1 + 2파쇄 + 2상자 32수 (최단 32수)
+  {
+    par: 32,
+    map: [
+      '#######',
+      '#..▤□.#',
+      '#.▤.@.#',
+      '#.□.↻##',
+      '#★...##',
+      '#######'
+    ]
+  },
 
   // === Chapter VI: 충전 초기화(◇, 1회용) ===
   // Stage 41: 초기화 발판 튜토리얼 — 장전 비우고 직진하기 (최단 5수)
@@ -1236,20 +1248,8 @@ const STAGES = [
     ]
   },
 
-  // === Chapter EX: 번외 챌린지 (Stages 50 ~ 55) ===
-  // Stage 45: 번외 1 — 1회용 회전 1 + 2파쇄 + 2상자 32수 (최단 32수)
-  {
-    par: 32,
-    map: [
-      '#######',
-      '#..▤□.#',
-      '#.▤.@.#',
-      '#.□.↻##',
-      '#★...##',
-      '#######'
-    ]
-  },
-  // Stage 46: 번외 2 — 전 기믹(2상자+회전+초기화+파쇄) 36수 (최단 36수)
+  // === Chapter EX: 번외 챌린지 (Stages 50 ~ 54) ===
+  // Stage 50: 번외 1 — 전 기믹(2상자+회전+초기화+파쇄) 36수 (최단 36수)
   {
     par: 36,
     map: [
@@ -1443,9 +1443,9 @@ const CHAPTER_DEFS = [
   { label: 'II', start: 8, end: 16 },
   { label: 'III', start: 16, end: 24 },
   { label: 'IV', start: 24, end: 32 },
-  { label: 'V', start: 32, end: 39 },
-  { label: 'VI', start: 39, end: 48 },
-  { label: 'EX', start: 48, end: 54 }
+  { label: 'V', start: 32, end: 40 },
+  { label: 'VI', start: 40, end: 49 },
+  { label: 'EX', start: 49, end: 54 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
