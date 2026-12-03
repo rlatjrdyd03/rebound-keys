@@ -602,6 +602,7 @@
         <button class="brush-btn" data-tile="@">시작 @</button>
         <button class="brush-btn" data-tile="★">골대 ★</button>
         <button class="brush-btn" data-tile="□">상자 □</button>
+        <button class="brush-btn" data-tile="■">반동상자 ■</button>
         <button class="brush-btn" data-tile="↻">회전 ↻</button>
         <button class="brush-btn" data-tile="▤">파쇄 ▤</button>
         <button class="brush-btn" data-tile="◇">초기화 ◇</button>
@@ -1325,51 +1326,27 @@ const STAGES = [
   }
 ];
 
-// 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 Chapter V 쇼케이스 맵
+// 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 LAB 프로토타입 맵
 const LOCAL_EXTRA_STAGES = [
-  // Stage 33: 동조 테두리(⬚) 튜토리얼 — 자동 잠금 현관문과 90° 우회 (최단 6수)
-  {
-    par: 6,
-    map: [
-      '#####',
-      '##★##',
-      '#.⬚##',
-      '##@##',
-      '#####'
-    ]
-  },
-  // Stage 34: 동조 테두리(⬚) 기본 — 외벽 없는 허공의 이중 지붕 등반 (최단 8수)
+  // LAB 1: 반동 상자(■) 기본 — 일반 전진 불가, 반동으로만 밀기 (최단 8수)
   {
     par: 8,
     map: [
-      '#########',
-      '#...★...#',
-      '#.......#',
-      '#.......#',
-      '#...⬚...#',
-      '#..@⬚...#',
-      '#.......#',
-      '#########'
+      '#######',
+      '#.■..★#',
+      '#.@...#',
+      '#.....#',
+      '#######'
     ]
   },
-  // Stage 35: 반동 전용 홈(◌) 튜토리얼 — 반동으로만 열리는 도미노 다리 (최단 7수)
+  // LAB 2: 반동 상자(■) + 일반 상자(□) 교차 — 벽과 상자의 이중 역할 (최단 15수)
   {
-    par: 7,
-    map: [
-      '######',
-      '#@####',
-      '#◌◌◌★#',
-      '######'
-    ]
-  },
-  // Stage 36: 반동 전용 홈(◌) 기본 — 통로와 임시 벽의 이중성 (최단 12수)
-  {
-    par: 12,
+    par: 15,
     map: [
       '#######',
-      '#..#◌.#',
-      '##◌..◌#',
-      '#★...@#',
+      '#★#.■@#',
+      '#.....#',
+      '#□#...#',
       '#######'
     ]
   }
@@ -1635,17 +1612,19 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
   } else {
     const crIdx = crs.findIndex(c => c[0] === nx && c[1] === ny);
     if (crIdx !== -1) {
+      const isHeavy = !!crs[crIdx][2];
       const bx = nx + dx;
       const by = ny + dy;
       const bKey = `${bx},${by}`;
       if (
+        (isHeavy && !wasLocked) ||
         crs.some(c => c[0] === bx && c[1] === by) ||
         cks.includes(bKey) ||
         isStepBlocked(nx, ny, bx, by, mDir, locks, wasLocked, sMap)
       ) {
         blocked = true;
       } else {
-        ncrs = crs.map((c, idx) => (idx === crIdx ? [bx, by] : c));
+        ncrs = crs.map((c, idx) => (idx === crIdx ? [bx, by, isHeavy] : c));
         npx = nx;
         npy = ny;
         pushedIdx = crIdx;
@@ -1716,7 +1695,7 @@ function loadMapData(map, keepHistory = false) {
       } else {
         r.push('.');
         if (ch === '@') player = { x, y, rx: x, ry: y, lookX: 1, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
-        if (ch === '□') crates.push({ x, y, rx: x, ry: y });
+        if (ch === '□' || ch === '■') crates.push({ x, y, rx: x, ry: y, heavy: ch === '■' });
         if (ch === '↻') turntables.push({ x, y, angle: 0, targetAngle: 0, used: false });
         if (ch === '◇') resetTiles.push({ x, y, used: false });
         if (ch === '▤') crackedBlocks.push({ x, y });
@@ -1872,7 +1851,7 @@ function triggerKey(k) {
   const res = stepState(
     player.x,
     player.y,
-    crates.map(c => [c.x, c.y]),
+    crates.map(c => [c.x, c.y, !!c.heavy]),
     crackedBlocks.map(b => `${b.x},${b.y}`),
     turntables.filter(t => !t.used).map(t => `${t.x},${t.y}`),
     resetTiles.filter(r => !r.used).map(r => `${r.x},${r.y}`),
@@ -2355,18 +2334,49 @@ function render() {
     rrect(cx + 1, cy + lip + topLift, w, h - topLift, blockR);
     ctx.fill();
 
-    ctx.fillStyle = '#a87028';
+    ctx.fillStyle = c.heavy ? '#2d3748' : '#a87028';
     rrect(cx, cy + lip, w, h - lip, blockR);
     ctx.fill();
 
-    ctx.fillStyle = '#de9e48';
+    ctx.fillStyle = c.heavy ? '#4a5870' : '#de9e48';
     rrect(cx, cy - topLift, w, h - lip, blockR);
     ctx.fill();
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.strokeStyle = c.heavy ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.28)';
     ctx.lineWidth = Math.max(1.3, 2 * s);
     rrect(cx + crateIn, cy + crateIn - topLift - 1, w - crateIn * 2, h - crateIn * 2 - lip + 2, Math.max(2, 4 * s));
     ctx.stroke();
+
+    if (c.heavy) {
+      const rv = Math.max(3, 6 * s);
+      const rDot = Math.max(1.3, 2.1 * s);
+      ctx.fillStyle = '#9aa8bd';
+      [
+        [cx + rv, cy + rv - topLift],
+        [cx + w - rv, cy + rv - topLift],
+        [cx + rv, cy + h - lip - rv - topLift],
+        [cx + w - rv, cy + h - lip - rv - topLift]
+      ].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.arc(rx, ry, rDot, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const dcx = cx + w / 2;
+      const dcy = cy + (h - lip) / 2 - topLift;
+      const dr = Math.max(4, 8 * s);
+      ctx.fillStyle = '#e07a5f';
+      ctx.beginPath();
+      ctx.moveTo(dcx, dcy - dr);
+      ctx.lineTo(dcx + dr, dcy);
+      ctx.lineTo(dcx, dcy + dr);
+      ctx.lineTo(dcx - dr, dcy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#faf7f2';
+      ctx.lineWidth = Math.max(1, 1.4 * s);
+      ctx.stroke();
+    }
   });
 
   // 6) 플레이어: 바깥 장식 없는 매끈한 정사각형 + 안쪽 4변 인셋 라인
@@ -2579,7 +2589,7 @@ function solveStageBFS(lines, maxVis = 150000) {
       else if (c === '▤') initCracks.push(`${x},${y}`);
       else if (c === '↻') initTurns.push(`${x},${y}`);
       else if (c === '◇') initResets.push(`${x},${y}`);
-      else if (c === '□') initCrates.push([x, y]);
+      else if (c === '□' || c === '■') initCrates.push([x, y, c === '■']);
     }
   }
 
@@ -2590,7 +2600,7 @@ function solveStageBFS(lines, maxVis = 150000) {
   initResets.sort();
   const order = ['U', 'D', 'L', 'R'];
   const encode = (px, py, crs, cks, rts, rsts, locks) => {
-    const crStr = crs.map(c => `${c[0]},${c[1]}`).sort().join(';');
+    const crStr = crs.map(c => `${c[0]},${c[1]},${c[2] ? 1 : 0}`).sort().join(';');
     const lStr = `${locks.U ? 1 : 0}${locks.D ? 1 : 0}${locks.L ? 1 : 0}${locks.R ? 1 : 0}`;
     return `${px},${py}|${crStr}|${cks.join(';')}|${rts.join(';')}|${rsts.join(';')}|${lStr}`;
   };
@@ -2813,7 +2823,7 @@ if (IS_LOCAL) {
   };
 
   function parseStageCode(raw) {
-    const validChars = new Set(['#', '.', '@', '★', '□', '↻', '▤', '◇', '⬚', '◌']);
+    const validChars = new Set(['#', '.', '@', '★', '□', '■', '↻', '▤', '◇', '⬚', '◌']);
     // 따옴표로 감싸진 문자열 우선 추출, 없으면 줄 단위로 파싱
     const quoted = [...raw.matchAll(/['"`]([^'"`\r\n]+)['"`]/g)].map(m => m[1].trim());
     let rowsCandidate = quoted.length >= 3
