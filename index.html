@@ -1351,6 +1351,18 @@ const STAGES = [
       '########'
     ]
   },
+  // 번외 3.5 (EX-3): 무벽 8×6 전 기믹(■+□+↻+2◇+3▤) 교차 38수 (최단 38수)
+  {
+    par: 38,
+    map: [
+      '########',
+      '#.↻..▤★#',
+      '#..■..□#',
+      '#◇.▤◇..#',
+      '#.▤...@#',
+      '########'
+    ]
+  },
   // Stage 48: 번외 4 — 1회용 회전판 2개 + 2상자 51수 대장정 (최단 51수)
   {
     par: 51,
@@ -1478,7 +1490,7 @@ const CHAPTER_DEFS = [
   { label: 'V', start: 32, end: 40 },
   { label: 'VI', start: 40, end: 49 },
   { label: 'VII', start: 49, end: 57 },
-  { label: 'EX', start: 57, end: 62 }
+  { label: 'EX', start: 57, end: 63 }
 ];
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
 function vecToDir(dx, dy) {
