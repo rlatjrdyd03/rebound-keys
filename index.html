@@ -1690,12 +1690,12 @@ const CHAPTER_DEFS = [
   { label: 'IV', start: 24, end: 32 },
   { label: 'V', start: 32, end: 41 },
   { label: 'VI', start: 41, end: 49 },
-  { label: 'I+', start: 49, end: 53 },
-  { label: 'II+', start: 53, end: 61 },
-  { label: 'III+', start: 61, end: 65 },
-  { label: 'IV+', start: 65, end: 69 },
-  { label: 'V+', start: 69, end: 73 },
-  { label: 'VI+', start: 73, end: 77 },
+  { label: "I'", start: 49, end: 53 },
+  { label: "II'", start: 53, end: 61 },
+  { label: "III'", start: 61, end: 65 },
+  { label: "IV'", start: 65, end: 69 },
+  { label: "V'", start: 69, end: 73 },
+  { label: "VI'", start: 73, end: 77 },
   { label: 'EX-I', start: 77, end: 82 },
   { label: 'EX-II', start: 82, end: 86 },
   { label: 'CHALLENGE', start: 86, end: 87 }
@@ -2028,7 +2028,7 @@ function renderDots() {
   const dotWrap = document.getElementById('dots');
   const curChap = Math.max(0, CHAPTER_DEFS.findIndex(ch => stageIdx >= ch.start && stageIdx < ch.end));
 
-  const chapPrefix = (ch, c) => (ch.label.startsWith('EX') || ch.label.endsWith('+') || ch.label === 'LAB') ? ch.label : `${c + 1}`;
+  const chapPrefix = (ch, c) => (ch.label.startsWith('EX') || ch.label.endsWith("'") || ch.label === 'LAB' || ch.label === 'CHALLENGE') ? ch.label : `${c + 1}`;
 
   chapWrap.innerHTML = '';
   const mainRow = document.createElement('div');
@@ -2066,7 +2066,7 @@ function renderDots() {
     const prefix = chapPrefix(ch, c);
     btn.title = visibleCount <= 1 ? `${prefix}-1` : `${prefix}-1 ~ ${prefix}-${visibleCount}`;
     btn.onclick = () => loadStage(start);
-    if (ch.label.endsWith('+')) subRow.appendChild(btn);
+    if (ch.label.endsWith("'")) subRow.appendChild(btn);
     else if (ch.label.startsWith('EX') || ch.label === 'LAB') exRow.appendChild(btn);
     else mainRow.appendChild(btn);
   });
