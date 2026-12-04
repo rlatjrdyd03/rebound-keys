@@ -3032,8 +3032,8 @@ function syncTestBtn() {
 function resizeEditorGrid(dw, dh) {
   const oldH = editorMap.length;
   const oldW = editorMap[0].length;
-  const newW = Math.max(5, Math.min(11, oldW + dw));
-  const newH = Math.max(3, Math.min(9, oldH + dh));
+  const newW = Math.max(5, Math.min(15, oldW + dw));
+  const newH = Math.max(3, Math.min(13, oldH + dh));
   if (newW === oldW && newH === oldH) return;
 
   const next = [];
