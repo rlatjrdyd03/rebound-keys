@@ -1586,6 +1586,7 @@ const STAGES = [
     ]
   },
   {
+    requiresAllBefore: true,
     par: 92,
     map: [
       '###########',
@@ -1714,6 +1715,11 @@ function isStageUnlocked(idx) {
   if (!st) return true;
   if (st.requiresPrevClear && !(idx > 0 && completedStages.has(stageKey(idx - 1)))) return false;
   if (st.requiresStageIdx != null && !completedStages.has(stageKey(st.requiresStageIdx))) return false;
+  if (st.requiresAllBefore) {
+    for (let s = 0; s < idx; s++) {
+      if (!completedStages.has(stageKey(s))) return false;
+    }
+  }
   if (st.requiresChapterIdx != null) {
     const ch = CHAPTER_DEFS[st.requiresChapterIdx];
     if (!ch) return false;
