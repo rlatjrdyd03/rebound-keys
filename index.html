@@ -53,6 +53,12 @@
     flex-wrap: wrap;
   }
 
+  .chap-row.ex-row {
+    margin-top: 2px;
+    padding-top: 3px;
+    border-top: 1px solid rgba(43, 45, 48, 0.08);
+  }
+
   .chap-btn {
     height: 26px;
     min-width: 26px;
@@ -2129,8 +2135,10 @@ function renderDots() {
   chapWrap.innerHTML = '';
   const mainRow = document.createElement('div');
   mainRow.className = 'chap-row';
-  const extraRow = document.createElement('div');
-  extraRow.className = 'chap-row';
+  const subRow = document.createElement('div');
+  subRow.className = 'chap-row';
+  const exRow = document.createElement('div');
+  exRow.className = 'chap-row ex-row';
   CHAPTER_DEFS.forEach((ch, c) => {
     const btn = document.createElement('button');
     const start = ch.start;
@@ -2159,11 +2167,13 @@ function renderDots() {
     const prefix = chapPrefix(ch, c);
     btn.title = visibleCount <= 1 ? `${prefix}-1` : `${prefix}-1 ~ ${prefix}-${visibleCount}`;
     btn.onclick = () => loadStage(start);
-    const isExtra = ch.label === 'I+' || ch.label.startsWith('EX') || ch.label === 'LAB';
-    (isExtra ? extraRow : mainRow).appendChild(btn);
+    if (ch.label === 'I+') subRow.appendChild(btn);
+    else if (ch.label.startsWith('EX') || ch.label === 'LAB') exRow.appendChild(btn);
+    else mainRow.appendChild(btn);
   });
   chapWrap.appendChild(mainRow);
-  if (extraRow.childElementCount > 0) chapWrap.appendChild(extraRow);
+  if (subRow.childElementCount > 0) chapWrap.appendChild(subRow);
+  if (exRow.childElementCount > 0) chapWrap.appendChild(exRow);
 
   dotWrap.innerHTML = '';
   const activeChap = CHAPTER_DEFS[curChap];
