@@ -41,8 +41,16 @@
   .chapters {
     justify-self: start;
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .chap-row {
+    display: flex;
     align-items: center;
     gap: 4px;
+    flex-wrap: wrap;
   }
 
   .chap-btn {
@@ -2119,6 +2127,10 @@ function renderDots() {
   const chapPrefix = (ch, c) => (ch.label.startsWith('EX') || ch.label === 'I+' || ch.label === 'LAB') ? ch.label : `${c + 1}`;
 
   chapWrap.innerHTML = '';
+  const mainRow = document.createElement('div');
+  mainRow.className = 'chap-row';
+  const extraRow = document.createElement('div');
+  extraRow.className = 'chap-row';
   CHAPTER_DEFS.forEach((ch, c) => {
     const btn = document.createElement('button');
     const start = ch.start;
@@ -2147,8 +2159,11 @@ function renderDots() {
     const prefix = chapPrefix(ch, c);
     btn.title = visibleCount <= 1 ? `${prefix}-1` : `${prefix}-1 ~ ${prefix}-${visibleCount}`;
     btn.onclick = () => loadStage(start);
-    chapWrap.appendChild(btn);
+    const isExtra = ch.label === 'I+' || ch.label.startsWith('EX') || ch.label === 'LAB';
+    (isExtra ? extraRow : mainRow).appendChild(btn);
   });
+  chapWrap.appendChild(mainRow);
+  if (extraRow.childElementCount > 0) chapWrap.appendChild(extraRow);
 
   dotWrap.innerHTML = '';
   const activeChap = CHAPTER_DEFS[curChap];
