@@ -1943,6 +1943,7 @@ function loadStage(idx) {
 function resetCurrent() {
   if (movesSinceReset() === 0 && !cleared) return;
   history.push({
+    key: k,
     px: player.x,
     py: player.y,
     lookX: player.lookX,
@@ -2063,6 +2064,7 @@ function triggerKey(k) {
   if (player.x < 0 || goal.x < 0) return;
 
   history.push({
+    key: k,
     px: player.x,
     py: player.y,
     lookX: player.lookX,
@@ -2074,6 +2076,7 @@ function triggerKey(k) {
     resetUsed: resetTiles.map(r => r.used),
     keyLocked: { ...keyLocked }
   });
+  if (editorOpen) renderSolverMoves();
 
   const prevX = player.x;
   const prevY = player.y;
@@ -2174,6 +2177,7 @@ function undo() {
   cleared = false;
   clearAnim = 0;
   const prev = history.pop();
+  if (editorOpen) renderSolverMoves();
   player.x = prev.px;
   player.y = prev.py;
   player.lookX = prev.lookX;
@@ -2900,11 +2904,32 @@ function updateSolverDisplay() {
   } else {
     statusEl.className = 'solver-status ok';
     statusEl.textContent = `최단 ${res.moves}수`;
-    movesEl.textContent = res.path.map(k => ARROW_SYM[k]).join(' ');
+    lastSolverPath = res.path;
+    renderSolverMoves();
   }
 }
 
+let lastSolverPath = null;
+function renderSolverMoves() {
+  const movesEl = document.getElementById('solverMoves');
+  if (!movesEl || !lastSolverPath) return;
+  const inputs = editorTesting ? history.map(h => h.key) : [];
+  let matchLen = 0;
+  while (matchLen < inputs.length && matchLen < lastSolverPath.length && inputs[matchLen] === lastSolverPath[matchLen]) {
+    matchLen++;
+  }
+  const offPath = inputs.length > matchLen;
+  movesEl.innerHTML = lastSolverPath.map((k, i) => {
+    const sym = ARROW_SYM[k];
+    if (i < matchLen) return `<span style="color:#2e8b57;font-weight:700">${sym}</span>`;
+    if (offPath && i === matchLen) return `<span style="color:#d94a38;font-weight:700">${sym}</span>`;
+    if (!offPath && i === matchLen) return `<span style="color:#c98a18;text-decoration:underline;font-weight:700">${sym}</span>`;
+    return `<span>${sym}</span>`;
+  }).join(' ');
+}
+
 function syncTestBtn() {
+  if (editorOpen) renderSolverMoves();
   const btn = document.getElementById('testPlayBtn');
   if (!btn) return;
   if (editorTesting) {
