@@ -226,6 +226,30 @@
     background: #b81858;
   }
 
+  /* 90수 이상 스테이지: 블랙 테두리 + 클리어 초록 / 최단수 노랑 */
+  .dot.abyss {
+    border-color: #1e2229;
+  }
+
+  .dot.abyss:hover {
+    border-color: #0b0d10;
+  }
+
+  .dot.abyss.done {
+    border-color: #1e2229;
+    background: #2b9348;
+  }
+
+  .dot.abyss.done.par {
+    border-color: #1e2229;
+    background: #e0a11b;
+  }
+
+  .dot.abyss.active {
+    border-color: #0b0d10;
+    background: #1e2229;
+  }
+
   .tools {
     justify-self: end;
     display: flex;
@@ -589,6 +613,8 @@
       <span class="solver-status" id="solverStatus">계산 중...</span>
       <span class="solver-moves" id="solverMoves"></span>
       <div class="ed-group">
+        <button class="ed-btn" onclick="stepSolver(-1)" title="이전 수">◀</button>
+        <button class="ed-btn" onclick="stepSolver(1)" title="다음 수">▶</button>
         <button class="ed-btn" id="openImportBtn">코드 입력</button>
         <button class="ed-btn" id="copyCodeBtn">맵 코드 복사</button>
       </div>
@@ -1527,22 +1553,17 @@ const STAGES = [
     ]
   },
   {
-    par: 90,
+    par: 96,
     map: [
-      '##########',
-      '#.★#□...##',
-      '#.#◇↻▤.□.#',
-      '#....▤.▤.#',
-      '#..▤#.◇###',
-      '######.###',
-      '######..##',
-      '#######..#',
-      '######..##',
-      '#######..#',
-      '######..##',
-      '#######.##',
-      '######@..#',
-      '##########'
+      '###########',
+      '#★#########',
+      '#▤#.##@.###',
+      '#.......###',
+      '#...#■..###',
+      '####.....##',
+      '###▤#↻...##',
+      '######.#..#',
+      '###########'
     ]
   }
 ];
@@ -1993,7 +2014,8 @@ function renderDots() {
       if (STAGES[s] && STAGES[s].par > maxPar) maxPar = STAGES[s].par;
     }
     let cls = 'chap-btn';
-    if (maxPar >= 70) cls += ' mythic';
+    if (maxPar >= 90) cls += ' abyss';
+    else if (maxPar >= 70) cls += ' mythic';
     else if (maxPar >= 50) cls += ' ultra';
     else if (maxPar >= 30) cls += ' boss';
     if (c === curChap) cls += ' active';
@@ -2023,7 +2045,8 @@ function renderDots() {
     const d = document.createElement('button');
     let cls = 'dot';
     const pVal = STAGES[i] ? STAGES[i].par : 0;
-    if (pVal >= 70) cls += ' mythic';
+    if (pVal >= 90) cls += ' abyss';
+    else if (pVal >= 70) cls += ' mythic';
     else if (pVal >= 50) cls += ' ultra';
     else if (pVal >= 30) cls += ' boss';
     const key = stageKey(i);
@@ -2921,11 +2944,53 @@ function renderSolverMoves() {
   const offPath = inputs.length > matchLen;
   movesEl.innerHTML = lastSolverPath.map((k, i) => {
     const sym = ARROW_SYM[k];
-    if (i < matchLen) return `<span style="color:#2e8b57;font-weight:700">${sym}</span>`;
-    if (offPath && i === matchLen) return `<span style="color:#d94a38;font-weight:700">${sym}</span>`;
-    if (!offPath && i === matchLen) return `<span style="color:#c98a18;text-decoration:underline;font-weight:700">${sym}</span>`;
-    return `<span>${sym}</span>`;
+    const click = `onclick="jumpToSolverStep(${i})"`;
+    if (i < matchLen) return `<span ${click} style="cursor:pointer;color:#2e8b57;font-weight:700">${sym}</span>`;
+    if (offPath && i === matchLen) return `<span ${click} style="cursor:pointer;color:#d94a38;font-weight:700">${sym}</span>`;
+    if (!offPath && i === matchLen) return `<span ${click} style="cursor:pointer;color:#c98a18;text-decoration:underline;font-weight:700">${sym}</span>`;
+    return `<span ${click} style="cursor:pointer">${sym}</span>`;
   }).join(' ');
+}
+
+function jumpToSolverStep(stepIdx) {
+  if (!editorOpen || !lastSolverPath || stepIdx < 0 || stepIdx >= lastSolverPath.length) return;
+  const targetLen = stepIdx + 1;
+  const onPath = editorTesting && history.every((h, i) => i < lastSolverPath.length && h.key === lastSolverPath[i]);
+  if (onPath) {
+    while (history.length < targetLen) triggerKey(lastSolverPath[history.length]);
+    while (history.length > targetLen) undo();
+    return;
+  }
+  editorTesting = true;
+  loadMapData(editorMap);
+  for (let i = 0; i <= stepIdx; i++) {
+    triggerKey(lastSolverPath[i]);
+  }
+  syncTestBtn();
+}
+
+function stepSolver(delta) {
+  if (!editorOpen || !lastSolverPath || lastSolverPath.length === 0) return;
+  if (!editorTesting) {
+    if (delta > 0) {
+      editorTesting = true;
+      loadMapData(editorMap);
+      triggerKey(lastSolverPath[0]);
+      syncTestBtn();
+    }
+    return;
+  }
+  if (delta < 0) {
+    if (history.length > 0) undo();
+    return;
+  }
+  const onPath = history.every((h, i) => i < lastSolverPath.length && h.key === lastSolverPath[i]);
+  if (onPath && history.length < lastSolverPath.length) {
+    triggerKey(lastSolverPath[history.length]);
+  } else {
+    const targetIdx = Math.min(lastSolverPath.length - 1, history.length);
+    jumpToSolverStep(targetIdx);
+  }
 }
 
 function syncTestBtn() {
