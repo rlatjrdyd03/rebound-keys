@@ -1264,6 +1264,23 @@
 .design-mode button.chapter-par { color: var(--gold-lip); }
 .index-key.chapter-cleared[aria-pressed=true]::after { background: var(--green); }
 .index-key.chapter-par[aria-pressed=true]::after { background: var(--gold-lip); }
+
+.unlock-tooltip {
+  position: fixed;
+  z-index: 100;
+  max-width: min(280px, calc(100vw - 20px));
+  padding: 10px 13px;
+  border: 1px solid #bdb7aa;
+  border-radius: 6px;
+  background: var(--cap-cream, #f3efe6);
+  color: var(--ink);
+  box-shadow: 0 3px 0 #bdb7aa, 0 6px 16px #22222212;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  pointer-events: none;
+}
 </style>
 </head>
 <body>
@@ -3258,10 +3275,52 @@ function chapterGimmickSVG(idx) {
 }
 
 const designNames = ['Rebound', 'Boxes', 'Fracture', 'Rotation', 'Reset', 'Heavy'];
+
+function attachUnlockTooltip(button, message) {
+  let tooltip = null;
+  function hide() {
+    tooltip?.remove();
+    tooltip = null;
+    button.removeAttribute('aria-describedby');
+  }
+  function show() {
+    hide();
+    tooltip = document.createElement('div');
+    tooltip.className = 'unlock-tooltip';
+    tooltip.id = 'activeUnlockTooltip';
+    tooltip.setAttribute('role', 'tooltip');
+    tooltip.textContent = message;
+    document.body.appendChild(tooltip);
+    button.setAttribute('aria-describedby', tooltip.id);
+    const rect = button.getBoundingClientRect();
+    const box = tooltip.getBoundingClientRect();
+    const left = Math.max(10, Math.min(innerWidth - box.width - 10, rect.left + rect.width / 2 - box.width / 2));
+    const above = rect.top - box.height - 10;
+    tooltip.style.left = left + 'px';
+    tooltip.style.top = (above >= 10 ? above : rect.bottom + 10) + 'px';
+  }
+  button.addEventListener('pointerenter', show);
+  button.addEventListener('pointerleave', hide);
+  button.addEventListener('focus', show);
+  button.addEventListener('blur', hide);
+  button.addEventListener('click', hide);
+}
+function stageUnlockHint(idx) {
+  const stage = STAGES[idx];
+  if (stage.requiresAllBefore) return 'Clear all preceding stages';
+  if (stage.requiresChapterIdx != null) return 'Clear all Chapter ' + CHAPTER_DEFS[stage.requiresChapterIdx].label + ' STANDARD stages';
+  if (stage.requiresStageIdx != null) return 'Clear ' + formatStageCode(stage.requiresStageIdx);
+  if (stage.requiresPrevClear) return 'Clear the previous stage';
+  return 'Complete the required stages';
+}
 function designButton(label, index, className, includePrime = false) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = className; b.innerHTML = label;
-  b.disabled = !isChapterUnlocked(index);
+  const locked = !isChapterUnlocked(index);
+  b.setAttribute('aria-disabled', String(locked));
+  b.style.opacity = locked ? '0.45' : '';
+  const lockedStage = CHAPTER_DEFS[index].start;
+  if (locked) attachUnlockTooltip(b, stageUnlockHint(lockedStage));
   const chapter = CHAPTER_DEFS[index];
   const chapters = includePrime ? [chapter, CHAPTER_DEFS[index + 6]] : [chapter];
   const stageKeys = chapters.flatMap(ch => STAGES.slice(ch.start, ch.end))
@@ -3273,7 +3332,9 @@ function designButton(label, index, className, includePrime = false) {
   const active = index < 6 ? selectChapIdx === index || selectChapIdx === index + 6 : selectChapIdx === index;
   b.setAttribute('aria-pressed', String(active));
   b.setAttribute('aria-label', `Chapter ${CHAPTER_DEFS[index].label}`);
-  b.onclick = () => selectChapterInTray(index);
+  b.onclick = () => {
+    if (!locked) selectChapterInTray(index);
+  };
   return b;
 }
 function designExtras() {
@@ -3367,6 +3428,7 @@ function createStageKeycap(sIdx, localNum, isMasterOnyx = false) {
   const key = stageKey(sIdx);
   const done = isStageCleared(key);
   const isPar = parStages.has(key);
+  const locked = !isStageUnlocked(sIdx);
   const best = bestMoves[key] != null ? bestMoves[key] : (isPar ? par : null);
 
   const btn = document.createElement('button');
@@ -3376,6 +3438,11 @@ function createStageKeycap(sIdx, localNum, isMasterOnyx = false) {
   if (isPar) cls += ' is-par';
   if (stageKeyboardFocus && sIdx === selectFocusStageIdx) cls += ' kbd-focus';
   btn.className = cls;
+  if (locked) {
+    btn.setAttribute('aria-disabled', 'true');
+    btn.style.opacity = '0.45';
+    attachUnlockTooltip(btn, stageUnlockHint(sIdx));
+  }
 
   const tier = getTierInfo(st?.score);
   if (tier) {
@@ -3437,7 +3504,7 @@ function renderMacropadTray() {
   if (!ch) return;
   const indices = [];
   for (let s = ch.start; s < Math.min(STAGES.length, ch.end); s++) {
-    if (isStageUnlocked(s)) indices.push(s);
+    indices.push(s);
   }
 
   if (ch.label === 'CHALLENGE' && indices.length === 1) {
