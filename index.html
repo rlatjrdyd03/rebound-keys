@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>REBOUND</title>
 <style>
   :root {
@@ -54,7 +54,7 @@
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none;
+    touch-action: pan-x pan-y pinch-zoom;
   }
 
   button {
@@ -758,52 +758,7 @@
     justify-content: space-between;
   }
 
-  .wipe-flat-btn {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    color: var(--ink-soft);
-    padding: 4px 6px;
-    border-radius: 4px;
-    transition: color 100ms linear, background 100ms linear;
-  }
-  .wipe-flat-btn:hover {
-    color: var(--ink);
-    background: rgba(43, 45, 48, 0.06);
-  }
 
-  .wipe-hold-cap {
-    position: relative;
-    width: 92px;
-    height: 28px;
-    border-radius: 5px;
-    background: var(--coral);
-    color: #faf7f2;
-    box-shadow: 0 3px 0 var(--coral-lip);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-  .wipe-hold-cap.armed {
-    display: inline-flex;
-  }
-  .wipe-hold-cap.holding {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--coral-lip);
-  }
-  .wipe-hold-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 0%;
-    background: rgba(255, 255, 255, 0.28);
-    pointer-events: none;
-  }
 
   .local-footer-group {
     display: flex;
@@ -1069,13 +1024,6 @@
   }
 
   /* 모바일·터치 전용 물리 방향키 패드 & D-Pad 토글 */
-  .dpad-toggle-btn {
-    display: none;
-    position: absolute;
-    right: 2px;
-    bottom: 4px;
-    z-index: 3;
-  }
 
   .touch-pad {
     display: none;
@@ -1249,8 +1197,8 @@
     .app-shell {
       padding: 12px 12px 14px;
     }
-    .dpad-toggle-btn {
-      display: inline-flex;
+    .first-stencil.visible {
+      display: none;
     }
     .touch-pad.dpad-on {
       display: grid;
@@ -1388,13 +1336,6 @@
     </div>
 
     <div class="select-footer">
-      <div>
-        <button class="wipe-flat-btn" id="wipeArmBtn">WIPE</button>
-        <button class="wipe-hold-cap" id="wipeHoldBtn">
-          <span class="wipe-hold-fill" id="wipeHoldFill"></span>
-          <span>HOLD 3S</span>
-        </button>
-      </div>
       <div class="local-footer-group" id="selectLocalGroup" style="display:none;">
         <button class="keycap keycap-dark compact-cap" id="selectLabBtn" style="display:none;height:28px;padding:0 10px;font-size:11px;">LAB</button>
         <button class="keycap keycap-dark compact-cap" id="selectEditBtn" style="height:28px;padding:0 10px;font-size:11px;">EDIT</button>
@@ -1447,9 +1388,6 @@
     </div>
     <div class="stage-area" id="stageArea">
       <canvas id="board" width="720" height="520"></canvas>
-      <button class="util-cap dpad-toggle-btn" id="dpadToggleBtn" aria-label="Toggle D-Pad">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-      </button>
     </div>
 
     <div class="editor-panel" id="editorPanel">
@@ -2797,9 +2735,11 @@ let stageIdx = 0;
 const localClearPreview = location.protocol === 'file:' ||
   ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const previewClears = new Set(localClearPreview ? STAGES.map((_, idx) => stageKey(idx)) : []);
+let firstVisitPreview = false;
+let firstVisitBackup = null;
 let completedStages = new Set();
 function isStageCleared(key) {
-  return previewClears.has(key) || completedStages.has(key);
+  return (!firstVisitPreview && previewClears.has(key)) || completedStages.has(key);
 }
 let parStages = new Set();
 let bestMoves = {};
@@ -2813,6 +2753,7 @@ try {
 } catch (_) {}
 
 function saveProgress() {
+  if (firstVisitPreview) return;
   try {
     localStorage.setItem('rebound_cleared_v2', JSON.stringify([...completedStages]));
     localStorage.setItem('rebound_par_v2', JSON.stringify([...parStages]));
@@ -2835,7 +2776,7 @@ function getPublicProgress() {
 function getResumeStageIdx() {
   try {
     const savedLastKey = localStorage.getItem('rebound_last_stage_key');
-    if (savedLastKey) {
+    if (savedLastKey && !firstVisitPreview) {
       const found = STAGES.findIndex((_, i) => stageKey(i) === savedLastKey && isStageUnlocked(i));
       if (found >= 0) return found;
     }
@@ -2851,20 +2792,8 @@ let currentView = 'title';
 let hasEnteredGame = false;
 let selectChapIdx = 0;
 let selectFocusStageIdx = 0;
+let stageKeyboardFocus = false;
 let titleFocusIdx = 0; // 0: CONTINUE, 1: STAGES
-let dpadVisible = true;
-try {
-  const savedDpad = localStorage.getItem('rebound_dpad');
-  if (savedDpad === '0') dpadVisible = false;
-} catch (_) {}
-
-function syncDpadUI() {
-  const pad = document.getElementById('touchPad');
-  const btn = document.getElementById('dpadToggleBtn');
-  if (pad) pad.classList.toggle('dpad-on', dpadVisible);
-  if (btn) btn.classList.toggle('active-dark', dpadVisible);
-}
-
 let grid = [];
 let rows = 0;
 let cols = 0;
@@ -2899,13 +2828,7 @@ let editorMap = [
 ];
 let isPainting = false;
 
-const IS_LOCAL =
-  window.location.protocol === 'file:' ||
-  window.location.hostname === 'localhost' ||
-  window.location.hostname === '127.0.0.1' ||
-  window.location.hostname === '[::1]' ||
-  window.location.hostname === '' ||
-  new URLSearchParams(window.location.search).get('dev') === '1';
+const IS_LOCAL = localClearPreview;
 
 let LAB_CHAP_IDX = -1;
 if (IS_LOCAL && LOCAL_EXTRA_STAGES.length > 0) {
@@ -3403,6 +3326,7 @@ function renderSelectView() {
 }
 
 function selectChapterInTray(chapIdx) {
+  stageKeyboardFocus = false;
   if (!isChapterUnlocked(chapIdx)) return;
   if (selectChapIdx !== chapIdx) {
     playSwitchSound('uiClick');
@@ -3441,7 +3365,7 @@ function createStageKeycap(sIdx, localNum, isMasterOnyx = false) {
   if (isMasterOnyx) cls += ' master-onyx';
   if (done) cls += ' is-done';
   if (isPar) cls += ' is-par';
-  if (sIdx === selectFocusStageIdx) cls += ' kbd-focus';
+  if (stageKeyboardFocus && sIdx === selectFocusStageIdx) cls += ' kbd-focus';
   btn.className = cls;
 
   const tier = getTierInfo(st?.score);
@@ -3545,7 +3469,6 @@ function switchView(target) {
   document.getElementById('viewTitle').classList.toggle('active', target === 'title');
   document.getElementById('viewSelect').classList.toggle('active', target === 'select');
   document.getElementById('viewGame').classList.toggle('active', target === 'game');
-  disarmWipe();
 
   if (target === 'title') {
     renderTitleView();
@@ -3586,84 +3509,6 @@ function openEditorDirectly() {
 }
 
 // === WIPE 2중 물리 안전장치 (3.0초 홀드) ===
-let wipeArmedTimer = null;
-let wipeHoldRAF = null;
-let wipeHoldStart = 0;
-let wipeLastTickStep = 0;
-
-function disarmWipe() {
-  if (wipeArmedTimer) { clearTimeout(wipeArmedTimer); wipeArmedTimer = null; }
-  cancelWipeHold();
-  const armBtn = document.getElementById('wipeArmBtn');
-  const holdBtn = document.getElementById('wipeHoldBtn');
-  if (armBtn) armBtn.style.display = 'inline-block';
-  if (holdBtn) holdBtn.classList.remove('armed');
-}
-
-function armWipe() {
-  playSwitchSound('uiClick');
-  const armBtn = document.getElementById('wipeArmBtn');
-  const holdBtn = document.getElementById('wipeHoldBtn');
-  if (armBtn) armBtn.style.display = 'none';
-  if (holdBtn) holdBtn.classList.add('armed');
-  if (wipeArmedTimer) clearTimeout(wipeArmedTimer);
-  wipeArmedTimer = setTimeout(disarmWipe, 3200);
-}
-
-function startWipeHold() {
-  const holdBtn = document.getElementById('wipeHoldBtn');
-  const fillEl = document.getElementById('wipeHoldFill');
-  if (!holdBtn || !holdBtn.classList.contains('armed')) return;
-  if (wipeArmedTimer) { clearTimeout(wipeArmedTimer); wipeArmedTimer = null; }
-  holdBtn.classList.add('holding');
-  wipeHoldStart = performance.now();
-  wipeLastTickStep = 0;
-
-  const step = now => {
-    const elapsed = now - wipeHoldStart;
-    const pct = Math.min(1, elapsed / 3000);
-    if (fillEl) fillEl.style.width = `${pct * 100}%`;
-    const tickStep = Math.floor(elapsed / 280);
-    if (tickStep > wipeLastTickStep) {
-      wipeLastTickStep = tickStep;
-      playSwitchSound('uiClick', 0.9 + pct * 0.7);
-    }
-    if (pct >= 1) {
-      executeWipeData();
-      return;
-    }
-    wipeHoldRAF = requestAnimationFrame(step);
-  };
-  wipeHoldRAF = requestAnimationFrame(step);
-}
-
-function cancelWipeHold() {
-  if (wipeHoldRAF) { cancelAnimationFrame(wipeHoldRAF); wipeHoldRAF = null; }
-  const holdBtn = document.getElementById('wipeHoldBtn');
-  const fillEl = document.getElementById('wipeHoldFill');
-  if (holdBtn) holdBtn.classList.remove('holding');
-  if (fillEl) fillEl.style.width = '0%';
-}
-
-function executeWipeData() {
-  cancelWipeHold();
-  playSwitchSound('thud');
-  completedStages.clear();
-  parStages.clear();
-  bestMoves = {};
-  hasEnteredGame = false;
-  stageIdx = 0;
-  try {
-    localStorage.removeItem('rebound_cleared_v2');
-    localStorage.removeItem('rebound_par_v2');
-    localStorage.removeItem('rebound_best_v2');
-    localStorage.removeItem('rebound_last_stage_key');
-  } catch (_) {}
-  disarmWipe();
-  switchView('title');
-}
-
-// === 핵심 퍼즐 물리 엔진 ===
 function buildStaticMap(mapLines) {
   const h = mapLines.length;
   const w = mapLines[0].length;
@@ -3839,7 +3684,7 @@ function loadStage(idx) {
   }
   stageIdx = idx;
   try {
-    localStorage.setItem('rebound_last_stage_key', stageKey(idx));
+    if (!firstVisitPreview) localStorage.setItem('rebound_last_stage_key', stageKey(idx));
   } catch (_) {}
   loadMapData(STAGES[idx].map);
   updateGameHUD();
@@ -4685,6 +4530,7 @@ window.addEventListener('keydown', e => {
       else if (e.code === 'ArrowUp' || e.code === 'KeyW') nextPos = Math.max(0, curPos - rowSize);
 
       if (nextPos !== curPos && indices[nextPos] != null) {
+        stageKeyboardFocus = true;
         selectFocusStageIdx = indices[nextPos];
         playSwitchSound('uiClick');
         renderMacropadTray();
@@ -4800,26 +4646,8 @@ document.getElementById('clearNextBtn').onclick = () => {
   advanceNextStage();
 };
 
-document.getElementById('dpadToggleBtn').onclick = () => {
-  dpadVisible = !dpadVisible;
-  try {
-    localStorage.setItem('rebound_dpad', dpadVisible ? '1' : '0');
-  } catch (_) {}
-  playSwitchSound('uiClick');
-  syncDpadUI();
-  setTimeout(resizeCanvas, 0);
-};
 
 // WIPE 2중 안전장치 이벤트
-document.getElementById('wipeArmBtn').onclick = armWipe;
-const wipeHoldBtn = document.getElementById('wipeHoldBtn');
-wipeHoldBtn.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  startWipeHold();
-});
-['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
-  wipeHoldBtn.addEventListener(ev, cancelWipeHold);
-});
 
 // 로컬 LAB / EDIT 진입 버튼
 if (IS_LOCAL) {
@@ -5275,7 +5103,7 @@ if (IS_LOCAL) {
 
 // === 부트스트랩 ===
 syncMuteButtons();
-syncDpadUI();
+
 stageIdx = getResumeStageIdx();
 loadStage(stageIdx);
 renderTitleView();
@@ -5308,6 +5136,39 @@ if (IS_LOCAL) {
       status.textContent = result.status === 'impossible' ? '현재 상태에서 해법 없음' : '해법 계산 한도 초과';
     }
   };
+}
+
+if (localClearPreview) {
+  const previewButtons = [];
+  for (const mountId of ['titleSubActions', 'selectLocalGroup', 'localStepControls']) {
+    const button = document.createElement('button');
+    button.className = 'ed-btn';
+    button.textContent = '첫 방문 미리보기';
+    button.onclick = () => {
+      if (!firstVisitPreview) {
+        firstVisitBackup = { completedStages, parStages, bestMoves, stageIdx };
+        completedStages = new Set();
+        parStages = new Set();
+        bestMoves = {};
+        firstVisitPreview = true;
+        stageIdx = 0;
+      } else {
+        ({ completedStages, parStages, bestMoves, stageIdx } = firstVisitBackup);
+        firstVisitPreview = false;
+        firstVisitBackup = null;
+      }
+      hasEnteredGame = false;
+      stageKeyboardFocus = false;
+      selectChapIdx = 0;
+      selectFocusStageIdx = stageIdx;
+      previewButtons.forEach(b => {
+        b.textContent = firstVisitPreview ? '첫 방문 미리보기 종료' : '첫 방문 미리보기';
+      });
+      switchView('title');
+    };
+    document.getElementById(mountId).appendChild(button);
+    previewButtons.push(button);
+  }
 }
 </script>
 </body>
