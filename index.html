@@ -1440,6 +1440,11 @@
       </div>
     </div>
 
+    <div id="localStepControls" hidden style="text-align:center; padding:8px;">
+      <button class="ed-btn" id="localPrevStep">이전 수</button>
+      <button class="ed-btn" id="localNextStep">다음 최단수</button>
+      <span id="localStepStatus" role="status"></span>
+    </div>
     <div class="stage-area" id="stageArea">
       <canvas id="board" width="720" height="520"></canvas>
       <button class="util-cap dpad-toggle-btn" id="dpadToggleBtn" aria-label="Toggle D-Pad">
@@ -1590,9 +1595,14 @@ const DIRS = {
   R: { dx:  1, dy: 0 }
 };
 
+// Difficulty: min(P-R) over shortest solutions + 0.5L + G.
+// R counts repeated post-rebound attempted directions, including blocked inputs; interactions interrupt runs.
+// L is static start-to-goal distance, with crates and cracks walkable.
+// Start-connected gimmicks: first/extra box 3/1, heavy 4/1.5, crack 1/0.5, turn/reset 2/0.5.
 const STAGES = [
   {
     par: 3,
+    score: 3,
     map: [
       '#####',
       '#@.★#',
@@ -1601,6 +1611,7 @@ const STAGES = [
   },
   {
     par: 6,
+    score: 6,
     map: [
       '######',
       '##..★#',
@@ -1610,6 +1621,7 @@ const STAGES = [
   },
   {
     par: 8,
+    score: 7.5,
     map: [
       '######',
       '##..★#',
@@ -1621,6 +1633,7 @@ const STAGES = [
   },
   {
     par: 9,
+    score: 8,
     map: [
       '#######',
       '###.###',
@@ -1630,6 +1643,7 @@ const STAGES = [
   },
   {
     par: 10,
+    score: 8.5,
     map: [
       '#######',
       '#@.#★.#',
@@ -1640,6 +1654,7 @@ const STAGES = [
   },
   {
     par: 10,
+    score: 10.5,
     map: [
       '######',
       '#...★#',
@@ -1651,6 +1666,7 @@ const STAGES = [
   },
   {
     par: 12,
+    score: 12,
     map: [
       '#######',
       '#.#...#',
@@ -1662,6 +1678,7 @@ const STAGES = [
   },
   {
     par: 16,
+    score: 14,
     map: [
       '#######',
       '#.....#',
@@ -1674,6 +1691,7 @@ const STAGES = [
   },
   {
     par: 4,
+    score: 8.5,
     map: [
       '######',
       '#@□..#',
@@ -1683,6 +1701,7 @@ const STAGES = [
   },
   {
     par: 7,
+    score: 10,
     map: [
       '######',
       '#.□..#',
@@ -1691,18 +1710,8 @@ const STAGES = [
     ]
   },
   {
-    par: 12,
-    map: [
-      '######',
-      '#★..##',
-      '#..#@#',
-      '#..#.#',
-      '#..□.#',
-      '######'
-    ]
-  },
-  {
     par: 9,
+    score: 12.5,
     map: [
       '######',
       '#.#@.#',
@@ -1713,6 +1722,7 @@ const STAGES = [
   },
   {
     par: 13,
+    score: 16.5,
     map: [
       '######',
       '##.#.#',
@@ -1723,18 +1733,20 @@ const STAGES = [
     ]
   },
   {
-    par: 14,
+    par: 12,
+    score: 17,
     map: [
       '######',
-      '#...★#',
-      '#.□..#',
+      '#★..##',
+      '#..#@#',
+      '#..#.#',
       '#..□.#',
-      '#@...#',
       '######'
     ]
   },
   {
     par: 16,
+    score: 18.5,
     map: [
       '#######',
       '#.□.#★#',
@@ -1745,6 +1757,19 @@ const STAGES = [
   },
   {
     par: 14,
+    score: 19,
+    map: [
+      '######',
+      '#...★#',
+      '#.□..#',
+      '#..□.#',
+      '#@...#',
+      '######'
+    ]
+  },
+  {
+    par: 14,
+    score: 19.5,
     map: [
       '#######',
       '##....#',
@@ -1756,6 +1781,7 @@ const STAGES = [
   },
   {
     par: 5,
+    score: 5,
     map: [
       '#####',
       '#@▤★#',
@@ -1764,6 +1790,7 @@ const STAGES = [
   },
   {
     par: 9,
+    score: 9.5,
     map: [
       '#####',
       '##★##',
@@ -1775,6 +1802,7 @@ const STAGES = [
   },
   {
     par: 10,
+    score: 11.5,
     map: [
       '######',
       '#....#',
@@ -1785,6 +1813,7 @@ const STAGES = [
   },
   {
     par: 11,
+    score: 15,
     map: [
       '#######',
       '#.##..#',
@@ -1794,17 +1823,8 @@ const STAGES = [
     ]
   },
   {
-    par: 18,
-    map: [
-      '######',
-      '#▤▤.@#',
-      '#★#▤##',
-      '###..#',
-      '######'
-    ]
-  },
-  {
     par: 13,
+    score: 17,
     map: [
       '#######',
       '###@▤##',
@@ -1814,18 +1834,19 @@ const STAGES = [
     ]
   },
   {
-    par: 16,
+    par: 18,
+    score: 20,
     map: [
-      '#######',
-      '#..#.##',
-      '#★.#□@#',
-      '#..#..#',
-      '#...▤▤#',
-      '#######'
+      '######',
+      '#▤▤.@#',
+      '#★#▤##',
+      '###..#',
+      '######'
     ]
   },
   {
     par: 17,
+    score: 21,
     map: [
       '#######',
       '#.★...#',
@@ -1836,7 +1857,20 @@ const STAGES = [
     ]
   },
   {
+    par: 16,
+    score: 21.5,
+    map: [
+      '#######',
+      '#..#.##',
+      '#★.#□@#',
+      '#..#..#',
+      '#...▤▤#',
+      '#######'
+    ]
+  },
+  {
     par: 6,
+    score: 9.5,
     map: [
       '######',
       '####★#',
@@ -1847,6 +1881,7 @@ const STAGES = [
   },
   {
     par: 11,
+    score: 13,
     map: [
       '#######',
       '#@...##',
@@ -1858,6 +1893,7 @@ const STAGES = [
   },
   {
     par: 12,
+    score: 14,
     map: [
       '######',
       '#.↻..#',
@@ -1868,6 +1904,7 @@ const STAGES = [
   },
   {
     par: 14,
+    score: 16,
     map: [
       '########',
       '#.#★...#',
@@ -1879,6 +1916,7 @@ const STAGES = [
   },
   {
     par: 14,
+    score: 18.5,
     map: [
       '#######',
       '#★###@#',
@@ -1888,18 +1926,8 @@ const STAGES = [
     ]
   },
   {
-    par: 19,
-    map: [
-      '#######',
-      '#.↻...#',
-      '#.#.□.#',
-      '#..##@#',
-      '#★.####',
-      '#######'
-    ]
-  },
-  {
     par: 18,
+    score: 21,
     map: [
       '#######',
       '##...★#',
@@ -1911,6 +1939,19 @@ const STAGES = [
   },
   {
     par: 19,
+    score: 25.5,
+    map: [
+      '#######',
+      '#.↻...#',
+      '#.#.□.#',
+      '#..##@#',
+      '#★.####',
+      '#######'
+    ]
+  },
+  {
+    par: 19,
+    score: 27.5,
     map: [
       '########',
       '#...□..#',
@@ -1921,6 +1962,7 @@ const STAGES = [
   },
   {
     par: 5,
+    score: 9,
     map: [
       '######',
       '#@.◇.#',
@@ -1930,6 +1972,7 @@ const STAGES = [
   },
   {
     par: 10,
+    score: 15.5,
     map: [
       '#######',
       '#.###★#',
@@ -1940,6 +1983,7 @@ const STAGES = [
   },
   {
     par: 11,
+    score: 16,
     map: [
       '#######',
       '#★#◇..#',
@@ -1950,6 +1994,7 @@ const STAGES = [
   },
   {
     par: 16,
+    score: 18.5,
     map: [
       '######',
       '##..##',
@@ -1961,6 +2006,7 @@ const STAGES = [
   },
   {
     par: 18,
+    score: 21,
     map: [
       '#######',
       '#.#▤▤.#',
@@ -1972,6 +2018,7 @@ const STAGES = [
   },
   {
     par: 18,
+    score: 21,
     map: [
       '#######',
       '#★.◇..#',
@@ -1983,6 +2030,7 @@ const STAGES = [
   },
   {
     par: 16,
+    score: 21.5,
     map: [
       '#######',
       '#□◇..##',
@@ -1994,6 +2042,7 @@ const STAGES = [
   },
   {
     par: 21,
+    score: 26.5,
     map: [
       '########',
       '#..###@#',
@@ -2005,6 +2054,7 @@ const STAGES = [
   },
   {
     par: 4,
+    score: 9.5,
     map: [
       '######',
       '#@.■.#',
@@ -2014,6 +2064,7 @@ const STAGES = [
   },
   {
     par: 10,
+    score: 15.5,
     map: [
       '#######',
       '#...■@#',
@@ -2024,6 +2075,7 @@ const STAGES = [
   },
   {
     par: 13,
+    score: 17,
     map: [
       '########',
       '#@...#.#',
@@ -2034,6 +2086,7 @@ const STAGES = [
   },
   {
     par: 16,
+    score: 21,
     map: [
       '#######',
       '##.@..#',
@@ -2045,6 +2098,7 @@ const STAGES = [
   },
   {
     par: 20,
+    score: 25,
     map: [
       '#######',
       '#@....#',
@@ -2056,6 +2110,7 @@ const STAGES = [
   },
   {
     par: 24,
+    score: 27.5,
     map: [
       '########',
       '#.#...★#',
@@ -2067,6 +2122,7 @@ const STAGES = [
   },
   {
     par: 26,
+    score: 31,
     map: [
       '########',
       '##..◇..#',
@@ -2078,6 +2134,7 @@ const STAGES = [
   },
   {
     par: 32,
+    score: 34.5,
     map: [
       '########',
       '##....★#',
@@ -2091,6 +2148,7 @@ const STAGES = [
   },
   {
     par: 24,
+    score: 20,
     requiresChapterIdx: 0,
     map: [
       '#########',
@@ -2102,32 +2160,9 @@ const STAGES = [
     ]
   },
   {
-    par: 26,
-    requiresChapterIdx: 0,
-    map: [
-      '#########',
-      '#★....#.#',
-      '#.......#',
-      '#....#..#',
-      '##.#.#.@#',
-      '#########'
-    ]
-  },
-  {
-    par: 29,
-    requiresChapterIdx: 0,
-    map: [
-      '#########',
-      '#@..##..#',
-      '#..#...##',
-      '#.....#★#',
-      '##.#....#',
-      '#########'
-    ]
-  },
-  {
     requiresChapterIdx: 5,
     par: 30,
+    score: 22.5,
     requiresChapterIdx: 0,
     map: [
       '#########',
@@ -2140,7 +2175,46 @@ const STAGES = [
     ]
   },
   {
+    par: 26,
+    score: 24.5,
+    requiresChapterIdx: 0,
+    map: [
+      '#########',
+      '#★....#.#',
+      '#.......#',
+      '#....#..#',
+      '##.#.#.@#',
+      '#########'
+    ]
+  },
+  {
+    par: 29,
+    score: 27,
+    requiresChapterIdx: 0,
+    map: [
+      '#########',
+      '#@..##..#',
+      '#..#...##',
+      '#.....#★#',
+      '##.#....#',
+      '#########'
+    ]
+  },
+  {
     par: 17,
+    score: 19,
+    requiresChapterIdx: 1,
+    map: [
+      '#######',
+      '##....#',
+      '#★..□@#',
+      '#.#.□.#',
+      '#######'
+    ]
+  },
+  {
+    par: 17,
+    score: 21,
     requiresChapterIdx: 1,
     map: [
       '#######',
@@ -2152,18 +2226,8 @@ const STAGES = [
     ]
   },
   {
-    par: 17,
-    requiresChapterIdx: 1,
-    map: [
-      '#######',
-      '##....#',
-      '#★..□@#',
-      '#.#.□.#',
-      '#######'
-    ]
-  },
-  {
     par: 20,
+    score: 25,
     requiresChapterIdx: 1,
     map: [
       '#######',
@@ -2174,19 +2238,8 @@ const STAGES = [
     ]
   },
   {
-    par: 22,
-    requiresChapterIdx: 1,
-    map: [
-      '#########',
-      '#★#..##.#',
-      '#.#...@.#',
-      '#..□.□.##',
-      '#□......#',
-      '#########'
-    ]
-  },
-  {
     par: 20,
+    score: 25,
     requiresChapterIdx: 1,
     map: [
       '#######',
@@ -2199,19 +2252,21 @@ const STAGES = [
     ]
   },
   {
-    par: 26,
+    par: 22,
+    score: 28,
     requiresChapterIdx: 1,
     map: [
       '#########',
-      '#★.□##@.#',
-      '#....□.##',
-      '#.#..□..#',
-      '#...#..##',
+      '#★#..##.#',
+      '#.#...@.#',
+      '#..□.□.##',
+      '#□......#',
       '#########'
     ]
   },
   {
     par: 24,
+    score: 28,
     requiresChapterIdx: 1,
     map: [
       '#######',
@@ -2224,8 +2279,22 @@ const STAGES = [
     ]
   },
   {
+    par: 26,
+    score: 30.5,
+    requiresChapterIdx: 1,
+    map: [
+      '#########',
+      '#★.□##@.#',
+      '#....□.##',
+      '#.#..□..#',
+      '#...#..##',
+      '#########'
+    ]
+  },
+  {
     requiresChapterIdx: 5,
     par: 30,
+    score: 31.5,
     requiresChapterIdx: 1,
     map: [
       '#########',
@@ -2238,6 +2307,7 @@ const STAGES = [
   },
   {
     par: 22,
+    score: 19.5,
     requiresChapterIdx: 2,
     map: [
       '#######',
@@ -2250,6 +2320,7 @@ const STAGES = [
   },
   {
     par: 20,
+    score: 22.5,
     requiresChapterIdx: 2,
     map: [
       '########',
@@ -2262,6 +2333,7 @@ const STAGES = [
   },
   {
     par: 26,
+    score: 27.5,
     requiresChapterIdx: 2,
     map: [
       '######',
@@ -2275,6 +2347,7 @@ const STAGES = [
   },
   {
     par: 37,
+    score: 36,
     requiresChapterIdx: 2,
     map: [
       '########',
@@ -2285,19 +2358,8 @@ const STAGES = [
     ]
   },
   {
-    par: 20,
-    requiresChapterIdx: 3,
-    map: [
-      '########',
-      '#..↻..##',
-      '#□.↻..##',
-      '#@##.#.#',
-      '#.#..★.#',
-      '########'
-    ]
-  },
-  {
     par: 24,
+    score: 24.5,
     requiresChapterIdx: 3,
     map: [
       '########',
@@ -2309,19 +2371,21 @@ const STAGES = [
     ]
   },
   {
-    par: 28,
+    par: 20,
+    score: 26,
     requiresChapterIdx: 3,
     map: [
       '########',
-      '#@...#★#',
-      '#↻..□#.#',
-      '#......#',
-      '#.□↻..##',
+      '#..↻..##',
+      '#□.↻..##',
+      '#@##.#.#',
+      '#.#..★.#',
       '########'
     ]
   },
   {
     par: 32,
+    score: 34,
     requiresChapterIdx: 3,
     map: [
       '#######',
@@ -2332,12 +2396,26 @@ const STAGES = [
       '#######'
     ]
   },
-  { requiresChapterIdx: 4, par: 22, map: ['#######', '##★####', '#....##', '##□..##', '#..◇.@#', '#...###', '#######'] },
-  { requiresChapterIdx: 4, par: 26, map: ['########', '##□...★#', '#@.##..#', '#...#.##', '#.....##', '#.▤..###', '##..◇#.#', '########'] },
-  { requiresChapterIdx: 4, par: 30, map: ['########', '#......#', '##.@...#', '##.#.#◇#', '#..#####', '#.▤#####', '#□.★####', '########'] },
+  {
+    par: 28,
+    score: 35,
+    requiresChapterIdx: 3,
+    map: [
+      '########',
+      '#@...#★#',
+      '#↻..□#.#',
+      '#......#',
+      '#.□↻..##',
+      '########'
+    ]
+  },
+  { requiresChapterIdx: 4, par: 22, score: 26, map: ['#######', '##★####', '#....##', '##□..##', '#..◇.@#', '#...###', '#######'] },
+  { requiresChapterIdx: 4, par: 26, score: 28, map: ['########', '##□...★#', '#@.##..#', '#...#.##', '#.....##', '#.▤..###', '##..◇#.#', '########'] },
+  { requiresChapterIdx: 4, par: 30, score: 32, map: ['########', '#......#', '##.@...#', '##.#.#◇#', '#..#####', '#.▤#####', '#□.★####', '########'] },
   {
     requiresChapterIdx: 4,
     par: 36,
+    score: 41,
     map: [
       '########',
       '##...#★#',
@@ -2347,11 +2425,12 @@ const STAGES = [
       '########'
     ]
   },
-  { requiresChapterIdx: 5, par: 22, map: ['########', '######.#', '#★#.#↻@#', '#..▤...#', '##..■..#', '###....#', '########'] },
-  { requiresChapterIdx: 5, par: 26, map: ['#########', '##....###', '#.↻▤...##', '#★##...##', '####.■.@#', '####....#', '#########'] },
+  { requiresChapterIdx: 5, par: 22, score: 30.5, map: ['########', '######.#', '#★#.#↻@#', '#..▤...#', '##..■..#', '###....#', '########'] },
+  { requiresChapterIdx: 5, par: 26, score: 32.5, map: ['#########', '##....###', '#.↻▤...##', '#★##...##', '####.■.@#', '####....#', '#########'] },
   {
     requiresChapterIdx: 5,
     par: 30,
+    score: 34.5,
     map: [
       '#########',
       '##.....##',
@@ -2367,6 +2446,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 38,
+    score: 48,
     map: [
       '########',
       '#.↻..▤★#',
@@ -2376,10 +2456,9 @@ const STAGES = [
       '########'
     ]
   },
-  // EX-I scores: 38, 56, 57, 65, 68, 78. Minimize P - F + 2I over shortest solutions.
-  // F counts final straight, interaction-free steps; I counts inputs triggering a gimmick.
   {
     par: 26,
+    score: 29,
     map: [
       '########',
       '#★▤◇...#',
@@ -2390,7 +2469,20 @@ const STAGES = [
     ]
   },
   {
+    par: 51,
+    score: 47,
+    map: [
+      '########',
+      '##.....#',
+      '##↻.□.★#',
+      '#..↻□###',
+      '##.@.#.#',
+      '########'
+    ]
+  },
+  {
     par: 46,
+    score: 49,
     map: [
       '###########',
       '#.□.■....★#',
@@ -2401,6 +2493,7 @@ const STAGES = [
   },
   {
     par: 52,
+    score: 51.5,
     map: [
       '#########',
       '##.....##',
@@ -2413,18 +2506,8 @@ const STAGES = [
     ]
   },
   {
-    par: 51,
-    map: [
-      '########',
-      '##.....#',
-      '##↻.□.★#',
-      '#..↻□###',
-      '##.@.#.#',
-      '########'
-    ]
-  },
-  {
     par: 56,
+    score: 52,
     map: [
       '#########',
       '#..#.@.★#',
@@ -2436,6 +2519,7 @@ const STAGES = [
   },
   {
     par: 71,
+    score: 61.5,
     map: [
       '#########',
       '##......#',
@@ -2450,6 +2534,7 @@ const STAGES = [
   },
   {
     par: 52,
+    score: 52.5,
     map: [
       '##########',
       '#.@□.....#',
@@ -2461,6 +2546,7 @@ const STAGES = [
   },
   {
     par: 70,
+    score: 68,
     map: [
       '#########',
       '##......#',
@@ -2475,6 +2561,7 @@ const STAGES = [
   },
   {
     par: 71,
+    score: 74,
     map: [
       '##########',
       '#.★#□...##',
@@ -2486,6 +2573,7 @@ const STAGES = [
   },
   {
     par: 79,
+    score: 77,
     map: [
       '##########',
       '##.###...#',
@@ -2499,6 +2587,7 @@ const STAGES = [
   {
     requiresAllBefore: true,
     par: 92,
+    score: 78,
     map: [
       '###########',
       '#★#########',
@@ -2668,18 +2757,18 @@ function stageKey(idx) {
 function isStageUnlocked(idx) {
   const st = STAGES[idx];
   if (!st) return true;
-  if (st.requiresPrevClear && !(idx > 0 && completedStages.has(stageKey(idx - 1)))) return false;
-  if (st.requiresStageIdx != null && !completedStages.has(stageKey(st.requiresStageIdx))) return false;
+  if (st.requiresPrevClear && !(idx > 0 && isStageCleared(stageKey(idx - 1)))) return false;
+  if (st.requiresStageIdx != null && !isStageCleared(stageKey(st.requiresStageIdx))) return false;
   if (st.requiresAllBefore) {
     for (let s = 0; s < idx; s++) {
-      if (!completedStages.has(stageKey(s))) return false;
+      if (!isStageCleared(stageKey(s))) return false;
     }
   }
   if (st.requiresChapterIdx != null) {
     const ch = CHAPTER_DEFS[st.requiresChapterIdx];
     if (!ch) return false;
     for (let s = ch.start; s < ch.end; s++) {
-      if (!completedStages.has(stageKey(s))) return false;
+      if (!isStageCleared(stageKey(s))) return false;
     }
   }
   return true;
@@ -2705,7 +2794,13 @@ function formatStageCode(idx) {
 }
 
 let stageIdx = 0;
+const localClearPreview = location.protocol === 'file:' ||
+  ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+const previewClears = new Set(localClearPreview ? STAGES.map((_, idx) => stageKey(idx)) : []);
 let completedStages = new Set();
+function isStageCleared(key) {
+  return previewClears.has(key) || completedStages.has(key);
+}
 let parStages = new Set();
 let bestMoves = {};
 try {
@@ -2730,7 +2825,7 @@ function getPublicProgress() {
   let parCnt = 0;
   for (let i = 0; i < PUBLIC_STAGE_COUNT; i++) {
     const k = stageKey(i);
-    if (completedStages.has(k)) clearedCnt++;
+    if (isStageCleared(k)) clearedCnt++;
     if (parStages.has(k)) parCnt++;
   }
   const denom = clearedCnt >= 86 ? 87 : 86;
@@ -2746,7 +2841,7 @@ function getResumeStageIdx() {
     }
   } catch (_) {}
   for (let i = 0; i < PUBLIC_STAGE_COUNT; i++) {
-    if (isStageUnlocked(i) && !completedStages.has(stageKey(i))) return i;
+    if (isStageUnlocked(i) && !isStageCleared(stageKey(i))) return i;
   }
   return 0;
 }
@@ -2791,7 +2886,6 @@ let clearAnim = 0;
 let clearParAchieved = false;
 let bumpOffset = { x: 0, y: 0 };
 let tick = 0;
-let swipePreviewDir = null;
 
 let editorOpen = false;
 let editorTesting = false;
@@ -2832,11 +2926,11 @@ function movesSinceReset() {
   return count;
 }
 
-function getTierInfo(par) {
-  if (par >= 90) return { cls: 'tier-abyss', color: '#1e2229' };
-  if (par >= 70) return { cls: 'tier-mythic', color: '#b81858' };
-  if (par >= 50) return { cls: 'tier-ultra', color: '#7350b8' };
-  if (par >= 30) return { cls: 'tier-boss', color: '#df5a43' };
+function getTierInfo(score) {
+  if (score >= 90) return { cls: 'tier-abyss', color: '#1e2229' };
+  if (score >= 70) return { cls: 'tier-mythic', color: '#b81858' };
+  if (score >= 50) return { cls: 'tier-ultra', color: '#7350b8' };
+  if (score >= 30) return { cls: 'tier-boss', color: '#df5a43' };
   return null;
 }
 
@@ -2862,7 +2956,7 @@ function updateGameHUD() {
 
   if (slotEl) {
     slotEl.classList.remove('hidden');
-    const anyCharged = keyLocked.U || keyLocked.D || keyLocked.L || keyLocked.R || !!swipePreviewDir;
+    const anyCharged = keyLocked.U || keyLocked.D || keyLocked.L || keyLocked.R;
     slotEl.classList.toggle('charged', anyCharged);
   }
 
@@ -2879,7 +2973,7 @@ function updateGameHUD() {
     }
   }
 
-  const tier = par != null ? getTierInfo(par) : null;
+  const tier = getTierInfo(st?.score);
   if (edgeEl) {
     if (tier) {
       edgeEl.style.display = 'block';
@@ -2891,7 +2985,7 @@ function updateGameHUD() {
 
   if (pipEl) {
     const k = stageKey(stageIdx);
-    if (completedStages.has(k)) {
+    if (isStageCleared(k)) {
       pipEl.style.display = 'block';
       pipEl.style.background = parStages.has(k) ? '#e0a11b' : '#2b9348';
     } else {
@@ -3338,7 +3432,7 @@ function createStageKeycap(sIdx, localNum, isMasterOnyx = false) {
   const st = STAGES[sIdx];
   const par = st ? st.par : 0;
   const key = stageKey(sIdx);
-  const done = completedStages.has(key);
+  const done = isStageCleared(key);
   const isPar = parStages.has(key);
   const best = bestMoves[key] != null ? bestMoves[key] : (isPar ? par : null);
 
@@ -3350,8 +3444,8 @@ function createStageKeycap(sIdx, localNum, isMasterOnyx = false) {
   if (sIdx === selectFocusStageIdx) cls += ' kbd-focus';
   btn.className = cls;
 
-  const tier = getTierInfo(par);
-  if (tier && !isMasterOnyx) {
+  const tier = getTierInfo(st?.score);
+  if (tier) {
     const tb = document.createElement('span');
     tb.className = `tier-bar ${tier.cls}`;
     btn.appendChild(tb);
@@ -3706,7 +3800,6 @@ function loadMapData(map, keepHistory = false) {
   cleared = false;
   clearAnim = 0;
   clearParAchieved = false;
-  swipePreviewDir = null;
   bumpOffset = { x: 0, y: 0 };
   player = { x: -10, y: -10, rx: -10, ry: -10, lookX: 1, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
   goal = { x: -10, y: -10 };
@@ -4374,10 +4467,10 @@ function drawGameBoard() {
       ctx.save();
       ctx.translate(cx, topCenterY);
       ctx.rotate(player.spinVisual);
-      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'U', s, swipePreviewDir === 'U');
-      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'D', s, swipePreviewDir === 'D');
-      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'L', s, swipePreviewDir === 'L');
-      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'R', s, swipePreviewDir === 'R');
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'U', s);
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'D', s);
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'L', s);
+      drawInnerEdgeBar(0, 0, halfW, faceHalfH, 'R', s);
       ctx.restore();
     } else if (clearParAchieved) {
       const inset = Math.max(3, 5.5 * s);
@@ -4746,64 +4839,6 @@ document.querySelectorAll('.touch-btn').forEach(btn => {
   });
 });
 
-// 인게임 보드 모바일 스와이프 (선-장전 피드백 & 드래그 복귀 취소)
-let boardSwipe = null;
-stageArea.addEventListener('pointerdown', e => {
-  if (e.target && e.target.closest('button')) return;
-  if (editorOpen && !editorTesting) return;
-  if (e.pointerType === 'mouse') return;
-  boardSwipe = { id: e.pointerId, sx: e.clientX, sy: e.clientY, dir: null };
-});
-
-stageArea.addEventListener('pointermove', e => {
-  if (!boardSwipe || e.pointerId !== boardSwipe.id) return;
-  const dx = e.clientX - boardSwipe.sx;
-  const dy = e.clientY - boardSwipe.sy;
-  const dist = Math.hypot(dx, dy);
-  if (dist < 16) {
-    boardSwipe.dir = null;
-    swipePreviewDir = null;
-    updateGameHUD();
-    return;
-  }
-  if (dist >= 22) {
-    const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
-    boardSwipe.dir = dir;
-    swipePreviewDir = dir;
-    updateGameHUD();
-  }
-});
-
-['pointerup', 'pointercancel'].forEach(ev => {
-  stageArea.addEventListener(ev, e => {
-    if (!boardSwipe || e.pointerId !== boardSwipe.id) return;
-    const dir = boardSwipe.dir;
-    boardSwipe = null;
-    swipePreviewDir = null;
-    updateGameHUD();
-    if (ev === 'pointerup' && dir) {
-      triggerKey(dir);
-    }
-  });
-});
-
-// 스테이지 선택 매크로패드 좌우 스와이프 챕터 전환
-let traySwipe = null;
-const stageTrayEl = document.getElementById('stageTray');
-stageTrayEl.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse') return;
-  traySwipe = { id: e.pointerId, sx: e.clientX, sy: e.clientY };
-});
-stageTrayEl.addEventListener('pointerup', e => {
-  if (!traySwipe || e.pointerId !== traySwipe.id) return;
-  const dx = e.clientX - traySwipe.sx;
-  const dy = e.clientY - traySwipe.sy;
-  traySwipe = null;
-  if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-    cycleUnlockedChapter(dx < 0 ? 1 : -1);
-  }
-});
-
 // Undo 버튼 홀드 연속 되감기 + Reset 버튼
 const undoBtnEl = document.getElementById('undoBtn');
 undoBtnEl.addEventListener('pointerdown', e => {
@@ -4819,7 +4854,7 @@ document.getElementById('resetBtn').onclick = resetCurrent;
 // === 로컬 전용 스테이지 에디터 & 내장 BFS 최단 수순 계산기 ===
 const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
 
-function solveStageBFS(lines, maxVis = 2000000) {
+function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: false, L: false, R: false }) {
   const sMap = buildStaticMap(lines);
   const initCracks = [];
   const initTurns = [];
@@ -4859,7 +4894,7 @@ function solveStageBFS(lines, maxVis = 2000000) {
     cks: initCracks,
     rts: initTurns,
     rsts: initResets,
-    locks: { U: false, D: false, L: false, R: false },
+    locks: { ...initialLocks },
     path: []
   };
   const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.rts, s0.rsts, s0.locks)]);
@@ -5246,6 +5281,34 @@ loadStage(stageIdx);
 renderTitleView();
 resizeCanvas();
 render();
+</script>
+<script>
+if (IS_LOCAL) {
+  document.getElementById('localStepControls').hidden = false;
+  document.getElementById('localPrevStep').onclick = () => {
+    if (editorOpen) return;
+    undo();
+    document.getElementById('localStepStatus').textContent = '';
+  };
+  document.getElementById('localNextStep').onclick = () => {
+    if (editorOpen || cleared) return;
+    const lines = grid.map(row => [...row]);
+    lines[goal.y][goal.x] = '★';
+    crackedBlocks.forEach(b => { lines[b.y][b.x] = '▤'; });
+    turntables.filter(t => !t.used).forEach(t => { lines[t.y][t.x] = '↻'; });
+    resetTiles.filter(t => !t.used).forEach(t => { lines[t.y][t.x] = '◇'; });
+    crates.forEach(c => { lines[c.y][c.x] = c.heavy ? '■' : '□'; });
+    lines[player.y][player.x] = '@';
+    const result = solveStageBFS(lines.map(row => row.join('')), 2000000, keyLocked);
+    const status = document.getElementById('localStepStatus');
+    if (result.status === 'solved' && result.path.length) {
+      triggerKey(result.path[0]);
+      status.textContent = '남은 최단수 ' + (result.moves - 1);
+    } else {
+      status.textContent = result.status === 'impossible' ? '현재 상태에서 해법 없음' : '해법 계산 한도 초과';
+    }
+  };
+}
 </script>
 </body>
 </html>
