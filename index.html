@@ -2004,18 +2004,6 @@ const STAGES = [
     ]
   },
   {
-    par: 26,
-    requiresPrevClear: true,
-    map: [
-      '########',
-      '#★▤◇...#',
-      '##....@#',
-      '#...▤▤↻#',
-      '##...↻↻#',
-      '########'
-    ]
-  },
-  {
     par: 4,
     map: [
       '######',
@@ -2388,6 +2376,22 @@ const STAGES = [
       '########'
     ]
   },
+  // EX-I: ascending difficulty = par * 0.8 + log2(visited) * 2.2 + gimmick weights.
+  // Weights (once per type): heavy 3.5, box 2.5, turn 2, reset 1.5, crack 1.
+  // BFS U/D/L/R; visited = unique discovered states when the goal is dequeued.
+  // par / visited / score: 26/1860/49.19, 46/7854/71.27, 51/4821/72.22,
+  // 52/5307/75.82, 56/4552/77.04, 71/16487/91.12.
+  {
+    par: 26,
+    map: [
+      '########',
+      '#★▤◇...#',
+      '##....@#',
+      '#...▤▤↻#',
+      '##...↻↻#',
+      '########'
+    ]
+  },
   {
     par: 46,
     map: [
@@ -2639,15 +2643,15 @@ const CHAPTER_DEFS = [
   { label: 'II', start: 8, end: 16 },
   { label: 'III', start: 16, end: 24 },
   { label: 'IV', start: 24, end: 32 },
-  { label: 'V', start: 32, end: 41 },
-  { label: 'VI', start: 41, end: 49 },
-  { label: "I'", start: 49, end: 53 },
-  { label: "II'", start: 53, end: 61 },
-  { label: "III'", start: 61, end: 65 },
-  { label: "IV'", start: 65, end: 69 },
-  { label: "V'", start: 69, end: 73 },
-  { label: "VI'", start: 73, end: 77 },
-  { label: 'EX-I', start: 77, end: 82 },
+  { label: 'V', start: 32, end: 40 },
+  { label: 'VI', start: 40, end: 48 },
+  { label: "I'", start: 48, end: 52 },
+  { label: "II'", start: 52, end: 60 },
+  { label: "III'", start: 60, end: 64 },
+  { label: "IV'", start: 64, end: 68 },
+  { label: "V'", start: 68, end: 72 },
+  { label: "VI'", start: 72, end: 76 },
+  { label: 'EX-I', start: 76, end: 82 },
   { label: 'EX-II', start: 82, end: 86 },
   { label: 'CHALLENGE', start: 86, end: 87 }
 ];
@@ -4868,7 +4872,7 @@ function solveStageBFS(lines, maxVis = 2000000) {
   while (head < queue.length) {
     const cur = queue[head++];
     if (cur.px === gPos[0] && cur.py === gPos[1]) {
-      return { status: 'solved', moves: cur.path.length, path: cur.path };
+      return { status: 'solved', moves: cur.path.length, path: cur.path, visited: vis.size };
     }
     if (vis.size > maxVis) {
       return { status: 'overflow' };
