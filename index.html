@@ -535,184 +535,6 @@
   }
 
   /* 상단 6열 직결 챕터 스위치보드 */
-  .switchboard {
-    width: 100%;
-    padding: 8px;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 5px;
-  }
-
-  .chap-pair {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .chap-cap {
-    height: 40px;
-    border-radius: 6px;
-    background: var(--cap-stone);
-    color: var(--ink);
-    box-shadow: 0 3px 0 var(--lip-stone);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    padding: 5px 4px 4px;
-    position: relative;
-    transition: transform 60ms linear, box-shadow 60ms linear, background 90ms linear, color 90ms linear;
-  }
-
-  .chap-cap:hover:not(:disabled) {
-    background: var(--cap-stone-hover);
-  }
-
-  .chap-cap:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--lip-stone);
-  }
-
-  .chap-cap.selected {
-    background: var(--cap-blue);
-    color: #faf7f2;
-    box-shadow: 0 3px 0 var(--lip-blue);
-  }
-
-  .chap-cap-top {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 1;
-  }
-
-  .chap-gimmick-svg {
-    width: 10px;
-    height: 10px;
-    flex-shrink: 0;
-  }
-
-  /* 마이크로 세그먼트 눈금 */
-  .micro-ticks {
-    width: 100%;
-    height: 3px;
-    display: flex;
-    gap: 1.5px;
-  }
-
-  .micro-ticks i {
-    flex: 1;
-    height: 100%;
-    border-radius: 1px;
-    background: #c8c1b4;
-  }
-  .chap-cap.selected .micro-ticks i {
-    background: rgba(255, 255, 255, 0.28);
-  }
-  .chap-cap.prime-cap .micro-ticks i,
-  .chap-cap.onyx-cap .micro-ticks i {
-    background: rgba(255, 255, 255, 0.2);
-  }
-  .micro-ticks i.t-done {
-    background: var(--green) !important;
-  }
-  .micro-ticks i.t-par {
-    background: var(--gold) !important;
-  }
-
-  /* 직결 수직 통전 홈 */
-  .pair-groove {
-    width: 4px;
-    height: 6px;
-    margin: 2px auto 0;
-    background: #c5beb1;
-    border-radius: 1px;
-  }
-  .pair-groove.energized {
-    background: var(--green);
-  }
-  .pair-groove.energized-par {
-    background: var(--gold);
-  }
-
-  /* 하단 심화 I'~VI' 소켓 / 키캡 */
-  .prime-slot {
-    height: 28px;
-    border-radius: 5px;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .prime-slot.locked-socket {
-    background: var(--bg-socket);
-    border: 1px dashed var(--lip-stone);
-    box-shadow: none;
-    color: #a39c8f;
-    cursor: default;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .chap-cap.prime-cap {
-    height: 28px;
-    padding: 4px 4px 3px;
-    background: var(--cap-dark);
-    color: var(--bg-board);
-    box-shadow: 0 3px 0 var(--lip-dark);
-  }
-  .chap-cap.prime-cap:hover {
-    background: var(--cap-dark-hover);
-  }
-  .chap-cap.prime-cap.selected {
-    background: var(--cap-blue);
-    color: #faf7f2;
-    box-shadow: 0 3px 0 var(--lip-blue);
-  }
-
-  /* 3행 보조 스플릿 레일 (EX-I, EX-II, CHALLENGE — 각각 2칸 span) */
-  .aux-span {
-    grid-column: span 2;
-    margin-top: 3px;
-  }
-
-  .aux-cap {
-    width: 100%;
-    height: 34px;
-    padding: 5px 8px 4px;
-  }
-
-  .challenge-sealed {
-    width: 100%;
-    height: 34px;
-    border-radius: 6px;
-    background: #d2ccc0;
-    box-shadow: inset 0 2px 0 var(--lip-stone);
-    color: var(--ink-muted);
-    font-size: 11px;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    letter-spacing: 0.4px;
-  }
-
-  .chap-cap.onyx-cap {
-    background: var(--cap-onyx);
-    color: var(--bg-board);
-    box-shadow: 0 3px 0 var(--lip-onyx);
-  }
-  .chap-cap.onyx-cap:hover {
-    background: #2a2f39;
-  }
-  .chap-cap.onyx-cap.selected {
-    box-shadow: 0 3px 0 var(--lip-onyx), inset 0 0 0 2px var(--charge);
-  }
-
-  /* 중단 맞춤형 매크로패드 스테이지 트레이 */
   .macropad-tray {
     flex: 1;
     width: 100%;
@@ -1439,26 +1261,6 @@
     .post-clear-bar.open ~ .touch-pad {
       display: none !important;
     }
-    .switchboard {
-      padding: 6px;
-      gap: 4px;
-    }
-    .chap-cap {
-      height: 38px;
-      padding: 4px 3px 3px;
-    }
-    .chap-cap-top {
-      font-size: 11px;
-      gap: 3px;
-    }
-    .prime-slot, .chap-cap.prime-cap {
-      height: 26px;
-      font-size: 10.5px;
-    }
-    .aux-cap, .challenge-sealed {
-      height: 31px;
-      font-size: 11px;
-    }
     .macropad-tray {
       padding: 12px 8px;
     }
@@ -1466,6 +1268,45 @@
       gap: 8px;
     }
   }
+
+#viewSelect { gap: 16px; }
+.design-stage-heading { position:absolute; top:20px; left:18px; right:18px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.design-stage-name { display:flex; align-items:center; gap:12px; font-size:14px; font-weight:700; }
+.design-stage-name .chap-gimmick-svg { width:24px; height:24px; }
+.design-stage-name small { display:block; font-size:10px; color:var(--ink-muted); margin-top:6px; font-weight:400; }
+.design-mode { display:flex; gap:4px; }
+.design-mode button { padding:9px 7px; font-size:11px; color:var(--ink-muted); border-bottom:2px solid transparent; min-height:36px; }
+.design-mode button[aria-pressed=true] { color:var(--ink); border-bottom-color:var(--ink); }
+.design-mode button:disabled { opacity:.35; }
+.design-extra { display:flex; gap:10px; align-items:center; }
+.design-extra button { min-height:40px; padding:0 8px; color:var(--ink-muted); font-size:10px; }
+.design-extra button[aria-pressed=true] { color:var(--cap-blue); font-weight:800; }
+.design-extra button:disabled { opacity:.4; }
+#switchboard button:focus-visible, .design-mode button:focus-visible { outline:2px solid var(--cap-blue); outline-offset:3px; }
+@media(max-height:650px) { .design-stage-heading {top:10px;} .macropad-tray {padding-top:65px;} }
+
+
+#viewSelect {gap:0;}
+.switchboard {width:100%;display:flex;flex-direction:column;padding:26px 0 0;border:0;gap:0;background:none;box-shadow:none;border-radius:0;flex-shrink:0;}
+.chapter-index {display:flex;justify-content:space-between;border-bottom:1px solid var(--lip-stone);}
+.index-key {color:#59564f;font-size:15px;font-weight:700;min-height:44px;min-width:38px;position:relative;}
+.index-key[aria-pressed=true] {color:var(--ink);font-weight:800;}
+.index-key[aria-pressed=true]::after {content:'';position:absolute;bottom:-1px;left:10px;right:10px;height:3px;background:var(--ink);}
+.design-extra {padding:8px 0 0;justify-content:flex-end;gap:10px;}
+.design-extra button {min-height:36px;font-size:12px;font-weight:700;color:#59564f;padding:0 4px;}
+.macropad-tray {background:none;box-shadow:none;padding:100px 0 40px;overflow:visible;}
+.design-stage-heading {top:28px;left:0;right:0;}
+.design-stage-name {font-size:22px;font-weight:800;letter-spacing:-.6px;gap:14px;}
+.design-stage-name small {font-size:11px;color:#59564f;letter-spacing:0;font-weight:600;}
+.design-stage-name .chap-gimmick-svg {width:34px;height:34px;}
+.design-mode {flex-direction:column;gap:0;}
+.design-mode button {min-height:32px;padding:4px 7px;font-size:12px;font-weight:700;color:#59564f;border:0;border-left:2px solid transparent;}
+.design-mode button[aria-pressed=true] {border-left-color:var(--ink);}
+.stage-cap {border-radius:3px;}
+.pad-grid {gap:12px;}
+.select-footer {border-top:1px solid var(--lip-stone);padding-top:12px;min-height:46px;}
+@media(max-height:650px) {.switchboard{padding-top:10px;} .design-stage-heading{top:12px;} .macropad-tray{padding-top:80px;padding-bottom:0;} }
+
 </style>
 </head>
 <body>
@@ -3397,16 +3238,21 @@ function chapterGimmickSVG(idx) {
   }
 }
 
-function buildMicroTicksHTML(ch) {
-  let ticks = '';
-  const end = Math.min(STAGES.length, ch.end);
-  for (let s = ch.start; s < end; s++) {
-    if (!isStageUnlocked(s)) continue;
-    const k = stageKey(s);
-    const cls = parStages.has(k) ? 't-par' : (completedStages.has(k) ? 't-done' : '');
-    ticks += `<i class="${cls}"></i>`;
-  }
-  return `<span class="micro-ticks">${ticks}</span>`;
+const designNames = ['Rebound', 'Boxes', 'Fracture', 'Rotation', 'Reset', 'Heavy'];
+function designButton(label, index, className) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = className; b.innerHTML = label;
+  b.disabled = !isChapterUnlocked(index);
+  const active = index < 6 ? selectChapIdx === index || selectChapIdx === index + 6 : selectChapIdx === index;
+  b.setAttribute('aria-pressed', String(active));
+  b.setAttribute('aria-label', `Chapter ${CHAPTER_DEFS[index].label}`);
+  b.onclick = () => selectChapterInTray(index);
+  return b;
+}
+function designExtras() {
+  const group = document.createElement('nav');group.className='design-extra';group.setAttribute('aria-label','Extra chapters');
+  for (const i of [12,13,14]) group.append(designButton(CHAPTER_DEFS[i].label,i,''));
+  return group;
 }
 
 function renderSelectView() {
@@ -3423,89 +3269,42 @@ function renderSelectView() {
 
   const sb = document.getElementById('switchboard');
   if (!sb) return;
-  sb.innerHTML = '';
-
-  // 1~2행: I~VI (0..5) 직결 I'~VI' (6..11) 6열 페어
+  sb.replaceChildren();
+  const list = document.createElement('nav');
+  list.className = 'chapter-index';
+  list.setAttribute('aria-label', 'Main chapters');
   for (let c = 0; c < 6; c++) {
-    const mainCh = CHAPTER_DEFS[c];
-    const primeIdx = c + 6;
-    const primeCh = CHAPTER_DEFS[primeIdx];
-
-    let mainAllDone = true;
-    let mainAllPar = true;
-    for (let s = mainCh.start; s < mainCh.end; s++) {
-      const k = stageKey(s);
-      if (!completedStages.has(k)) mainAllDone = false;
-      if (!parStages.has(k)) mainAllPar = false;
-    }
-
-    const pair = document.createElement('div');
-    pair.className = 'chap-pair';
-
-    const mainBtn = document.createElement('button');
-    mainBtn.className = `chap-cap${selectChapIdx === c ? ' selected' : ''}`;
-    mainBtn.innerHTML = `<span class="chap-cap-top"><span>${mainCh.label}</span>${chapterGimmickSVG(c)}</span>${buildMicroTicksHTML(mainCh)}`;
-    mainBtn.onclick = () => selectChapterInTray(c);
-    pair.appendChild(mainBtn);
-
-    const groove = document.createElement('div');
-    groove.className = `pair-groove${mainAllPar ? ' energized-par' : (mainAllDone ? ' energized' : '')}`;
-    pair.appendChild(groove);
-
-    const primeUnlocked = isChapterUnlocked(primeIdx);
-    if (primeUnlocked) {
-      const pBtn = document.createElement('button');
-      pBtn.className = `chap-cap prime-cap${selectChapIdx === primeIdx ? ' selected' : ''}`;
-      pBtn.innerHTML = `<span class="chap-cap-top"><span>${primeCh.label}</span></span>${buildMicroTicksHTML(primeCh)}`;
-      pBtn.onclick = () => selectChapterInTray(primeIdx);
-      pair.appendChild(pBtn);
-    } else {
-      const sock = document.createElement('div');
-      sock.className = 'prime-slot locked-socket';
-      sock.textContent = primeCh.label;
-      pair.appendChild(sock);
-    }
-
-    sb.appendChild(pair);
+    list.append(designButton(CHAPTER_DEFS[c].label, c, 'index-key'));
   }
-
-  // 3행 보조 스플릿 레일: EX-I (12), EX-II (13), CHALLENGE (14)
-  [12, 13].forEach(cIdx => {
-    const ch = CHAPTER_DEFS[cIdx];
-    const wrap = document.createElement('div');
-    wrap.className = 'aux-span';
-    const btn = document.createElement('button');
-    btn.className = `chap-cap aux-cap${selectChapIdx === cIdx ? ' selected' : ''}`;
-    btn.innerHTML = `<span class="chap-cap-top"><span>${ch.label}</span></span>${buildMicroTicksHTML(ch)}`;
-    btn.onclick = () => selectChapterInTray(cIdx);
-    wrap.appendChild(btn);
-    sb.appendChild(wrap);
-  });
-
-  // CHALLENGE 슬롯 (14)
-  const chalIdx = 14;
-  const chalCh = CHAPTER_DEFS[chalIdx];
-  const chalWrap = document.createElement('div');
-  chalWrap.className = 'aux-span';
-  if (isChapterUnlocked(chalIdx)) {
-    const cBtn = document.createElement('button');
-    const cKey = stageKey(chalCh.start);
-    const cPar = parStages.has(cKey);
-    const cDone = completedStages.has(cKey);
-    const dotColor = cPar ? '#e0a11b' : (cDone ? '#2b9348' : '#df5a43');
-    cBtn.className = `chap-cap aux-cap onyx-cap${selectChapIdx === chalIdx ? ' selected' : ''}`;
-    cBtn.innerHTML = `<span class="chap-cap-top"><span style="width:6px;height:6px;border-radius:1.5px;background:${dotColor};display:inline-block;"></span><span>CHALLENGE</span></span>${buildMicroTicksHTML(chalCh)}`;
-    cBtn.onclick = () => selectChapterInTray(chalIdx);
-    chalWrap.appendChild(cBtn);
-  } else {
-    const sealed = document.createElement('div');
-    sealed.className = 'challenge-sealed';
-    sealed.textContent = `${clearedCnt} / 86`;
-    chalWrap.appendChild(sealed);
-  }
-  sb.appendChild(chalWrap);
+  sb.append(list, designExtras());
 
   renderMacropadTray();
+  const tray = document.getElementById('stageTray');
+  tray.querySelector('.design-stage-heading')?.remove();
+  const main = selectChapIdx < 12 ? selectChapIdx % 6 : selectChapIdx;
+  const ch = CHAPTER_DEFS[selectChapIdx];
+  const heading = document.createElement('div');
+  heading.className = 'design-stage-heading';
+  const title = document.createElement('div');
+  title.className = 'design-stage-name';
+  let count = 0;
+  for (let s = ch.start; s < Math.min(STAGES.length, ch.end); s++) {
+    if (isStageUnlocked(s)) count++;
+  }
+  title.innerHTML = `${chapterGimmickSVG(main)}<span>${designNames[main] || ch.label}<small>${count} STAGES &middot; ${ch.label}</small></span>`;
+  heading.append(title);
+  if (main < 6) {
+    const mode = document.createElement('div');
+    mode.className = 'design-mode';
+    mode.setAttribute('aria-label', 'Chapter difficulty');
+    for (const [label, index] of [['STANDARD', main], ['PRIME', main + 6]]) {
+      const button = designButton(label, index, '');
+      button.setAttribute('aria-pressed', String(selectChapIdx === index));
+      mode.append(button);
+    }
+    heading.append(mode);
+  }
+  tray.prepend(heading);
 }
 
 function selectChapterInTray(chapIdx) {
