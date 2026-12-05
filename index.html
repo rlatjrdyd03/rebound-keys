@@ -679,7 +679,7 @@
   .tier-boss { background: var(--coral); }
   .tier-ultra { background: var(--purple); }
   .tier-mythic { background: var(--crimson); }
-  .tier-abyss { background: var(--charge); }
+  .tier-abyss { background: #1e2229; }
 
   /* 우상단 Par 골드 비드 */
   .par-corner-bead {
@@ -1255,6 +1255,15 @@
 .select-footer {border-top:1px solid var(--lip-stone);padding-top:12px;min-height:46px;}
 @media(max-height:650px) {.switchboard{padding-top:10px;} .design-stage-heading{top:12px;} .macropad-tray{padding-top:80px;padding-bottom:0;} }
 
+
+.chapter-index button.chapter-cleared,
+.design-extra button.chapter-cleared,
+.design-mode button.chapter-cleared { color: var(--green); }
+.chapter-index button.chapter-par,
+.design-extra button.chapter-par,
+.design-mode button.chapter-par { color: var(--gold-lip); }
+.index-key.chapter-cleared[aria-pressed=true]::after { background: var(--green); }
+.index-key.chapter-par[aria-pressed=true]::after { background: var(--gold-lip); }
 </style>
 </head>
 <body>
@@ -1289,7 +1298,7 @@
           <button class="keycap keycap-blue deck-btn" id="continueBtn">
             <span class="deck-left">
               <span class="mini-player-icon"><i></i><i></i></span>
-              <span>CONTINUE</span>
+              <span id="titlePrimaryLabel">CONTINUE</span>
             </span>
             <span class="resume-badge" id="continueBadge">I-01</span>
           </button>
@@ -1302,7 +1311,6 @@
       </div>
 
       <div class="title-sub-actions" id="titleSubActions">
-        <button class="keycap compact-cap" id="firstVisitorStagesBtn" style="display:none;">STAGES</button>
         <button class="keycap keycap-dark compact-cap" id="titleLabBtn" style="display:none;">LAB</button>
         <button class="keycap keycap-dark compact-cap" id="titleEditBtn" style="display:none;">EDIT</button>
       </div>
@@ -1382,6 +1390,7 @@
     </div>
 
     <div id="localStepControls" hidden style="text-align:center; padding:8px;">
+      <button class="ed-btn" id="localCopyStage">맵 코드 복사</button>
       <button class="ed-btn" id="localPrevStep">이전 수</button>
       <button class="ed-btn" id="localNextStep">다음 최단수</button>
       <span id="localStepStatus" role="status"></span>
@@ -2257,19 +2266,6 @@ const STAGES = [
     ]
   },
   {
-    par: 20,
-    score: 22.5,
-    requiresChapterIdx: 2,
-    map: [
-      '########',
-      '#▤....@#',
-      '##..#..#',
-      '#.□....#',
-      '#★..▤.##',
-      '########'
-    ]
-  },
-  {
     par: 26,
     score: 27.5,
     requiresChapterIdx: 2,
@@ -2282,6 +2278,19 @@ const STAGES = [
       '####★#',
       '######'
     ]
+  },
+  {
+    requiresChapterIdx: 2,
+    par: 32,
+    score: 33,
+    map: [
+      "########",
+      "#.....@#",
+      "#..□□..#",
+      "#......#",
+      "#★#.▤.##",
+      "########"
+]
   },
   {
     par: 37,
@@ -2395,16 +2404,16 @@ const STAGES = [
     ]
   },
   {
-    par: 26,
-    score: 29,
+    par: 34,
+    score: 39,
     map: [
-      '########',
-      '#★▤◇...#',
-      '##....@#',
-      '#...▤▤↻#',
-      '##...↻↻#',
-      '########'
-    ]
+      "#########",
+      "#★....#.#",
+      "###.□□@.#",
+      "##...□□.#",
+      "###...□.#",
+      "#########"
+]
   },
   {
     par: 51,
@@ -2537,13 +2546,27 @@ const STAGES = [
       '######.#..#',
       '###########'
     ]
+  },
+  {
+    requiresAllBefore: true,
+    par: 130,
+    score: 115,
+    map: [
+      "#########",
+      "#.....###",
+      "#@□.■.#★#",
+      "#.....#.#",
+      "#.□.□.□.#",
+      "#.......#",
+      "#########"
+]
   }
 ];
 
 // 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 LAB 프로토타입 맵
 const LOCAL_EXTRA_STAGES = [];
 
-const PUBLIC_STAGE_COUNT = STAGES.length; // 87
+const PUBLIC_STAGE_COUNT = STAGES.length; // 88
 
 let audioCtx = null;
 let isMuted = false;
@@ -2677,7 +2700,7 @@ const CHAPTER_DEFS = [
   { label: "VI'", start: 72, end: 76 },
   { label: 'EX-I', start: 76, end: 82 },
   { label: 'EX-II', start: 82, end: 86 },
-  { label: 'CHALLENGE', start: 86, end: 87 }
+  { label: 'CHALLENGE', start: 86, end: 88 }
 ];
 
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
@@ -2785,7 +2808,7 @@ function getPublicProgress() {
     if (isStageCleared(k)) clearedCnt++;
     if (parStages.has(k)) parCnt++;
   }
-  const denom = clearedCnt >= 86 ? 87 : 86;
+  const denom = PUBLIC_STAGE_COUNT;
   return { clearedCnt, parCnt, denom };
 }
 
@@ -3005,7 +3028,7 @@ function advanceNextStage() {
 
 // === 시작화면 미니 반동 디오라마 (100% 실제 REBOUND 물리) ===
 const titleMini = {
-  map: ['####', '#@★#', '####'],
+  map: ['####', '#@.#', '####'],
   px: 1,
   rx: 1,
   sx: 1,
@@ -3030,13 +3053,13 @@ function resetTitleMini() {
   titleMini.locks = { U: false, D: false, L: true, R: false };
   titleMini.anim = { U: 0, D: 0, L: 1, R: 0 };
   titleMini.waves = [];
-  titleMini.cleared = clearedCnt >= 87;
-  titleMini.allPar = parCnt >= 87;
+  titleMini.cleared = clearedCnt >= PUBLIC_STAGE_COUNT;
+  titleMini.allPar = parCnt >= PUBLIC_STAGE_COUNT;
   titleMini.launching = false;
 }
 
 function triggerTitleMiniMove(k) {
-  if (titleMini.launching) return;
+
   const sMap = buildStaticMap(titleMini.map);
   const prevX = titleMini.px;
   const res = stepState(titleMini.px, 1, [], [], [], [], titleMini.locks, k, sMap);
@@ -3056,15 +3079,7 @@ function triggerTitleMiniMove(k) {
     titleMini.sx = 1.2;
     titleMini.sy = 0.85;
   }
-  if (titleMini.px === 2) {
-    titleMini.cleared = true;
-    titleMini.launching = true;
-    playSwitchSound('win');
-    const targetStage = getPublicProgress().clearedCnt === 0 ? 0 : getResumeStageIdx();
-    setTimeout(() => {
-      enterGameAtStage(targetStage);
-    }, 260);
-  }
+
 }
 
 function renderTitleDiorama() {
@@ -3121,33 +3136,6 @@ function renderTitleDiorama() {
     }
   }
 
-  // 첫 방문자용 무언 우향 셰브론 각인
-  if (!titleMini.cleared) {
-    const chevX = ox + 2 * tile - 2;
-    const chevY = oy + tile * 0.5;
-    tctx.strokeStyle = '#bfb8ab';
-    tctx.lineWidth = 2;
-    tctx.lineCap = 'round';
-    tctx.lineJoin = 'round';
-    tctx.beginPath();
-    tctx.moveTo(chevX - 3, chevY - 4);
-    tctx.lineTo(chevX + 1, chevY);
-    tctx.lineTo(chevX - 3, chevY + 4);
-    tctx.stroke();
-
-    // 골대 홈 (x = 2)
-    const gx = ox + 2.5 * tile;
-    const gy = oy + 0.5 * tile;
-    const outer = tile * 0.48;
-    const inner = tile * 0.24;
-    tctx.fillStyle = '#df5a43';
-    rr(gx - outer / 2, gy - outer / 2, outer, outer, Math.max(3, 6 * s));
-    tctx.fill();
-    tctx.fillStyle = '#eae5dc';
-    rr(gx - inner / 2, gy - inner / 2, inner, inner, Math.max(1.5, 3 * s));
-    tctx.fill();
-  }
-
   // 반동 파동
   for (let i = titleMini.waves.length - 1; i >= 0; i--) {
     const wv = titleMini.waves[i];
@@ -3170,10 +3158,13 @@ function renderTitleDiorama() {
   const hw = (core * titleMini.sx) / 2;
   const hh = (core * titleMini.sy) / 2;
   const pr = Math.max(4, 8 * s);
-  tctx.fillStyle = titleMini.cleared ? '#1e6b34' : '#1f4e78';
+  const titleProgress = getPublicProgress();
+  const allStagesCleared = titleProgress.clearedCnt >= PUBLIC_STAGE_COUNT;
+  const allStagesPar = titleProgress.parCnt >= PUBLIC_STAGE_COUNT;
+  tctx.fillStyle = allStagesPar ? '#a87710' : (allStagesCleared ? '#1e6b34' : '#1f4e78');
   rr(cx - hw, cy - hh + lip, hw * 2, hh * 2 - lip, pr);
   tctx.fill();
-  tctx.fillStyle = titleMini.cleared ? '#2b9348' : '#2f6ea6';
+  tctx.fillStyle = allStagesPar ? '#e0a11b' : (allStagesCleared ? '#2b9348' : '#2f6ea6');
   rr(cx - hw, cy - hh - topLift, hw * 2, hh * 2 - lip, pr);
   tctx.fill();
 
@@ -3212,7 +3203,6 @@ function buildStatsHTML(clearedCnt, parCnt, denom) {
 function renderTitleView() {
   const { clearedCnt, parCnt, denom } = getPublicProgress();
   const resumeDeck = document.getElementById('titleResumeDeck');
-  const firstStagesBtn = document.getElementById('firstVisitorStagesBtn');
   const continueBtn = document.getElementById('continueBtn');
   const continueBadge = document.getElementById('continueBadge');
   const titleStagesBtn = document.getElementById('titleStagesBtn');
@@ -3222,19 +3212,14 @@ function renderTitleView() {
 
   resetTitleMini();
 
-  if (clearedCnt === 0) {
-    resumeDeck.style.display = 'none';
-    firstStagesBtn.style.display = 'inline-flex';
-  } else {
-    resumeDeck.style.display = 'flex';
-    firstStagesBtn.style.display = 'none';
-    const rIdx = getResumeStageIdx();
-    continueBadge.textContent = formatStageCode(rIdx);
-    statsCluster.innerHTML = buildStatsHTML(clearedCnt, parCnt, denom);
-    titleStagesBtn.classList.toggle('all-par-frame', parCnt >= 87);
-    titleFocusIdx = 0;
-    syncTitleFocus();
-  }
+  resumeDeck.style.display = 'flex';
+  document.getElementById('titlePrimaryLabel').textContent = clearedCnt === 0 ? 'START' : 'CONTINUE';
+  const rIdx = clearedCnt === 0 ? 0 : getResumeStageIdx();
+  continueBadge.textContent = formatStageCode(rIdx);
+  statsCluster.innerHTML = clearedCnt === 0 ? '' : buildStatsHTML(clearedCnt, parCnt, denom);
+  titleStagesBtn.classList.toggle('all-par-frame', parCnt >= PUBLIC_STAGE_COUNT);
+  titleFocusIdx = 0;
+  syncTitleFocus();
 
   if (IS_LOCAL) {
     titleEditBtn.style.display = 'inline-flex';
@@ -3273,10 +3258,18 @@ function chapterGimmickSVG(idx) {
 }
 
 const designNames = ['Rebound', 'Boxes', 'Fracture', 'Rotation', 'Reset', 'Heavy'];
-function designButton(label, index, className) {
+function designButton(label, index, className, includePrime = false) {
   const b = document.createElement('button');
   b.type = 'button'; b.className = className; b.innerHTML = label;
   b.disabled = !isChapterUnlocked(index);
+  const chapter = CHAPTER_DEFS[index];
+  const chapters = includePrime ? [chapter, CHAPTER_DEFS[index + 6]] : [chapter];
+  const stageKeys = chapters.flatMap(ch => STAGES.slice(ch.start, ch.end))
+    .map(stage => stage.map.join('|'));
+  const allCleared = stageKeys.length > 0 && stageKeys.every(key => isStageCleared(key));
+  const allPar = stageKeys.length > 0 && stageKeys.every(key => parStages.has(key));
+  b.classList.toggle('chapter-cleared', allCleared);
+  b.classList.toggle('chapter-par', allPar);
   const active = index < 6 ? selectChapIdx === index || selectChapIdx === index + 6 : selectChapIdx === index;
   b.setAttribute('aria-pressed', String(active));
   b.setAttribute('aria-label', `Chapter ${CHAPTER_DEFS[index].label}`);
@@ -3308,7 +3301,7 @@ function renderSelectView() {
   list.className = 'chapter-index';
   list.setAttribute('aria-label', 'Main chapters');
   for (let c = 0; c < 6; c++) {
-    list.append(designButton(CHAPTER_DEFS[c].label, c, 'index-key'));
+    list.append(designButton(CHAPTER_DEFS[c].label, c, 'index-key', true));
   }
   sb.append(list, designExtras());
 
@@ -4487,6 +4480,10 @@ window.addEventListener('keydown', e => {
 
   // 1) 시작화면 키보드 조작
   if (currentView === 'title') {
+    if (['ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD'].includes(e.code)) {
+      triggerTitleMiniMove(e.code === 'ArrowLeft' || e.code === 'KeyA' ? 'L' : 'R');
+      return;
+    }
     const { clearedCnt } = getPublicProgress();
     if (e.code === 'KeyS' && clearedCnt === 0) {
       playSwitchSound('uiClick');
@@ -4495,7 +4492,7 @@ window.addEventListener('keydown', e => {
     }
     if (clearedCnt === 0) {
       if (e.code === 'Enter' || e.code === 'Space') {
-        triggerTitleMiniMove('L'); // 좌측 장전 반동으로 우측 ★ 골인
+        enterGameAtStage(0); // 좌측 장전 반동으로 우측 ★ 골인
       } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
         triggerTitleMiniMove('R');
       } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
@@ -4508,7 +4505,7 @@ window.addEventListener('keydown', e => {
         syncTitleFocus();
       } else if (e.code === 'Enter' || e.code === 'Space') {
         playSwitchSound('uiClick');
-        if (titleFocusIdx === 0) enterGameAtStage(getResumeStageIdx());
+        if (titleFocusIdx === 0) enterGameAtStage(getPublicProgress().clearedCnt === 0 ? 0 : getResumeStageIdx());
         else openSelectView();
       }
     }
@@ -4617,18 +4614,12 @@ dioramaEl.addEventListener('pointerup', e => {
   if (!dioPtr) return;
   const dx = e.clientX - dioPtr.x;
   dioPtr = null;
-  const { clearedCnt } = getPublicProgress();
-  if (clearedCnt === 0) {
-    triggerTitleMiniMove(dx > 16 ? 'R' : 'L');
-  } else {
-    playSwitchSound('uiClick');
-    enterGameAtStage(getResumeStageIdx());
-  }
+  triggerTitleMiniMove(dx > 16 ? 'R' : 'L');
 });
 
 document.getElementById('continueBtn').onclick = () => {
   playSwitchSound('uiClick');
-  enterGameAtStage(getResumeStageIdx());
+  enterGameAtStage(getPublicProgress().clearedCnt === 0 ? 0 : getResumeStageIdx());
 };
 
 document.getElementById('titleStagesBtn').onclick = () => {
@@ -4636,10 +4627,6 @@ document.getElementById('titleStagesBtn').onclick = () => {
   openSelectView();
 };
 
-document.getElementById('firstVisitorStagesBtn').onclick = () => {
-  playSwitchSound('uiClick');
-  openSelectView();
-};
 
 document.getElementById('selectBackBtn').onclick = () => {
   playSwitchSound('uiClick');
@@ -4698,7 +4685,7 @@ document.getElementById('resetBtn').onclick = resetCurrent;
 // === 로컬 전용 스테이지 에디터 & 내장 BFS 최단 수순 계산기 ===
 const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
 
-function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: false, L: false, R: false }) {
+function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: false, L: false, R: false }, initialState = null) {
   const sMap = buildStaticMap(lines);
   const initCracks = [];
   const initTurns = [];
@@ -4732,12 +4719,12 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
   };
 
   const s0 = {
-    px: pStart[0],
-    py: pStart[1],
-    crs: initCrates,
-    cks: initCracks,
-    rts: initTurns,
-    rsts: initResets,
+    px: initialState?.px ?? pStart[0],
+    py: initialState?.py ?? pStart[1],
+    crs: initialState?.crs ?? initCrates,
+    cks: initialState?.cks ?? initCracks,
+    rts: initialState?.rts ?? initTurns,
+    rsts: initialState?.rsts ?? initResets,
     locks: { ...initialLocks },
     path: []
   };
@@ -5129,28 +5116,66 @@ render();
 <script>
 if (IS_LOCAL) {
   document.getElementById('localStepControls').hidden = false;
+  document.getElementById('localCopyStage').onclick = async () => {
+    const stage = STAGES[stageIdx];
+    const map = editorOpen ? editorMap : stage.map;
+    const code = '{\n  par: ' + (editorOpen ? 'null' : stage.par) +
+      ',\n  map: [\n' + map.map(row => '    ' + JSON.stringify(row)).join(',\n') +
+      '\n  ]\n}';
+    const status = document.getElementById('localStepStatus');
+    try {
+      await navigator.clipboard.writeText(code);
+      status.textContent = '맵 코드 복사 완료';
+    } catch (_) {
+      const field = document.createElement('textarea');
+      field.value = code;
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      status.textContent = copied ? '맵 코드 복사 완료' : '복사 실패';
+    }
+  };
   document.getElementById('localPrevStep').onclick = () => {
     if (editorOpen) return;
     undo();
     document.getElementById('localStepStatus').textContent = '';
   };
+  let cachedSolution = null;
+  function localSolverState() {
+    return {
+      px: player.x,
+      py: player.y,
+      crs: crates.map(c => [c.x, c.y, c.heavy]),
+      cks: crackedBlocks.map(b => b.x + ',' + b.y).sort(),
+      rts: turntables.filter(t => !t.used).map(t => t.x + ',' + t.y).sort(),
+      rsts: resetTiles.filter(t => !t.used).map(t => t.x + ',' + t.y).sort()
+    };
+  }
+  function localSolverSignature(state) {
+    return JSON.stringify([stageKey(stageIdx), state, keyLocked]);
+  }
   document.getElementById('localNextStep').onclick = () => {
     if (editorOpen || cleared) return;
-    const lines = grid.map(row => [...row]);
-    lines[goal.y][goal.x] = '★';
-    crackedBlocks.forEach(b => { lines[b.y][b.x] = '▤'; });
-    turntables.filter(t => !t.used).forEach(t => { lines[t.y][t.x] = '↻'; });
-    resetTiles.filter(t => !t.used).forEach(t => { lines[t.y][t.x] = '◇'; });
-    crates.forEach(c => { lines[c.y][c.x] = c.heavy ? '■' : '□'; });
-    lines[player.y][player.x] = '@';
-    const result = solveStageBFS(lines.map(row => row.join('')), 2000000, keyLocked);
+    const state = localSolverState();
+    const signature = localSolverSignature(state);
     const status = document.getElementById('localStepStatus');
-    if (result.status === 'solved' && result.path.length) {
-      triggerKey(result.path[0]);
-      status.textContent = '남은 최단수 ' + (result.moves - 1);
-    } else {
-      status.textContent = result.status === 'impossible' ? '현재 상태에서 해법 없음' : '해법 계산 한도 초과';
+    if (!cachedSolution || cachedSolution.signature !== signature) {
+      const result = solveStageBFS(STAGES[stageIdx].map, 2000000, keyLocked, state);
+      if (result.status !== 'solved') {
+        cachedSolution = null;
+        status.textContent = result.status === 'impossible' ? '현재 상태에서 해법 없음' : '해법 계산 한도 초과';
+        return;
+      }
+      cachedSolution = { signature, path: result.path, index: 0 };
     }
+    if (cachedSolution.index >= cachedSolution.path.length) return;
+    const previousLength = history.length;
+    triggerKey(cachedSolution.path[cachedSolution.index]);
+    if (history.length === previousLength) return;
+    cachedSolution.index++;
+    cachedSolution.signature = localSolverSignature(localSolverState());
+    status.textContent = '남은 최단수 ' + (cachedSolution.path.length - cachedSolution.index);
   };
 }
 
