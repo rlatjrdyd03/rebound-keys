@@ -2752,6 +2752,22 @@ try {
   if (savedBest && typeof savedBest === 'object') bestMoves = savedBest;
 } catch (_) {}
 
+// Reconcile independent progress records by map identity.
+for (let idx = 0; idx < PUBLIC_STAGE_COUNT; idx++) {
+  const key = stageKey(idx);
+  const par = STAGES[idx].par;
+  const best = bestMoves[key];
+  if (best != null && (!Number.isInteger(best) || best < 0)) delete bestMoves[key];
+  if (parStages.has(key) && Number.isInteger(par)) {
+    bestMoves[key] = Math.min(bestMoves[key] ?? par, par);
+    completedStages.add(key);
+  }
+  if (Number.isInteger(bestMoves[key])) {
+    completedStages.add(key);
+    if (Number.isInteger(par) && bestMoves[key] <= par) parStages.add(key);
+  }
+}
+
 function saveProgress() {
   if (firstVisitPreview) return;
   try {
