@@ -1171,11 +1171,12 @@
     stroke-linejoin: round;
   }
 
-  /* 하단 액션 무대 (클리어 스트립 & 모바일 D-Pad 공유 슬롯) */
+  /* 하단 액션 무대 (클리어 스트립 & 모바일 D-Pad 공유 슬롯 — 고정 높이로 클리어 시 보드 크기 흔들림 원천 차단) */
   .bottom-stage-slot {
     width: 100%;
     max-width: 560px;
-    min-height: 48px;
+    height: 52px;
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1431,6 +1432,9 @@
     }
     .touch-pad.dpad-on {
       display: grid;
+    }
+    .bottom-stage-slot:has(.touch-pad.dpad-on) {
+      height: 112px;
     }
     .post-clear-bar.open ~ .touch-pad {
       display: none !important;
@@ -1698,23 +1702,39 @@ function resizeCanvas() {
   const w = Math.floor(stageArea.clientWidth);
   const h = Math.floor(stageArea.clientHeight);
   if (w > 0 && h > 0) {
-    viewW = Math.min(w, 760);
-    viewH = Math.min(h, 560);
-    canvas.style.width = viewW + 'px';
-    canvas.style.height = viewH + 'px';
-    canvas.width = Math.floor(viewW * dpr);
-    canvas.height = Math.floor(viewH * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const nextW = Math.min(w, 760);
+    const nextH = Math.min(h, 560);
+    const pxW = Math.floor(nextW * dpr);
+    const pxH = Math.floor(nextH * dpr);
+    if (canvas.width !== pxW || canvas.height !== pxH) {
+      viewW = nextW;
+      viewH = nextH;
+      canvas.style.width = viewW + 'px';
+      canvas.style.height = viewH + 'px';
+      canvas.width = pxW;
+      canvas.height = pxH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (typeof drawGameBoard === 'function' && typeof rows !== 'undefined' && rows > 0 && cols > 0) {
+        drawGameBoard();
+      }
+    }
   }
   const slot = document.getElementById('dioramaSlot');
   if (slot && slot.clientWidth > 0) {
     const tw = Math.min(slot.clientWidth - 16, 312);
     const th = 66;
-    titleCanvas.style.width = tw + 'px';
-    titleCanvas.style.height = th + 'px';
-    titleCanvas.width = Math.floor(tw * dpr);
-    titleCanvas.height = Math.floor(th * dpr);
-    tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const tpxW = Math.floor(tw * dpr);
+    const tpxH = Math.floor(th * dpr);
+    if (titleCanvas.width !== tpxW || titleCanvas.height !== tpxH) {
+      titleCanvas.style.width = tw + 'px';
+      titleCanvas.style.height = th + 'px';
+      titleCanvas.width = tpxW;
+      titleCanvas.height = tpxH;
+      tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (typeof renderTitleDiorama === 'function' && typeof currentView !== 'undefined' && currentView === 'title') {
+        renderTitleDiorama();
+      }
+    }
   }
 }
 window.addEventListener('resize', resizeCanvas);
@@ -4241,6 +4261,11 @@ function render() {
 
   if (cleared) clearAnim = Math.min(1, clearAnim + 0.06);
 
+  drawGameBoard();
+  requestAnimationFrame(render);
+}
+
+function drawGameBoard() {
   ctx.clearRect(0, 0, viewW, viewH);
 
   const tile = Math.min(Math.floor((viewW - 16) / cols), Math.floor((viewH - 16) / rows), 78);
@@ -4666,8 +4691,6 @@ function render() {
       ctx.fill();
     });
   });
-
-  requestAnimationFrame(render);
 }
 
 // === 키보드 매트릭스 (Title / Select / Game 전역 통합) & Rapid Undo ===
