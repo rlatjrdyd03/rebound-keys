@@ -2376,11 +2376,8 @@ const STAGES = [
       '########'
     ]
   },
-  // EX-I: ascending difficulty = par * 0.8 + log2(visited) * 2.2 + gimmick weights.
-  // Weights (once per type): heavy 3.5, box 2.5, turn 2, reset 1.5, crack 1.
-  // BFS U/D/L/R; visited = unique discovered states when the goal is dequeued.
-  // par / visited / score: 26/1860/49.19, 46/7854/71.27, 51/4821/72.22,
-  // 52/5307/75.82, 56/4552/77.04, 71/16487/91.12.
+  // EX-I scores: 38, 56, 57, 65, 68, 78. Minimize P - F + 2I over shortest solutions.
+  // F counts final straight, interaction-free steps; I counts inputs triggering a gimmick.
   {
     par: 26,
     map: [
@@ -2403,17 +2400,6 @@ const STAGES = [
     ]
   },
   {
-    par: 51,
-    map: [
-      '########',
-      '##.....#',
-      '##↻.□.★#',
-      '#..↻□###',
-      '##.@.#.#',
-      '########'
-    ]
-  },
-  {
     par: 52,
     map: [
       '#########',
@@ -2424,6 +2410,17 @@ const STAGES = [
       '#.#.#.@.#',
       '##★....##',
       '#########'
+    ]
+  },
+  {
+    par: 51,
+    map: [
+      '########',
+      '##.....#',
+      '##↻.□.★#',
+      '#..↻□###',
+      '##.@.#.#',
+      '########'
     ]
   },
   {
