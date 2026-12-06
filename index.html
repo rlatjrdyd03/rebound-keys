@@ -1281,6 +1281,150 @@
   text-align: center;
   pointer-events: none;
 }
+
+/* === DAILY PUZZLE & STREAK STYLES === */
+.daily-cal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--coral, #df5a43);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.daily-cal-dot.done { background: var(--green); }
+.daily-cal-dot.par { background: var(--gold); }
+.daily-date-sub {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  letter-spacing: 0.2px;
+}
+.streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: rgba(223, 90, 67, 0.14);
+  color: #c4452f;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+.streak-pill.inactive {
+  background: rgba(43, 45, 48, 0.08);
+  color: var(--ink-muted);
+}
+.daily-tray-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.stage-cap.daily-master {
+  width: 148px;
+  height: 112px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  gap: 3px;
+}
+.daily-master .daily-cap-sub {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  color: var(--ink-muted);
+}
+.daily-master .stage-num {
+  font-size: 24px;
+  letter-spacing: -0.5px;
+  margin-top: 1px;
+}
+.daily-master .daily-gim-tag {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  opacity: 0.82;
+  margin-top: 2px;
+}
+.daily-week-rail {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+}
+.daily-day-pip {
+  width: 34px;
+  height: 40px;
+  border-radius: 5px;
+  background: var(--cap-stone);
+  box-shadow: 0 2px 0 var(--lip-stone);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--ink-muted);
+  position: relative;
+}
+.daily-day-pip .pip-dd {
+  font-size: 11px;
+  color: var(--ink);
+}
+.daily-day-pip.is-today {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.daily-day-pip.is-done {
+  background: var(--cap-sage);
+  box-shadow: 0 2px 0 var(--green);
+  color: var(--green);
+}
+.daily-day-pip.is-done .pip-dd { color: var(--green); }
+.daily-day-pip.is-par {
+  background: var(--cap-gold-tint);
+  box-shadow: 0 2px 0 var(--gold-lip), inset 0 0 0 1.5px var(--gold);
+  color: var(--gold-ink);
+}
+.daily-day-pip.is-par .pip-dd { color: var(--gold-ink); }
+.daily-heading-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.daily-stat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+.daily-stat-box strong {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.daily-stat-box span {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--ink-muted);
+}
+.streak-clear-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  height: 32px;
+  border-radius: 5px;
+  background: rgba(223, 90, 67, 0.14);
+  color: #b93d27;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
 </style>
 </head>
 <body>
@@ -1323,6 +1467,15 @@
           <button class="keycap deck-btn secondary" id="titleStagesBtn">
             <span>STAGES</span>
             <span class="stat-cluster" id="titleStatsCluster"></span>
+          </button>
+
+          <button class="keycap deck-btn secondary" id="titleDailyBtn">
+            <span class="deck-left">
+              <span class="daily-cal-dot" id="titleDailyDot"></span>
+              <span>DAILY</span>
+              <span class="daily-date-sub" id="titleDailyDate"></span>
+            </span>
+            <span class="stat-cluster" id="titleDailyMeta"></span>
           </button>
         </div>
       </div>
@@ -1507,6 +1660,7 @@
 
 <script src="vendor/opengame.js"></script>
 <script src="opengame-integration.js"></script>
+<script src="daily-puzzles.js"></script>
 <script>
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
@@ -2865,6 +3019,10 @@ function isChapterUnlocked(chapIdx) {
 
 function formatStageCode(idx) {
   if (editorOpen) return 'EDIT';
+  if (typeof dailyMode !== 'undefined' && dailyMode && currentDaily) {
+    const md = currentDaily.effectiveDate.slice(5).replace('-', '.');
+    return `DAILY ${md}`;
+  }
   const c = CHAPTER_DEFS.findIndex(ch => idx >= ch.start && idx < ch.end);
   if (c < 0) return `${idx + 1}`;
   const ch = CHAPTER_DEFS[c];
@@ -2944,6 +3102,154 @@ function getResumeStageIdx() {
     if (isStageUnlocked(i) && !isStageCleared(stageKey(i))) return i;
   }
   return 0;
+}
+
+// === 일일 퍼즐 (DAILY) & 스트릭 상태 관리 ===
+const DAILY_STORAGE_KEY = 'rebound_daily_v1';
+let dailyRecords = {};
+let dailyBestStreakSaved = 0;
+let dailyMode = false;
+let selectDailyMode = false;
+let currentDaily = null;
+
+try {
+  const rawDaily = JSON.parse(localStorage.getItem(DAILY_STORAGE_KEY) || '{}');
+  if (rawDaily && typeof rawDaily === 'object') {
+    if (rawDaily.records && typeof rawDaily.records === 'object') {
+      for (const [dtKey, rec] of Object.entries(rawDaily.records)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dtKey) && rec && Number.isInteger(rec.moves) && rec.moves > 0) {
+          dailyRecords[dtKey] = {
+            moves: rec.moves,
+            par: Number.isInteger(rec.par) ? rec.par : rec.moves,
+            optimal: !!rec.optimal
+          };
+        }
+      }
+    }
+    if (Number.isInteger(rawDaily.bestStreak) && rawDaily.bestStreak >= 0) {
+      dailyBestStreakSaved = rawDaily.bestStreak;
+    }
+  }
+} catch (_) {}
+
+function formatLocalISO(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function shiftISODate(isoStr, deltaDays) {
+  const [y, m, d] = isoStr.split('-').map(Number);
+  const dtObj = new Date(y, m - 1, d + deltaDays);
+  return formatLocalISO(dtObj);
+}
+
+function isoToDayLabel(isoStr) {
+  const [y, m, d] = isoStr.split('-').map(Number);
+  return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(y, m - 1, d).getDay()];
+}
+
+function getDailyPuzzleForDate(isoStr = formatLocalISO()) {
+  const pack = window.REBOUND_DAILY;
+  if (!pack || !Array.isArray(pack.puzzles) || pack.puzzles.length === 0) return null;
+  const exact = pack.puzzles.find(p => p.date === isoStr);
+  if (exact) {
+    return { ...exact, effectiveDate: isoStr };
+  }
+  const [y, m, d] = isoStr.split('-').map(Number);
+  const [ay, am, ad] = (pack.anchorDate || '2026-11-30').split('-').map(Number);
+  const diffDays = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ay, am - 1, ad)) / 86400000);
+  const n = pack.puzzles.length;
+  const idx = ((diffDays % n) + n) % n;
+  const base = pack.puzzles[idx];
+  const wd = new Date(y, m - 1, d).getDay();
+  return {
+    ...base,
+    effectiveDate: isoStr,
+    day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][wd],
+    slot: (wd === 0 || wd === 6) ? 'weekend' : 'weekday'
+  };
+}
+
+function getDailyStats(todayStr = formatLocalISO()) {
+  const recs = firstVisitPreview ? {} : dailyRecords;
+  const savedBest = firstVisitPreview ? 0 : dailyBestStreakSaved;
+  const todayRec = recs[todayStr] || null;
+  const todayDone = !!todayRec;
+  const todayOptimal = !!(todayRec && todayRec.optimal);
+
+  const yesterdayStr = shiftISODate(todayStr, -1);
+  let cursor = todayDone ? todayStr : (recs[yesterdayStr] ? yesterdayStr : null);
+  let currentStreak = 0;
+  while (cursor && recs[cursor]) {
+    currentStreak++;
+    cursor = shiftISODate(cursor, -1);
+  }
+
+  const dates = Object.keys(recs).sort();
+  let maxRun = 0;
+  let run = 0;
+  let prev = null;
+  for (const dtKey of dates) {
+    if (prev && shiftISODate(prev, 1) === dtKey) {
+      run++;
+    } else {
+      run = 1;
+    }
+    if (run > maxRun) maxRun = run;
+    prev = dtKey;
+  }
+
+  let totalOptimal = 0;
+  for (const dtKey of dates) {
+    if (recs[dtKey]?.optimal) totalOptimal++;
+  }
+
+  return {
+    todayStr,
+    todayRec,
+    todayDone,
+    todayOptimal,
+    currentStreak,
+    bestStreak: Math.max(savedBest, maxRun, currentStreak),
+    totalCleared: dates.length,
+    totalOptimal
+  };
+}
+
+function saveDailyProgress() {
+  if (firstVisitPreview) return;
+  try {
+    const stats = getDailyStats();
+    dailyBestStreakSaved = stats.bestStreak;
+    localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify({
+      bestStreak: dailyBestStreakSaved,
+      records: dailyRecords
+    }));
+  } catch (_) {}
+}
+
+function recordDailyClear(isoStr, movesUsed, par) {
+  if (firstVisitPreview) return;
+  const prev = dailyRecords[isoStr];
+  const best = prev ? Math.min(prev.moves, movesUsed) : movesUsed;
+  const optimal = (par != null && best <= par) || !!(prev && prev.optimal);
+  dailyRecords[isoStr] = { moves: best, par, optimal };
+  saveDailyProgress();
+}
+
+function formatNextDailyCountdown(now = new Date()) {
+  const nextMid = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+  const sec = Math.max(0, Math.floor((nextMid.getTime() - now.getTime()) / 1000));
+  const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+  const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+  const ss = String(sec % 60).padStart(2, '0');
+  return `${hh}:${mm}:${ss}`;
+}
+
+function getActiveStage() {
+  return (dailyMode && currentDaily) ? currentDaily : STAGES[stageIdx];
 }
 
 // === 화면 상태 관리 ('title' | 'select' | 'game') ===
@@ -3042,7 +3348,7 @@ function updateGameHUD() {
     slotEl.classList.toggle('charged', anyCharged);
   }
 
-  const st = STAGES[stageIdx];
+  const st = getActiveStage();
   const par = st ? st.par : null;
   if (parEl) {
     if (par == null) {
@@ -3066,18 +3372,28 @@ function updateGameHUD() {
   }
 
   if (pipEl) {
-    const k = stageKey(stageIdx);
-    if (isStageCleared(k)) {
-      pipEl.style.display = 'block';
-      pipEl.style.background = parStages.has(k) ? '#e0a11b' : '#2b9348';
+    if (dailyMode && currentDaily) {
+      const dStats = getDailyStats(currentDaily.effectiveDate);
+      if (dStats.todayDone) {
+        pipEl.style.display = 'block';
+        pipEl.style.background = dStats.todayOptimal ? '#e0a11b' : '#2b9348';
+      } else {
+        pipEl.style.display = 'none';
+      }
     } else {
-      pipEl.style.display = 'none';
+      const k = stageKey(stageIdx);
+      if (isStageCleared(k)) {
+        pipEl.style.display = 'block';
+        pipEl.style.background = parStages.has(k) ? '#e0a11b' : '#2b9348';
+      } else {
+        pipEl.style.display = 'none';
+      }
     }
   }
 
   if (stencilEl) {
     const { clearedCnt } = getPublicProgress();
-    const showStencil = clearedCnt === 0 && stageIdx === 0 && movesSinceReset() === 0 && !cleared;
+    const showStencil = !dailyMode && clearedCnt === 0 && stageIdx === 0 && movesSinceReset() === 0 && !cleared;
     stencilEl.classList.toggle('visible', showStencil);
   }
 }
@@ -3093,6 +3409,8 @@ function showPostClearBar(movesUsed, par, newlyUnlockedChaps) {
   const nextBtn = document.getElementById('clearNextBtn');
   if (!bar || !left || !nextBtn) return;
 
+  const nextLabel = nextBtn.querySelector('span');
+  if (nextLabel) nextLabel.textContent = 'NEXT';
   left.innerHTML = '';
 
   // 새로 해금된 심화/챌린지 챕터 바로가기 키캡
@@ -3136,7 +3454,49 @@ function showPostClearBar(movesUsed, par, newlyUnlockedChaps) {
   bar.classList.add('open');
 }
 
+function showDailyPostClearBar(movesUsed, par, streakCount) {
+  const bar = document.getElementById('postClearBar');
+  const left = document.getElementById('clearLeftGroup');
+  const nextBtn = document.getElementById('clearNextBtn');
+  if (!bar || !left || !nextBtn) return;
+
+  left.innerHTML = '';
+  const nextLabel = nextBtn.querySelector('span');
+  if (nextLabel) nextLabel.textContent = 'DAILY';
+
+  const streakEl = document.createElement('div');
+  streakEl.className = 'streak-clear-stamp';
+  streakEl.innerHTML = `<span>&#128293; ${streakCount}D</span>`;
+  left.appendChild(streakEl);
+
+  if (par != null && movesUsed > par) {
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'keycap clear-btn';
+    retryBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>${movesUsed}/${par}</span>`;
+    retryBtn.onclick = () => {
+      playSwitchSound('uiClick');
+      resetCurrent();
+    };
+    left.appendChild(retryBtn);
+    nextBtn.className = 'keycap keycap-green clear-btn';
+  } else if (par != null) {
+    const stamp = document.createElement('div');
+    stamp.className = 'par-stamp';
+    stamp.innerHTML = `<span class="bead-par"></span><span>PAR ${par}</span>`;
+    left.appendChild(stamp);
+    nextBtn.className = 'keycap keycap-blue clear-btn par-next';
+  } else {
+    nextBtn.className = 'keycap keycap-green clear-btn';
+  }
+
+  bar.classList.add('open');
+}
+
 function advanceNextStage() {
+  if (dailyMode) {
+    openSelectView('daily');
+    return;
+  }
   let nextIdx = stageIdx + 1;
   while (nextIdx < STAGES.length && !isStageUnlocked(nextIdx)) nextIdx++;
   if (nextIdx < STAGES.length) {
@@ -3337,6 +3697,40 @@ function renderTitleView() {
   continueBadge.textContent = formatStageCode(rIdx);
   statsCluster.innerHTML = clearedCnt === 0 ? '' : buildStatsHTML(clearedCnt, parCnt, denom);
   titleStagesBtn.classList.toggle('all-par-frame', parCnt >= PUBLIC_STAGE_COUNT);
+
+  const titleDailyBtn = document.getElementById('titleDailyBtn');
+  const titleDailyDot = document.getElementById('titleDailyDot');
+  const titleDailyDate = document.getElementById('titleDailyDate');
+  const titleDailyMeta = document.getElementById('titleDailyMeta');
+  if (titleDailyBtn) {
+    const todayPuzzle = getDailyPuzzleForDate();
+    if (!todayPuzzle) {
+      titleDailyBtn.style.display = 'none';
+    } else {
+      titleDailyBtn.style.display = '';
+      const dStats = getDailyStats(todayPuzzle.effectiveDate);
+      if (titleDailyDot) {
+        titleDailyDot.className = 'daily-cal-dot' + (dStats.todayOptimal ? ' par' : (dStats.todayDone ? ' done' : ''));
+      }
+      if (titleDailyDate) {
+        titleDailyDate.textContent = todayPuzzle.effectiveDate.slice(5).replace('-', '.');
+      }
+      if (titleDailyMeta) {
+        let metaHtml = '';
+        if (dStats.currentStreak > 0) {
+          metaHtml += `<span class="streak-pill">&#128293; ${dStats.currentStreak}</span>`;
+        }
+        if (dStats.todayOptimal) {
+          metaHtml += `<span class="stat-pill"><span class="bead-par"></span><span>PAR</span></span>`;
+        } else if (dStats.todayDone) {
+          metaHtml += `<span class="stat-pill"><span class="bead-clear"></span><span>${dStats.todayRec.moves}/${todayPuzzle.par}</span></span>`;
+        }
+        titleDailyMeta.innerHTML = metaHtml;
+      }
+      titleDailyBtn.classList.toggle('all-par-frame', dStats.todayOptimal);
+    }
+  }
+
   titleFocusIdx = 0;
   syncTitleFocus();
 
@@ -3349,9 +3743,11 @@ function renderTitleView() {
 function syncTitleFocus() {
   const continueBtn = document.getElementById('continueBtn');
   const titleStagesBtn = document.getElementById('titleStagesBtn');
+  const titleDailyBtn = document.getElementById('titleDailyBtn');
   if (!continueBtn || !titleStagesBtn) return;
   continueBtn.classList.toggle('focus-ring', titleFocusIdx === 0);
   titleStagesBtn.classList.toggle('focus-ring', titleFocusIdx === 1);
+  if (titleDailyBtn) titleDailyBtn.classList.toggle('focus-ring', titleFocusIdx === 2);
   titleMini.lookY = titleFocusIdx === 0 ? 0.5 : 0.9;
   titleMini.lookX = 0;
 }
@@ -3431,7 +3827,7 @@ function designButton(label, index, className, includePrime = false) {
   const allPar = stageKeys.length > 0 && stageKeys.every(key => parStages.has(key));
   b.classList.toggle('chapter-cleared', allCleared);
   b.classList.toggle('chapter-par', allPar);
-  const active = index < 6 ? selectChapIdx === index || selectChapIdx === index + 6 : selectChapIdx === index;
+  const active = !selectDailyMode && (index < 6 ? selectChapIdx === index || selectChapIdx === index + 6 : selectChapIdx === index);
   b.setAttribute('aria-pressed', String(active));
   b.setAttribute('aria-label', `Chapter ${CHAPTER_DEFS[index].label}`);
   b.onclick = () => {
@@ -3439,8 +3835,27 @@ function designButton(label, index, className, includePrime = false) {
   };
   return b;
 }
+function dailySwitchButton() {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'dailyTabBtn';
+  const dStats = getDailyStats();
+  b.innerHTML = dStats.currentStreak > 0 ? `DAILY &#128293;${dStats.currentStreak}` : 'DAILY';
+  b.classList.toggle('chapter-cleared', dStats.todayDone);
+  b.classList.toggle('chapter-par', dStats.todayOptimal);
+  b.setAttribute('aria-pressed', String(selectDailyMode));
+  b.setAttribute('aria-label', 'Daily Puzzle');
+  b.onclick = () => {
+    playSwitchSound('uiClick');
+    selectDailyMode = true;
+    stageKeyboardFocus = false;
+    renderSelectView();
+  };
+  return b;
+}
 function designExtras() {
   const group = document.createElement('nav');group.className='design-extra';group.setAttribute('aria-label','Extra chapters');
+  if (getDailyPuzzleForDate()) group.append(dailySwitchButton());
   for (const i of [12,13,14]) group.append(designButton(CHAPTER_DEFS[i].label,i,''));
   return group;
 }
@@ -3471,6 +3886,30 @@ function renderSelectView() {
   renderMacropadTray();
   const tray = document.getElementById('stageTray');
   tray.querySelector('.design-stage-heading')?.remove();
+
+  if (selectDailyMode) {
+    const todayPuzzle = getDailyPuzzleForDate();
+    const dStats = getDailyStats(todayPuzzle?.effectiveDate);
+    const heading = document.createElement('div');
+    heading.className = 'design-stage-heading';
+    const title = document.createElement('div');
+    title.className = 'design-stage-name';
+    const calSvg = `<svg class="chap-gimmick-svg" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="7" rx="1.6" fill="#df5a43"/><rect x="2.2" y="4.2" width="5.6" height="3.6" rx="0.7" fill="#faf7f2"/><rect x="2.6" y="1" width="1.2" height="2" rx="0.5" fill="#2b2d30"/><rect x="6.2" y="1" width="1.2" height="2" rx="0.5" fill="#2b2d30"/></svg>`;
+    const slotTag = todayPuzzle?.slot === 'weekend' ? 'WEEKEND &middot; 2 GIMMICKS' : 'WEEKDAY &middot; 1 GIMMICK';
+    title.innerHTML = `${calSvg}<span>Daily<small>${dStats.todayStr} &middot; ${slotTag} &middot; NEXT <span id="dailyCountdownText">${formatNextDailyCountdown()}</span></small></span>`;
+    heading.append(title);
+
+    const statWrap = document.createElement('div');
+    statWrap.className = 'daily-heading-stats';
+    statWrap.innerHTML =
+      `<div class="daily-stat-box"><strong>&#128293; ${dStats.currentStreak}</strong><span>STREAK</span></div>` +
+      `<div class="daily-stat-box"><strong>${dStats.bestStreak}</strong><span>BEST</span></div>` +
+      `<div class="daily-stat-box"><strong>${dStats.totalCleared}</strong><span>CLEARED</span></div>`;
+    heading.append(statWrap);
+    tray.prepend(heading);
+    return;
+  }
+
   const main = selectChapIdx < 12 ? selectChapIdx % 6 : selectChapIdx;
   const ch = CHAPTER_DEFS[selectChapIdx];
   const heading = document.createElement('div');
@@ -3500,11 +3939,12 @@ function renderSelectView() {
 function selectChapterInTray(chapIdx) {
   stageKeyboardFocus = false;
   if (!isChapterUnlocked(chapIdx)) return;
-  if (selectChapIdx !== chapIdx) {
+  if (selectDailyMode || selectChapIdx !== chapIdx) {
     playSwitchSound('uiClick');
+    selectDailyMode = false;
     selectChapIdx = chapIdx;
     const ch = CHAPTER_DEFS[chapIdx];
-    if (stageIdx >= ch.start && stageIdx < ch.end) {
+    if (!dailyMode && stageIdx >= ch.start && stageIdx < ch.end) {
       selectFocusStageIdx = stageIdx;
     } else {
       selectFocusStageIdx = ch.start;
@@ -3515,13 +3955,23 @@ function selectChapterInTray(chapIdx) {
 
 function cycleUnlockedChapter(dir) {
   const unlocked = [];
+  if (getDailyPuzzleForDate()) unlocked.push('daily');
   CHAPTER_DEFS.forEach((_, i) => {
     if (isChapterUnlocked(i)) unlocked.push(i);
   });
   if (unlocked.length <= 1) return;
-  const pos = unlocked.indexOf(selectChapIdx);
+  const curToken = selectDailyMode ? 'daily' : selectChapIdx;
+  const pos = Math.max(0, unlocked.indexOf(curToken));
   const nextPos = (pos + dir + unlocked.length) % unlocked.length;
-  selectChapterInTray(unlocked[nextPos]);
+  const target = unlocked[nextPos];
+  if (target === 'daily') {
+    playSwitchSound('uiClick');
+    selectDailyMode = true;
+    stageKeyboardFocus = false;
+    renderSelectView();
+  } else {
+    selectChapterInTray(target);
+  }
 }
 
 function createStageKeycap(sIdx, localNum, isMasterOnyx = false) {
@@ -3602,6 +4052,89 @@ function renderMacropadTray() {
   if (!mount) return;
   mount.innerHTML = '';
 
+  if (selectDailyMode) {
+    const todayPuzzle = getDailyPuzzleForDate();
+    if (!todayPuzzle) return;
+    const dStats = getDailyStats(todayPuzzle.effectiveDate);
+    const recs = firstVisitPreview ? {} : dailyRecords;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'daily-tray-wrap';
+
+    const cap = document.createElement('button');
+    let cls = 'stage-cap daily-master';
+    if (dStats.todayDone) cls += ' is-done';
+    if (dStats.todayOptimal) cls += ' is-par';
+    if (stageKeyboardFocus) cls += ' kbd-focus';
+    cap.className = cls;
+    cap.id = 'dailyPlayCap';
+
+    const tier = getTierInfo(todayPuzzle.score);
+    if (tier) {
+      const tb = document.createElement('span');
+      tb.className = `tier-bar ${tier.cls}`;
+      cap.appendChild(tb);
+    }
+    if (dStats.todayOptimal) {
+      const pb = document.createElement('span');
+      pb.className = 'par-corner-bead';
+      cap.appendChild(pb);
+    }
+    if (hasEnteredGame && dailyMode && !editorOpen) {
+      const tok = document.createElement('span');
+      tok.className = 'here-token';
+      tok.innerHTML = '<i></i><i></i>';
+      cap.appendChild(tok);
+    }
+
+    const sub = document.createElement('span');
+    sub.className = 'daily-cap-sub';
+    sub.textContent = `${isoToDayLabel(todayPuzzle.effectiveDate)} · PAR ${todayPuzzle.par}`;
+    cap.appendChild(sub);
+
+    const num = document.createElement('span');
+    num.className = 'stage-num';
+    num.textContent = todayPuzzle.effectiveDate.slice(5).replace('-', '.');
+    cap.appendChild(num);
+
+    const gim = document.createElement('span');
+    gim.className = 'daily-gim-tag';
+    gim.textContent = (todayPuzzle.gimmicks || '').split('').join(' ');
+    cap.appendChild(gim);
+
+    if (dStats.todayDone && dStats.todayRec) {
+      const recEl = document.createElement('span');
+      recEl.className = 'stage-rec';
+      recEl.textContent = `${dStats.todayRec.moves}/${todayPuzzle.par}`;
+      cap.appendChild(recEl);
+    }
+
+    cap.onclick = () => {
+      playSwitchSound('uiClick');
+      enterDailyGame(todayPuzzle.effectiveDate);
+    };
+    wrap.appendChild(cap);
+
+    // 7-day recent streak strip (today - 6 .. today)
+    const rail = document.createElement('div');
+    rail.className = 'daily-week-rail';
+    rail.setAttribute('aria-label', 'Recent 7 days');
+    for (let delta = -6; delta <= 0; delta++) {
+      const dIso = shiftISODate(todayPuzzle.effectiveDate, delta);
+      const r = recs[dIso];
+      const pip = document.createElement('div');
+      let pCls = 'daily-day-pip';
+      if (delta === 0) pCls += ' is-today';
+      if (r) pCls += r.optimal ? ' is-par' : ' is-done';
+      pip.className = pCls;
+      pip.innerHTML = `<span>${isoToDayLabel(dIso).slice(0, 1)}</span><span class="pip-dd">${dIso.slice(8)}</span>`;
+      rail.appendChild(pip);
+    }
+    wrap.appendChild(rail);
+    mount.appendChild(wrap);
+    return;
+  }
+
   const ch = CHAPTER_DEFS[selectChapIdx];
   if (!ch) return;
   const indices = [];
@@ -3660,10 +4193,21 @@ function switchView(target) {
 }
 
 function openSelectView(preferredChapIdx = null) {
+  if (preferredChapIdx === 'daily' && getDailyPuzzleForDate()) {
+    selectDailyMode = true;
+    stageKeyboardFocus = false;
+    switchView('select');
+    return;
+  }
   if (preferredChapIdx != null && isChapterUnlocked(preferredChapIdx)) {
+    selectDailyMode = false;
     selectChapIdx = preferredChapIdx;
     selectFocusStageIdx = CHAPTER_DEFS[preferredChapIdx].start;
+  } else if (dailyMode && getDailyPuzzleForDate()) {
+    selectDailyMode = true;
+    stageKeyboardFocus = false;
   } else {
+    selectDailyMode = false;
     const targetStage = hasEnteredGame ? stageIdx : getResumeStageIdx();
     const c = CHAPTER_DEFS.findIndex(ch => targetStage >= ch.start && targetStage < ch.end);
     selectChapIdx = c >= 0 && isChapterUnlocked(c) ? c : 0;
@@ -3673,8 +4217,27 @@ function openSelectView(preferredChapIdx = null) {
 }
 
 function enterGameAtStage(idx) {
+  dailyMode = false;
   hasEnteredGame = true;
   loadStage(idx);
+  switchView('game');
+}
+
+function enterDailyGame(isoStr = formatLocalISO()) {
+  const p = getDailyPuzzleForDate(isoStr);
+  if (!p) return;
+  if (editorOpen) {
+    editorOpen = false;
+    editorTesting = false;
+    document.getElementById('editorPanel').classList.remove('open');
+    document.getElementById('editBtn').classList.remove('active-dark');
+    syncTestBtn();
+    setTimeout(resizeCanvas, 0);
+  }
+  dailyMode = true;
+  currentDaily = p;
+  hasEnteredGame = true;
+  loadMapData(p.map);
   switchView('game');
 }
 
@@ -3860,6 +4423,7 @@ function loadStage(idx) {
     syncTestBtn();
     setTimeout(resizeCanvas, 0);
   }
+  dailyMode = false;
   stageIdx = idx;
   try {
     if (!firstVisitPreview) localStorage.setItem('rebound_last_stage_key', stageKey(idx));
@@ -3888,7 +4452,7 @@ function resetCurrent() {
     loadMapData(editorMap, true);
     renderSolverMoves();
   } else {
-    loadMapData(STAGES[stageIdx].map, true);
+    loadMapData(getActiveStage().map, true);
   }
 }
 
@@ -4006,39 +4570,51 @@ function triggerKey(k) {
     cleared = true;
     playSwitchSound('win');
     if (!editorOpen) {
-      // 클리어 전 해금 상태 스냅샷 기록 (신규 챕터 해금 감지용)
-      const prevChapUnlock = CHAPTER_DEFS.map((_, ci) => isChapterUnlocked(ci));
-
-      const key = stageKey(stageIdx);
       const movesUsed = movesSinceReset();
-      const par = STAGES[stageIdx] ? STAGES[stageIdx].par : null;
-
-      completedStages.add(key);
-      if (bestMoves[key] == null || movesUsed < bestMoves[key]) {
-        bestMoves[key] = movesUsed;
-      }
-      if (par != null && movesUsed <= par) {
-        parStages.add(key);
-        clearParAchieved = true;
+      if (dailyMode && currentDaily) {
+        const par = currentDaily.par;
+        clearParAchieved = (par != null && movesUsed <= par);
+        recordDailyClear(currentDaily.effectiveDate, movesUsed, par);
+        const dStats = getDailyStats(currentDaily.effectiveDate);
+        setTimeout(() => {
+          if (cleared && !editorOpen && dailyMode) {
+            showDailyPostClearBar(movesUsed, par, dStats.currentStreak);
+          }
+        }, 140);
       } else {
-        clearParAchieved = false;
-      }
-      saveProgress();
+        // 클리어 전 해금 상태 스냅샷 기록 (신규 챕터 해금 감지용)
+        const prevChapUnlock = CHAPTER_DEFS.map((_, ci) => isChapterUnlocked(ci));
 
-      const newlyUnlocked = [];
-      CHAPTER_DEFS.forEach((_, ci) => {
-        if (!prevChapUnlock[ci] && isChapterUnlocked(ci)) {
-          newlyUnlocked.push(ci);
+        const key = stageKey(stageIdx);
+        const par = STAGES[stageIdx] ? STAGES[stageIdx].par : null;
+
+        completedStages.add(key);
+        if (bestMoves[key] == null || movesUsed < bestMoves[key]) {
+          bestMoves[key] = movesUsed;
         }
-      });
-      if (newlyUnlocked.length > 0) {
-        setTimeout(() => playSwitchSound('unlock'), 130);
+        if (par != null && movesUsed <= par) {
+          parStages.add(key);
+          clearParAchieved = true;
+        } else {
+          clearParAchieved = false;
+        }
+        saveProgress();
+
+        const newlyUnlocked = [];
+        CHAPTER_DEFS.forEach((_, ci) => {
+          if (!prevChapUnlock[ci] && isChapterUnlocked(ci)) {
+            newlyUnlocked.push(ci);
+          }
+        });
+        if (newlyUnlocked.length > 0) {
+          setTimeout(() => playSwitchSound('unlock'), 130);
+        }
+        setTimeout(() => {
+          if (cleared && !editorOpen && !dailyMode) {
+            showPostClearBar(movesUsed, par, newlyUnlocked);
+          }
+        }, 140);
       }
-      setTimeout(() => {
-        if (cleared && !editorOpen) {
-          showPostClearBar(movesUsed, par, newlyUnlocked);
-        }
-      }, 140);
     }
   }
   updateGameHUD();
@@ -4675,13 +5251,17 @@ window.addEventListener('keydown', e => {
       }
     } else {
       if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ArrowDown' || e.code === 'KeyS') {
-        titleFocusIdx = titleFocusIdx === 0 ? 1 : 0;
+        const hasDaily = !!getDailyPuzzleForDate();
+        const maxIdx = hasDaily ? 3 : 2;
+        const delta = (e.code === 'ArrowDown' || e.code === 'KeyS') ? 1 : -1;
+        titleFocusIdx = (titleFocusIdx + delta + maxIdx) % maxIdx;
         playSwitchSound('uiClick');
         syncTitleFocus();
       } else if (e.code === 'Enter' || e.code === 'Space') {
         playSwitchSound('uiClick');
         if (titleFocusIdx === 0) enterGameAtStage(getPublicProgress().clearedCnt === 0 ? 0 : getResumeStageIdx());
-        else openSelectView();
+        else if (titleFocusIdx === 1) openSelectView();
+        else enterDailyGame();
       }
     }
     return;
@@ -4701,6 +5281,13 @@ window.addEventListener('keydown', e => {
     }
     if (e.code === 'BracketRight' || e.code === 'KeyE') {
       cycleUnlockedChapter(1);
+      return;
+    }
+    if (selectDailyMode) {
+      if ((e.code === 'Enter' || e.code === 'Space') && getDailyPuzzleForDate()) {
+        playSwitchSound('uiClick');
+        enterDailyGame();
+      }
       return;
     }
     const ch = CHAPTER_DEFS[selectChapIdx];
@@ -4745,13 +5332,13 @@ window.addEventListener('keydown', e => {
       advanceNextStage();
       return;
     }
-    if (!editorOpen && e.code === 'BracketLeft') {
+    if (!editorOpen && !dailyMode && e.code === 'BracketLeft') {
       let prev = stageIdx - 1;
       while (prev >= 0 && !isStageUnlocked(prev)) prev--;
       if (prev >= 0) { playSwitchSound('uiClick'); loadStage(prev); }
       return;
     }
-    if (!editorOpen && e.code === 'BracketRight') {
+    if (!editorOpen && !dailyMode && e.code === 'BracketRight') {
       let nxt = stageIdx + 1;
       while (nxt < STAGES.length && !isStageUnlocked(nxt)) nxt++;
       if (nxt < STAGES.length) { playSwitchSound('uiClick'); loadStage(nxt); }
@@ -4800,6 +5387,11 @@ document.getElementById('continueBtn').onclick = () => {
 document.getElementById('titleStagesBtn').onclick = () => {
   playSwitchSound('uiClick');
   openSelectView();
+};
+
+document.getElementById('titleDailyBtn').onclick = () => {
+  playSwitchSound('uiClick');
+  enterDailyGame();
 };
 
 
@@ -5482,6 +6074,20 @@ if (IS_LOCAL) {
   });
 }
 
+// Live countdown updater for Daily tab & midnight rollover
+let lastObservedDailyDate = formatLocalISO();
+setInterval(() => {
+  const nowIso = formatLocalISO();
+  if (nowIso !== lastObservedDailyDate) {
+    lastObservedDailyDate = nowIso;
+    if (currentView === 'title') renderTitleView();
+    else if (currentView === 'select') renderSelectView();
+  } else if (currentView === 'select' && selectDailyMode) {
+    const cd = document.getElementById('dailyCountdownText');
+    if (cd) cd.textContent = formatNextDailyCountdown();
+  }
+}, 1000);
+
 // === 부트스트랩 ===
 syncMuteButtons();
 
@@ -5495,7 +6101,7 @@ render();
 if (IS_LOCAL) {
   document.getElementById('localStepControls').hidden = false;
   document.getElementById('localCopyStage').onclick = async () => {
-    const stage = STAGES[stageIdx];
+    const stage = getActiveStage();
     const map = editorOpen ? editorMap : stage.map;
     const code = '{\n  par: ' + (editorOpen ? 'null' : stage.par) +
       ',\n  map: [\n' + map.map(row => '    ' + JSON.stringify(row)).join(',\n') +
@@ -5531,7 +6137,8 @@ if (IS_LOCAL) {
     };
   }
   function localSolverSignature(state) {
-    return JSON.stringify([stageKey(stageIdx), state, keyLocked]);
+    const activeKey = dailyMode && currentDaily ? ('daily:' + currentDaily.map.join('|')) : stageKey(stageIdx);
+    return JSON.stringify([activeKey, state, keyLocked]);
   }
   document.getElementById('localNextStep').onclick = async () => {
     if (editorOpen || cleared) return;
@@ -5540,7 +6147,7 @@ if (IS_LOCAL) {
     const status = document.getElementById('localStepStatus');
     if (!cachedSolution || cachedSolution.signature !== signature) {
       status.textContent = '계산 중…';
-      const result = await runSolverAsync(STAGES[stageIdx].map, keyLocked, state, info => {
+      const result = await runSolverAsync(getActiveStage().map, keyLocked, state, info => {
         status.textContent = info.fast ? '빠른 해법 탐색 중 · 최단 미확정' : '탐색 중 · ' + info.states.toLocaleString() + ' 상태';
       });
       if (result.status === 'cancelled') {
@@ -5595,6 +6202,8 @@ if (localClearPreview) {
         firstVisitBackup = null;
       }
       hasEnteredGame = false;
+      dailyMode = false;
+      selectDailyMode = false;
       stageKeyboardFocus = false;
       selectChapIdx = 0;
       selectFocusStageIdx = stageIdx;
