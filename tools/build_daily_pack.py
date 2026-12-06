@@ -92,7 +92,7 @@ def main() -> None:
 
     _atomic_write_json(json_out, results)
 
-    # Compact runtime payload (no solutions leaked in client JS)
+    # Compact runtime payload (no solutions or internal difficulty scores leaked in client JS)
     runtime_puzzles = [
         {
             'date': r['date'],
@@ -100,7 +100,6 @@ def main() -> None:
             'slot': r['slot'],
             'gimmicks': ''.join(k * v for k, v in r['gimmicks'].items()),
             'par': r['par'],
-            'score': r['score'],
             'map': r['map'],
         }
         for r in results
