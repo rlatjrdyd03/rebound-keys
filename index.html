@@ -1348,46 +1348,27 @@
 }
 .daily-week-rail {
   display: flex;
-  gap: 7px;
+  gap: 6px;
   align-items: center;
   justify-content: center;
 }
 .daily-day-pip {
-  width: 34px;
-  height: 40px;
-  border-radius: 5px;
-  background: var(--cap-stone);
-  box-shadow: 0 2px 0 var(--lip-stone);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 9px;
-  font-weight: 800;
-  color: var(--ink-muted);
-  position: relative;
-}
-.daily-day-pip .pip-dd {
-  font-size: 11px;
-  color: var(--ink);
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(43, 45, 48, 0.14);
+  transition: background 120ms linear;
 }
 .daily-day-pip.is-today {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
+  width: 22px;
+  background: rgba(43, 45, 48, 0.36);
 }
 .daily-day-pip.is-done {
-  background: var(--cap-sage);
-  box-shadow: 0 2px 0 var(--green);
-  color: var(--green);
+  background: var(--green);
 }
-.daily-day-pip.is-done .pip-dd { color: var(--green); }
 .daily-day-pip.is-par {
-  background: var(--cap-gold-tint);
-  box-shadow: 0 2px 0 var(--gold-lip), inset 0 0 0 1.5px var(--gold);
-  color: var(--gold-ink);
+  background: var(--gold);
 }
-.daily-day-pip.is-par .pip-dd { color: var(--gold-ink); }
 .daily-heading-stats {
   display: flex;
   align-items: center;
@@ -3895,16 +3876,13 @@ function renderSelectView() {
     const title = document.createElement('div');
     title.className = 'design-stage-name';
     const calSvg = `<svg class="chap-gimmick-svg" viewBox="0 0 10 10"><rect x="1" y="2" width="8" height="7" rx="1.6" fill="#df5a43"/><rect x="2.2" y="4.2" width="5.6" height="3.6" rx="0.7" fill="#faf7f2"/><rect x="2.6" y="1" width="1.2" height="2" rx="0.5" fill="#2b2d30"/><rect x="6.2" y="1" width="1.2" height="2" rx="0.5" fill="#2b2d30"/></svg>`;
-    const slotTag = todayPuzzle?.slot === 'weekend' ? 'WEEKEND &middot; 2 GIMMICKS' : 'WEEKDAY &middot; 1 GIMMICK';
-    title.innerHTML = `${calSvg}<span>Daily<small>${dStats.todayStr} &middot; ${slotTag} &middot; NEXT <span id="dailyCountdownText">${formatNextDailyCountdown()}</span></small></span>`;
+    title.innerHTML = `${calSvg}<span>Daily<small>${dStats.todayStr} &middot; NEXT <span id="dailyCountdownText">${formatNextDailyCountdown()}</span></small></span>`;
     heading.append(title);
 
     const statWrap = document.createElement('div');
     statWrap.className = 'daily-heading-stats';
     statWrap.innerHTML =
-      `<div class="daily-stat-box"><strong>&#128293; ${dStats.currentStreak}</strong><span>STREAK</span></div>` +
-      `<div class="daily-stat-box"><strong>${dStats.bestStreak}</strong><span>BEST</span></div>` +
-      `<div class="daily-stat-box"><strong>${dStats.totalCleared}</strong><span>CLEARED</span></div>`;
+      `<div class="daily-stat-box"><strong>&#128293; ${dStats.currentStreak}</strong><span>STREAK</span></div>`;
     heading.append(statWrap);
     tray.prepend(heading);
     return;
@@ -4089,18 +4067,13 @@ function renderMacropadTray() {
 
     const sub = document.createElement('span');
     sub.className = 'daily-cap-sub';
-    sub.textContent = `${isoToDayLabel(todayPuzzle.effectiveDate)} · PAR ${todayPuzzle.par}`;
+    sub.textContent = `PAR ${todayPuzzle.par}`;
     cap.appendChild(sub);
 
     const num = document.createElement('span');
     num.className = 'stage-num';
     num.textContent = todayPuzzle.effectiveDate.slice(5).replace('-', '.');
     cap.appendChild(num);
-
-    const gim = document.createElement('span');
-    gim.className = 'daily-gim-tag';
-    gim.textContent = (todayPuzzle.gimmicks || '').split('').join(' ');
-    cap.appendChild(gim);
 
     if (dStats.todayDone && dStats.todayRec) {
       const recEl = document.createElement('span');
@@ -4115,7 +4088,7 @@ function renderMacropadTray() {
     };
     wrap.appendChild(cap);
 
-    // 7-day recent streak strip (today - 6 .. today)
+    // Minimal 7-day indicator strip (today - 6 .. today)
     const rail = document.createElement('div');
     rail.className = 'daily-week-rail';
     rail.setAttribute('aria-label', 'Recent 7 days');
@@ -4127,7 +4100,7 @@ function renderMacropadTray() {
       if (delta === 0) pCls += ' is-today';
       if (r) pCls += r.optimal ? ' is-par' : ' is-done';
       pip.className = pCls;
-      pip.innerHTML = `<span>${isoToDayLabel(dIso).slice(0, 1)}</span><span class="pip-dd">${dIso.slice(8)}</span>`;
+      pip.title = dIso;
       rail.appendChild(pip);
     }
     wrap.appendChild(rail);
