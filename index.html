@@ -2787,6 +2787,24 @@ const STAGES = [
   },
   {
     requiresAllBefore: true,
+    par: 110,
+    score: 106.5,
+    map: [
+      '###########',
+      '#.#.#.....#',
+      '#.■......##',
+      '#.@#.#.#.##',
+      '#...##....#',
+      '####.★##..#',
+      '#....#....#',
+      '#....#.#..#',
+      '#.........#',
+      '#....#.##.#',
+      '###########'
+    ]
+  },
+  {
+    requiresAllBefore: true,
     par: 130,
     score: 115,
     map: [
@@ -2819,7 +2837,7 @@ const STAGES = [
 // 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 LAB 프로토타입 맵
 const LOCAL_EXTRA_STAGES = [];
 
-const PUBLIC_STAGE_COUNT = STAGES.length; // 94
+const PUBLIC_STAGE_COUNT = STAGES.length; // 95
 
 let audioCtx = null;
 let isMuted = false;
@@ -2954,7 +2972,7 @@ const CHAPTER_DEFS = [
   { label: "VI'", start: 74, end: 80 },
   { label: 'EX-I', start: 80, end: 88 },
   { label: 'EX-II', start: 88, end: 92 },
-  { label: 'CHALLENGE', start: 92, end: 94 }
+  { label: 'CHALLENGE', start: 92, end: 95 }
 ];
 
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
@@ -3154,8 +3172,8 @@ function getDailyPuzzleForDate(isoStr = formatLocalISO()) {
 }
 
 function getDailyStats(todayStr = formatLocalISO()) {
-  const recs = firstVisitPreview ? {} : dailyRecords;
-  const savedBest = firstVisitPreview ? 0 : dailyBestStreakSaved;
+  const recs = dailyRecords;
+  const savedBest = dailyBestStreakSaved;
   const todayRec = recs[todayStr] || null;
   const todayDone = !!todayRec;
   const todayOptimal = !!(todayRec && todayRec.optimal);
@@ -3212,7 +3230,6 @@ function saveDailyProgress() {
 }
 
 function recordDailyClear(isoStr, movesUsed, par) {
-  if (firstVisitPreview) return;
   const prev = dailyRecords[isoStr];
   const best = prev ? Math.min(prev.moves, movesUsed) : movesUsed;
   const optimal = (par != null && best <= par) || !!(prev && prev.optimal);
@@ -4034,7 +4051,7 @@ function renderMacropadTray() {
     const todayPuzzle = getDailyPuzzleForDate();
     if (!todayPuzzle) return;
     const dStats = getDailyStats(todayPuzzle.effectiveDate);
-    const recs = firstVisitPreview ? {} : dailyRecords;
+    const recs = dailyRecords;
 
     const wrap = document.createElement('div');
     wrap.className = 'daily-tray-wrap';
@@ -6163,14 +6180,16 @@ if (localClearPreview) {
     button.textContent = '첫 방문 미리보기';
     button.onclick = () => {
       if (!firstVisitPreview) {
-        firstVisitBackup = { completedStages, parStages, bestMoves, stageIdx };
+        firstVisitBackup = { completedStages, parStages, bestMoves, stageIdx, dailyRecords, dailyBestStreakSaved };
         completedStages = new Set();
         parStages = new Set();
         bestMoves = {};
+        dailyRecords = {};
+        dailyBestStreakSaved = 0;
         firstVisitPreview = true;
         stageIdx = 0;
       } else {
-        ({ completedStages, parStages, bestMoves, stageIdx } = firstVisitBackup);
+        ({ completedStages, parStages, bestMoves, stageIdx, dailyRecords, dailyBestStreakSaved } = firstVisitBackup);
         firstVisitPreview = false;
         firstVisitBackup = null;
       }

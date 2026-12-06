@@ -14,14 +14,14 @@
       "label": "Optimal clears",
       "order": "desc",
       "min": 0,
-      "max": 94
+      "max": 95
     },
     {
       "key": "stages_cleared",
       "label": "Stages cleared",
       "order": "desc",
       "min": 0,
-      "max": 94
+      "max": 95
     }
   ]
 }
