@@ -5030,11 +5030,11 @@ function drawGameBoard() {
     rrect(px + 1, py + lip + topLift, halfW * 2, halfH * 2 - topLift, playerR);
     ctx.fill();
 
-    ctx.fillStyle = cleared ? '#1e6b34' : '#1f4e78';
+    ctx.fillStyle = cleared ? (clearParAchieved ? '#b57b10' : '#1e6b34') : '#1f4e78';
     rrect(px, py + lip, halfW * 2, halfH * 2 - lip, playerR);
     ctx.fill();
 
-    ctx.fillStyle = cleared ? '#2b9348' : '#2f6ea6';
+    ctx.fillStyle = cleared ? (clearParAchieved ? '#e0a11b' : '#2b9348') : '#2f6ea6';
     rrect(px, py - topLift, halfW * 2, halfH * 2 - lip, playerR);
     ctx.fill();
 
@@ -5051,8 +5051,8 @@ function drawGameBoard() {
       ctx.restore();
     } else if (clearParAchieved) {
       const inset = Math.max(3, 5.5 * s);
-      ctx.strokeStyle = '#e0a11b';
-      ctx.lineWidth = Math.max(2, 3 * s);
+      ctx.strokeStyle = 'rgba(255, 250, 235, 0.55)';
+      ctx.lineWidth = Math.max(1.5, 2.2 * s);
       rrect(px + inset, py - topLift + inset, halfW * 2 - inset * 2, halfH * 2 - lip - inset * 2, Math.max(2, playerR - inset));
       ctx.stroke();
     }
