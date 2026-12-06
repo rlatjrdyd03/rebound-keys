@@ -4296,5 +4296,47 @@
       "####.##.#",
       "#########"
     ]
+  },
+  {
+    "index": 113,
+    "date": "2027-03-28",
+    "iso_week": "2027-W12",
+    "day": "Sun",
+    "slot": "weekend",
+    "size": "6x8",
+    "gimmicks": {
+      "■": 1,
+      "◇": 1
+    },
+    "par": 26,
+    "score": 32.0,
+    "score_breakdown": {
+      "P": 26,
+      "R": 5,
+      "effective": 21,
+      "L": 10,
+      "G": 6.0,
+      "score": 32.0
+    },
+    "answer": "↓←←↑ ↓↑↓→ ↓→↑← ↑←→↑ ←↑←→ ↑↓←↑ ←↑",
+    "path": "DLLUDUDRDRULULRULULRUDLULU",
+    "checks": {
+      "base_solve": "SOLVED (26)",
+      "■#1(2,3)->.": "UNSOLVABLE (None)",
+      "■#1(2,3)->#": "UNSOLVABLE (None)",
+      "■#1(2,3)->□": "UNSOLVABLE (None)",
+      "◇#1(3,4)->.": "UNSOLVABLE (None)",
+      "start_at_◇#1(3,4)": "UNSOLVABLE (None)",
+      "ban_all_prep_pre_◇": "UNSOLVABLE (None)"
+    },
+    "attempts_used": 300,
+    "map": [
+      "########",
+      "#.####★#",
+      "#@.##..#",
+      "#.■..#.#",
+      "#..◇...#",
+      "########"
+    ]
   }
 ]
