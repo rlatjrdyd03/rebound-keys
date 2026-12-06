@@ -1407,6 +1407,13 @@
     </div>
 
     <div id="localStepControls" hidden style="text-align:center; padding:8px;">
+      <label style="font-size:12px;">탐색 한도
+        <select class="ed-btn" id="solverStateLimit">
+          <option value="200000">20만 상태</option>
+          <option value="500000" selected>50만 상태</option>
+          <option value="1500000">150만 상태</option>
+        </select>
+      </label>
       <button class="ed-btn" id="localCopyStage">맵 코드 복사</button>
       <button class="ed-btn" id="localPrevStep">이전 수</button>
       <button class="ed-btn" id="localNextStep">다음 최단수</button>
@@ -1498,6 +1505,8 @@
 
 </div>
 
+<script src="vendor/opengame.js"></script>
+<script src="opengame-integration.js"></script>
 <script>
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
@@ -1584,6 +1593,16 @@ const STAGES = [
     ]
   },
   {
+    par: 9,
+    score: 8,
+    map: [
+      '#######',
+      '###.###',
+      '#@...★#',
+      '#######'
+    ]
+  },
+  {
     par: 8,
     score: 7.5,
     map: [
@@ -1593,16 +1612,6 @@ const STAGES = [
       '#@...#',
       '##.###',
       '######'
-    ]
-  },
-  {
-    par: 9,
-    score: 8,
-    map: [
-      '#######',
-      '###.###',
-      '#@...★#',
-      '#######'
     ]
   },
   {
@@ -1617,18 +1626,6 @@ const STAGES = [
     ]
   },
   {
-    par: 10,
-    score: 10.5,
-    map: [
-      '######',
-      '#...★#',
-      '#....#',
-      '#@#..#',
-      '##...#',
-      '######'
-    ]
-  },
-  {
     par: 12,
     score: 12,
     map: [
@@ -1638,6 +1635,18 @@ const STAGES = [
       '#.#...#',
       '#★##.@#',
       '#######'
+    ]
+  },
+  {
+    par: 10,
+    score: 10.5,
+    map: [
+      '######',
+      '#...★#',
+      '#....#',
+      '#@#..#',
+      '##...#',
+      '######'
     ]
   },
   {
@@ -1685,18 +1694,6 @@ const STAGES = [
     ]
   },
   {
-    par: 13,
-    score: 16.5,
-    map: [
-      '######',
-      '##.#.#',
-      '#....#',
-      '#@.□□#',
-      '#.#★.#',
-      '######'
-    ]
-  },
-  {
     par: 12,
     score: 17,
     map: [
@@ -1705,6 +1702,18 @@ const STAGES = [
       '#..#@#',
       '#..#.#',
       '#..□.#',
+      '######'
+    ]
+  },
+  {
+    par: 13,
+    score: 16.5,
+    map: [
+      '######',
+      '##.#.#',
+      '#....#',
+      '#@.□□#',
+      '#.#★.#',
       '######'
     ]
   },
@@ -1753,6 +1762,16 @@ const STAGES = [
     ]
   },
   {
+    par: 6,
+    score: 8,
+    map: [
+      '######',
+      '#@.###',
+      '#▤..★#',
+      '######'
+    ]
+  },
+  {
     par: 9,
     score: 9.5,
     map: [
@@ -1773,17 +1792,6 @@ const STAGES = [
       '#.▤▤★#',
       '#@.###',
       '######'
-    ]
-  },
-  {
-    par: 11,
-    score: 15,
-    map: [
-      '#######',
-      '#.##..#',
-      '#★..@##',
-      '#.▤□.▤#',
-      '#######'
     ]
   },
   {
@@ -1809,18 +1817,6 @@ const STAGES = [
     ]
   },
   {
-    par: 17,
-    score: 21,
-    map: [
-      '#######',
-      '#.★...#',
-      '##.#@.#',
-      '#.▤...#',
-      '#.□.▤.#',
-      '#######'
-    ]
-  },
-  {
     par: 16,
     score: 21.5,
     map: [
@@ -1833,34 +1829,34 @@ const STAGES = [
     ]
   },
   {
-    par: 6,
-    score: 9.5,
+    par: 17,
+    score: 21,
+    map: [
+      '#######',
+      '#.★...#',
+      '##.#@.#',
+      '#.▤...#',
+      '#.□.▤.#',
+      '#######'
+    ]
+  },
+  {
+    par: 8,
+    score: 11.5,
     map: [
       '######',
-      '####★#',
+      '#.★..#',
       '####.#',
       '#@.↻.#',
       '######'
     ]
   },
   {
-    par: 11,
-    score: 13,
-    map: [
-      '#######',
-      '#@...##',
-      '#..#..#',
-      '#....##',
-      '#.↻.★.#',
-      '#######'
-    ]
-  },
-  {
-    par: 12,
-    score: 14,
+    par: 14,
+    score: 15.5,
     map: [
       '######',
-      '#.↻..#',
+      '#....#',
       '#.↻#.#',
       '#@.#★#',
       '######'
@@ -1871,21 +1867,22 @@ const STAGES = [
     score: 16,
     map: [
       '########',
-      '#.#★...#',
+      '###★..##',
       '#.↻.▤.##',
       '##...@.#',
-      '#......#',
+      '##.....#',
       '########'
     ]
   },
   {
-    par: 14,
+    par: 18,
     score: 18.5,
     map: [
       '#######',
-      '#★###@#',
-      '#▤↻...#',
-      '###.▤.#',
+      '#@....#',
+      '#..#..#',
+      '#....##',
+      '#.↻..★#',
       '#######'
     ]
   },
@@ -1902,15 +1899,27 @@ const STAGES = [
     ]
   },
   {
-    par: 19,
-    score: 25.5,
+    par: 24,
+    score: 24.5,
     map: [
-      '#######',
-      '#.↻...#',
-      '#.#.□.#',
-      '#..##@#',
-      '#★.####',
-      '#######'
+      '########',
+      '#..@..★#',
+      '##□.##.#',
+      '#...#↻.#',
+      '##...▤.#',
+      '########'
+    ]
+  },
+  {
+    par: 20,
+    score: 26,
+    map: [
+      '########',
+      '#..↻..##',
+      '#□.↻..##',
+      '#@##.#.#',
+      '#.#..★.#',
+      '########'
     ]
   },
   {
@@ -1946,25 +1955,25 @@ const STAGES = [
     ]
   },
   {
-    par: 11,
-    score: 16,
+    par: 16,
+    score: 16.5,
     map: [
-      '#######',
-      '#★#◇..#',
-      '#...◇@#',
-      '##.##.#',
-      '#######'
+      '######',
+      '#..◇##',
+      '#..###',
+      '#@.▤★#',
+      '######'
     ]
   },
   {
-    par: 16,
-    score: 18.5,
+    par: 13,
+    score: 17.5,
     map: [
       '######',
-      '##..##',
-      '#↻..##',
-      '#.@..#',
-      '#◇..★#',
+      '#....#',
+      '#..□@#',
+      '#.#◇.#',
+      '#★##.#',
       '######'
     ]
   },
@@ -1972,24 +1981,12 @@ const STAGES = [
     par: 18,
     score: 21,
     map: [
-      '#######',
-      '#.#▤▤.#',
-      '#...@.#',
-      '#.....#',
-      '#★#◇..#',
-      '#######'
-    ]
-  },
-  {
-    par: 18,
-    score: 21,
-    map: [
-      '#######',
-      '#★.◇..#',
-      '##....#',
-      '#...▤.#',
-      '###□@.#',
-      '#######'
+      '######',
+      '#..#★#',
+      '#◇▤▤.#',
+      '#....#',
+      '#.@..#',
+      '######'
     ]
   },
   {
@@ -2002,6 +1999,18 @@ const STAGES = [
       '#..□..#',
       '#...★.#',
       '#######'
+    ]
+  },
+  {
+    par: 19,
+    score: 23.5,
+    map: [
+      '######',
+      '#...★#',
+      '#..□▤#',
+      '#.◇..#',
+      '##..@#',
+      '######'
     ]
   },
   {
@@ -2049,14 +2058,15 @@ const STAGES = [
     ]
   },
   {
-    par: 16,
-    score: 21,
+    par: 28,
+    score: 35,
     map: [
       '#######',
-      '##.@..#',
+      '##@...#',
+      '#.■..□#',
       '#.....#',
-      '#...■.#',
-      '#□.#★.#',
+      '#...■▤#',
+      '#####★#',
       '#######'
     ]
   },
@@ -2070,6 +2080,20 @@ const STAGES = [
       '#.■##★#',
       '#..##.#',
       '#######'
+    ]
+  },
+  {
+    par: 26,
+    score: 27,
+    map: [
+      '######',
+      '##.###',
+      '#....#',
+      '#..■.#',
+      '#.@.##',
+      '#..###',
+      '#...★#',
+      '######'
     ]
   },
   {
@@ -2093,20 +2117,6 @@ const STAGES = [
       '#.#@...#',
       '#....■.#',
       '#★..↻..#',
-      '########'
-    ]
-  },
-  {
-    par: 32,
-    score: 34.5,
-    map: [
-      '########',
-      '##....★#',
-      '#......#',
-      '#......#',
-      '#.■....#',
-      '#..■...#',
-      '#@....##',
       '########'
     ]
   },
@@ -2310,6 +2320,20 @@ const STAGES = [
 ]
   },
   {
+    requiresChapterIdx: 2,
+    par: 33,
+    score: 34,
+    map: [
+      "#######",
+      "##..#.#",
+      "##...@#",
+      "#..□.##",
+      "#.□.#★#",
+      "#..▤..#",
+      "#######"
+]
+  },
+  {
     par: 37,
     score: 36,
     requiresChapterIdx: 2,
@@ -2322,35 +2346,48 @@ const STAGES = [
     ]
   },
   {
-    par: 24,
-    score: 24.5,
+    requiresChapterIdx: 2,
+    par: 36,
+    score: 39,
+    map: [
+      "#########",
+      "#.▤..□.##",
+      "#▤.▤□..##",
+      "#@▤....★#",
+      "#....▤.##",
+      "#########"
+]
+  },
+  {
     requiresChapterIdx: 3,
+    par: 23,
+    score: 27.5,
+    map: [
+      '#######',
+      '#★#####',
+      '#.#..@#',
+      '#.↻...#',
+      '#.▤.↻▤#',
+      '#######'
+    ]
+  },
+  {
+    requiresChapterIdx: 3,
+    par: 22,
+    score: 29,
     map: [
       '########',
-      '#..@..★#',
-      '##□.##.#',
-      '#...#↻.#',
-      '##...▤.#',
+      '##..↻..#',
+      '#.□.↻..#',
+      '#....#.#',
+      '#@.#.#★#',
       '########'
     ]
   },
   {
-    par: 20,
-    score: 26,
     requiresChapterIdx: 3,
-    map: [
-      '########',
-      '#..↻..##',
-      '#□.↻..##',
-      '#@##.#.#',
-      '#.#..★.#',
-      '########'
-    ]
-  },
-  {
     par: 32,
     score: 34,
-    requiresChapterIdx: 3,
     map: [
       '#######',
       '#..▤□.#',
@@ -2361,9 +2398,9 @@ const STAGES = [
     ]
   },
   {
+    requiresChapterIdx: 3,
     par: 28,
     score: 35,
-    requiresChapterIdx: 3,
     map: [
       '########',
       '#@...#★#',
@@ -2375,17 +2412,26 @@ const STAGES = [
   },
   { requiresChapterIdx: 4, par: 22, score: 26, map: ['#######', '##★####', '#....##', '##□..##', '#..◇.@#', '#...###', '#######'] },
   { requiresChapterIdx: 4, par: 26, score: 28, map: ['########', '##□...★#', '#@.##..#', '#...#.##', '#.....##', '#.▤..###', '##..◇#.#', '########'] },
-  { requiresChapterIdx: 4, par: 30, score: 32, map: ['########', '#......#', '##.@...#', '##.#.#◇#', '#..#####', '#.▤#####', '#□.★####', '########'] },
+  { requiresChapterIdx: 4, par: 30, score: 28, map: [
+      '########',
+      '#.◇..□.#',
+      '##.....#',
+      '###..###',
+      '#★....##',
+      '####@###',
+      '########'
+    ] },
   {
     requiresChapterIdx: 4,
-    par: 36,
-    score: 41,
+    par: 28,
+    score: 28,
     map: [
       '########',
-      '##...#★#',
-      '##□↻.◇▤#',
-      '#...@#.#',
-      '#.□..#.#',
+      '#..▤◇#★#',
+      '##..#..#',
+      '#...▤.##',
+      '##....##',
+      '##.@..##',
       '########'
     ]
   },
@@ -2393,44 +2439,86 @@ const STAGES = [
   { requiresChapterIdx: 5, par: 26, score: 32.5, map: ['#########', '##....###', '#.↻▤...##', '#★##...##', '####.■.@#', '####....#', '#########'] },
   {
     requiresChapterIdx: 5,
-    par: 30,
-    score: 34.5,
+    par: 36,
+    score: 40.5,
     map: [
-      '#########',
-      '##.....##',
-      '#.#.↻.#.#',
-      '#..■.◇..#',
-      '#.......#',
-      '#.@.....#',
-      '#.#...#.#',
-      '##...★.##',
-      '#########'
+      '#######',
+      '#...###',
+      '#.....#',
+      '#.◇.■.#',
+      '#....##',
+      '#.#..##',
+      '#★#.@##',
+      '#######'
     ]
   },
   {
     requiresChapterIdx: 5,
-    par: 38,
-    score: 48,
+    par: 32,
+    score: 34.5,
     map: [
       '########',
-      '#.↻..▤★#',
-      '#..■..□#',
-      '#◇.▤◇..#',
-      '#.▤...@#',
+      '##....★#',
+      '#......#',
+      '#......#',
+      '#.■....#',
+      '#..■...#',
+      '#@....##',
       '########'
+    ]
+  },
+  {
+    requiresChapterIdx: 5,
+    par: 42,
+    score: 46.5,
+    map: [
+      "#########",
+      "###...#★#",
+      "##....#.#",
+      "#..@..□.#",
+      "#.■.■.□.#",
+      "##......#",
+      "#########"
+]
+  },
+  {
+    requiresChapterIdx: 5,
+    par: 58,
+    score: 60.5,
+    map: [
+      '#########',
+      '#@...↻.★#',
+      '#.■..####',
+      '#...■..##',
+      '#......##',
+      '#########'
     ]
   },
   {
     par: 34,
     score: 39,
     map: [
-      "#########",
-      "#★....#.#",
-      "###.□□@.#",
-      "##...□□.#",
-      "###...□.#",
-      "#########"
-]
+      '#########',
+      '#★....#.#',
+      '###.□□@.#',
+      '##...□□.#',
+      '###...□.#',
+      '#########'
+    ]
+  },
+  {
+    par: 40,
+    score: 45.5,
+    map: [
+      '########',
+      '####.@##',
+      '#★#...##',
+      '#..◇↻.##',
+      '###...##',
+      '##...■.#',
+      '#......#',
+      '########'
+    ]
   },
   {
     par: 51,
@@ -2456,20 +2544,6 @@ const STAGES = [
     ]
   },
   {
-    par: 52,
-    score: 51.5,
-    map: [
-      '#########',
-      '##.....##',
-      '#↻#.■.#.#',
-      '#.......#',
-      '#..◇....#',
-      '#.#.#.@.#',
-      '##★....##',
-      '#########'
-    ]
-  },
-  {
     par: 56,
     score: 52,
     map: [
@@ -2478,6 +2552,44 @@ const STAGES = [
       '#......##',
       '#↻↻..□▤.#',
       '#▤□....##',
+      '#########'
+    ]
+  },
+  {
+    par: 52,
+    score: 52.5,
+    map: [
+      '##########',
+      '#.@□.....#',
+      '#...□....#',
+      '###..□...#',
+      '###...□.★#',
+      '##########'
+    ]
+  },
+  {
+    par: 56,
+    score: 53.5,
+    map: [
+      '#########',
+      '###..##★#',
+      '##....#.#',
+      '#..@..□.#',
+      '#.■.■.□.#',
+      '##......#',
+      '#########'
+    ]
+  },
+  {
+    par: 61,
+    score: 60.5,
+    map: [
+      '#########',
+      '#.......#',
+      '#..#.#..#',
+      '##.■.#.##',
+      '#...#...#',
+      '##.@.#★##',
       '#########'
     ]
   },
@@ -2497,59 +2609,33 @@ const STAGES = [
     ]
   },
   {
-    par: 52,
-    score: 52.5,
-    map: [
-      '##########',
-      '#.@□.....#',
-      '#...□....#',
-      '###..□...#',
-      '###...□.★#',
-      '##########'
-    ]
-  },
-  {
-    par: 70,
-    score: 68,
+    par: 69,
+    score: 62.5,
     map: [
       '#########',
-      '##......#',
-      '####....#',
-      '#....▤#.#',
-      '#....↻.◇#',
-      '#.....◇.#',
-      '#★#■..↻@#',
-      '###.↻.▤.#',
+      '#....####',
+      '#.....###',
+      '#@#■...##',
+      '###...#★#',
+      '###.....#',
       '#########'
     ]
   },
   {
-    par: 71,
-    score: 74,
+    par: 77,
+    score: 78,
     map: [
-      '##########',
-      '#.★#□...##',
-      '#.#◇↻▤.□.#',
-      '#....▤.▤.#',
-      '#..▤#.@###',
-      '##########'
+      '########',
+      '#.■....#',
+      '#......#',
+      '#..#...#',
+      '##.#.■.#',
+      '#..##.@#',
+      '##★#####',
+      '########'
     ]
   },
   {
-    par: 79,
-    score: 77,
-    map: [
-      '##########',
-      '##.###...#',
-      '#....↻▤..#',
-      '#.@....#.#',
-      '#..■.##..#',
-      '##.▤◇..★##',
-      '##########'
-    ]
-  },
-  {
-    requiresAllBefore: true,
     par: 92,
     score: 78,
     map: [
@@ -2569,21 +2655,36 @@ const STAGES = [
     par: 130,
     score: 115,
     map: [
-      "#########",
-      "#.....###",
-      "#@□.■.#★#",
-      "#.....#.#",
-      "#.□.□.□.#",
-      "#.......#",
-      "#########"
-]
+      '#########',
+      '#.....###',
+      '#@□.■.#★#',
+      '#.....#.#',
+      '#.□.□.□.#',
+      '#.......#',
+      '#########'
+    ]
+  },
+  {
+    requiresAllBefore: true,
+    par: 151,
+    score: 123.5,
+    map: [
+      '#########',
+      '#...#...#',
+      '#..□...##',
+      '##.@....#',
+      '#......##',
+      '#..#.#.##',
+      '#...#★..#',
+      '#########'
+    ]
   }
 ];
 
 // 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 LAB 프로토타입 맵
 const LOCAL_EXTRA_STAGES = [];
 
-const PUBLIC_STAGE_COUNT = STAGES.length; // 88
+const PUBLIC_STAGE_COUNT = STAGES.length; // 94
 
 let audioCtx = null;
 let isMuted = false;
@@ -2603,11 +2704,12 @@ function toggleMute() {
     localStorage.setItem('rebound_muted', isMuted ? '1' : '0');
   } catch (_) {}
   syncMuteButtons();
+  window.ReboundOpenGame?.updateAudio();
   if (!isMuted) playSwitchSound('uiClick');
 }
 
 function playSwitchSound(type, pitchScale = 1) {
-  if (isMuted) return;
+  if (isMuted || window.ReboundOpenGame?.muted || window.ReboundOpenGame?.paused) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -2711,13 +2813,13 @@ const CHAPTER_DEFS = [
   { label: 'VI', start: 40, end: 48 },
   { label: "I'", start: 48, end: 52 },
   { label: "II'", start: 52, end: 60 },
-  { label: "III'", start: 60, end: 64 },
-  { label: "IV'", start: 64, end: 68 },
-  { label: "V'", start: 68, end: 72 },
-  { label: "VI'", start: 72, end: 76 },
-  { label: 'EX-I', start: 76, end: 82 },
-  { label: 'EX-II', start: 82, end: 86 },
-  { label: 'CHALLENGE', start: 86, end: 88 }
+  { label: "III'", start: 60, end: 66 },
+  { label: "IV'", start: 66, end: 70 },
+  { label: "V'", start: 70, end: 74 },
+  { label: "VI'", start: 74, end: 80 },
+  { label: 'EX-I', start: 80, end: 88 },
+  { label: 'EX-II', start: 88, end: 92 },
+  { label: 'CHALLENGE', start: 92, end: 94 }
 ];
 
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
@@ -2815,6 +2917,7 @@ function saveProgress() {
     localStorage.setItem('rebound_par_v2', JSON.stringify([...parStages]));
     localStorage.setItem('rebound_best_v2', JSON.stringify(bestMoves));
   } catch (_) {}
+  window.ReboundOpenGame?.syncProgress();
 }
 
 function getPublicProgress() {
@@ -3052,8 +3155,8 @@ const titleMini = {
   sy: 1,
   lookX: 1,
   lookY: 0,
-  locks: { U: false, D: false, L: true, R: false },
-  anim: { U: 0, D: 0, L: 1, R: 0 },
+  locks: { U: false, D: false, L: false, R: false },
+  anim: { U: 0, D: 0, L: 0, R: 0 },
   waves: [],
   cleared: false,
   launching: false
@@ -3067,8 +3170,8 @@ function resetTitleMini() {
   titleMini.sy = 1;
   titleMini.lookX = 1;
   titleMini.lookY = 0;
-  titleMini.locks = { U: false, D: false, L: true, R: false };
-  titleMini.anim = { U: 0, D: 0, L: 1, R: 0 };
+  titleMini.locks = { U: false, D: false, L: false, R: false };
+  titleMini.anim = { U: 0, D: 0, L: 0, R: 0 };
   titleMini.waves = [];
   titleMini.cleared = clearedCnt >= PUBLIC_STAGE_COUNT;
   titleMini.allPar = parCnt >= PUBLIC_STAGE_COUNT;
@@ -3076,6 +3179,7 @@ function resetTitleMini() {
 }
 
 function triggerTitleMiniMove(k) {
+  if (window.ReboundOpenGame?.paused) return;
 
   const sMap = buildStaticMap(titleMini.map);
   const prevX = titleMini.px;
@@ -3185,18 +3289,16 @@ function renderTitleDiorama() {
   rr(cx - hw, cy - hh - topLift, hw * 2, hh * 2 - lip, pr);
   tctx.fill();
 
-  // 좌측 반동 장전 인셋 바
+  // Show both horizontal charge states independently of completion colors.
   const topCy = cy - lip;
-  if (!titleMini.cleared && titleMini.anim.L > 0.05) {
-    const barH = Math.max(6, (hh * 2 - lip) * 0.52 * titleMini.anim.L);
+  for (const direction of ['L', 'R']) {
+    const charge = titleMini.anim[direction];
+    if (charge <= 0.05) continue;
+    const barH = Math.max(6, (hh * 2 - lip) * 0.52 * charge);
+    const barX = direction === 'L' ? cx - hw + 3.5 : cx + hw - 6.5;
     tctx.fillStyle = '#ff8552';
-    rr(cx - hw + 3.5, topCy - barH / 2, 3, barH, 1.5);
+    rr(barX, topCy - barH / 2, 3, barH, 1.5);
     tctx.fill();
-  } else if (titleMini.allPar) {
-    tctx.strokeStyle = '#e0a11b';
-    tctx.lineWidth = 2;
-    rr(cx - hw + 3, cy - hh - topLift + 3, hw * 2 - 6, hh * 2 - lip - 6, Math.max(2, pr - 2));
-    tctx.stroke();
   }
 
   // 두 하얀 눈
@@ -3806,6 +3908,7 @@ function spawnCrumbs(gx, gy) {
 }
 
 function triggerKey(k) {
+  if (window.ReboundOpenGame?.paused) return;
   if (cleared) return;
   if (editorOpen && !editorTesting) {
     editorTesting = true;
@@ -4038,6 +4141,10 @@ function drawInnerEdgeBar(cx, cy, halfW, halfH, dirKey, s = 1, previewHighlight 
 }
 
 function render() {
+  if (window.ReboundOpenGame?.paused) {
+    requestAnimationFrame(render);
+    return;
+  }
   tick++;
 
   if (currentView === 'title') {
@@ -4532,6 +4639,7 @@ window.addEventListener('keyup', e => {
 });
 
 window.addEventListener('keydown', e => {
+  if (window.ReboundOpenGame?.paused) return;
   if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) {
     return;
   }
@@ -4753,6 +4861,8 @@ document.getElementById('resetBtn').onclick = resetCurrent;
 const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
 
 function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: false, L: false, R: false }, initialState = null) {
+  const crateCount = initialState ? initialState.crs.length : lines.reduce((count, row) => count + [...row].filter(tile => tile === '□' || tile === '■').length, 0);
+  if (crateCount >= 12) return solveLargeStageAStar(lines, Math.min(maxVis, 1500000), initialLocks, initialState);
   const sMap = buildStaticMap(lines);
   const initCracks = [];
   const initTurns = [];
@@ -4793,16 +4903,23 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
     rts: initialState?.rts ?? initTurns,
     rsts: initialState?.rsts ?? initResets,
     locks: { ...initialLocks },
-    path: []
+    parent: -1,
+    input: null
   };
   const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.rts, s0.rsts, s0.locks)]);
   const queue = [s0];
   let head = 0;
 
   while (head < queue.length) {
-    const cur = queue[head++];
+    const currentId = head++;
+    const cur = queue[currentId];
     if (cur.px === gPos[0] && cur.py === gPos[1]) {
-      return { status: 'solved', moves: cur.path.length, path: cur.path, visited: vis.size };
+      const path = [];
+      for (let id = currentId; queue[id].parent !== -1; id = queue[id].parent) {
+        path.push(queue[id].input);
+      }
+      path.reverse();
+      return { status: 'solved', moves: path.length, path, visited: vis.size };
     }
     if (vis.size > maxVis) {
       return { status: 'overflow' };
@@ -4822,7 +4939,8 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
           rts: next.rts,
           rsts: next.rsts,
           locks: next.locks,
-          path: cur.path.concat(k)
+          parent: currentId,
+          input: k
         });
       }
     }
@@ -4831,12 +4949,205 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
   return { status: 'impossible' };
 }
 
-function updateSolverDisplay() {
+function solveLargeStageAStar(lines, maxStates = 500000, initialLocks = { U: false, D: false, L: false, R: false }, initialState = null, heuristicWeight = 1) {
+  const map = buildStaticMap(lines);
+  let start = null, goal = null;
+  const crates = [], cracks = [], turns = [], resets = [];
+  lines.forEach((row, y) => [...row].forEach((tile, x) => {
+    if (tile === '@') start = [x, y];
+    if (tile === '★') goal = [x, y];
+    if (tile === '□' || tile === '■') crates.push([x, y, tile === '■']);
+    if (tile === '▤') cracks.push(x + ',' + y);
+    if (tile === '↻') turns.push(x + ',' + y);
+    if (tile === '◇') resets.push(x + ',' + y);
+  }));
+  if (!start || !goal) return { status: 'incomplete' };
+  const initial = initialState ?? { px: start[0], py: start[1], crs: crates, cks: cracks.sort(), rts: turns.sort(), rsts: resets.sort() };
+  const keys = ['U', 'D', 'L', 'R'];
+  const widthLimit = lines[0].length * lines.length;
+  const compactEncoding = widthLimit <= 32767;
+  const encode = s => {
+    const mask = keys.reduce((bits, key, i) => bits | (Number(s.locks[key]) << i), 0);
+    const boxes = s.crs.map(c => (c[1] * lines[0].length + c[0]) * 2 + Number(c[2])).sort((a,b) => a-b);
+    const positions = values => values.map(value => {
+      const [x,y] = value.split(',').map(Number);
+      return y * lines[0].length + x;
+    }).sort((a,b) => a-b);
+    const fields = [[s.py * lines[0].length + s.px, mask], boxes, positions(s.cks), positions(s.rts), positions(s.rsts)];
+    if (!compactEncoding) return JSON.stringify(fields);
+    return fields.map(values => String.fromCharCode(values.length) +
+      values.map(value => String.fromCharCode(value + 1)).join('')).join('');
+  };
+  const width = lines[0].length, height = lines.length;
+  const reverse = Array.from({ length: width * height * 16 }, () => []);
+  const vectors = [[0,-1],[0,1],[-1,0],[1,0]];
+  const rotateMask = mask => ((mask & 4) >> 2) | ((mask & 8) >> 2) | ((mask & 2) << 1) | ((mask & 1) << 3);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    if (lines[y][x] === '#') continue;
+    for (let mask = 0; mask < 16; mask++) for (let k = 0; k < 4; k++) {
+      const source = (y * width + x) * 16 + mask;
+      const nextMask = mask ^ (1 << k);
+      reverse[(y * width + x) * 16 + nextMask].push(source);
+      const sign = mask & (1 << k) ? -1 : 1;
+      const nx = x + vectors[k][0] * sign, ny = y + vectors[k][1] * sign;
+      if (!lines[ny]?.[nx] || lines[ny][nx] === '#') continue;
+      const destination = (ny * width + nx) * 16;
+      reverse[destination + nextMask].push(source);
+      if (lines[ny][nx] === '↻') reverse[destination + rotateMask(nextMask)].push(source);
+      if (lines[ny][nx] === '◇') reverse[destination].push(source);
+    }
+  }
+  const lowerBound = new Int32Array(reverse.length).fill(-1), frontier = [];
+  for (let mask = 0; mask < 16; mask++) {
+    const id = (goal[1] * width + goal[0]) * 16 + mask;
+    lowerBound[id] = 0;
+    frontier.push(id);
+  }
+  for (let head = 0; head < frontier.length; head++) for (const prev of reverse[frontier[head]]) {
+    if (lowerBound[prev] !== -1) continue;
+    lowerBound[prev] = lowerBound[frontier[head]] + 1;
+    frontier.push(prev);
+  }
+  const heuristic = s => {
+    const mask = keys.reduce((bits, key, i) => bits | (Number(s.locks[key]) << i), 0);
+    return Math.max(0, lowerBound[(s.py * width + s.px) * 16 + mask]);
+  };
+
+  const nodes = [{ ...initial, locks: { ...initialLocks }, cost: 0, parent: -1, input: null }];
+  const best = new Map([[encode(nodes[0]), 0]]);
+  const heap = [];
+  function less(a, b) { return a.priority < b.priority || (a.priority === b.priority && nodes[a.id].cost > nodes[b.id].cost); }
+  function push(id) {
+    const entry = { id, priority: nodes[id].cost + heuristicWeight * heuristic(nodes[id]) };
+    let i = heap.length;
+    heap.push(entry);
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (!less(entry, heap[parent])) break;
+      heap[i] = heap[parent];
+      i = parent;
+    }
+    heap[i] = entry;
+  }
+  function pop() {
+    const first = heap[0], last = heap.pop();
+    if (heap.length) {
+      let i = 0;
+      while (i * 2 + 1 < heap.length) {
+        let child = i * 2 + 1;
+        if (child + 1 < heap.length && less(heap[child + 1], heap[child])) child++;
+        if (!less(heap[child], last)) break;
+        heap[i] = heap[child];
+        i = child;
+      }
+      heap[i] = last;
+    }
+    return first.id;
+  }
+  push(0);
+  while (heap.length) {
+    if (nodes.length % 2048 < 4 && typeof reportSolverProgress === 'function') reportSolverProgress(best.size);
+    const id = pop(), current = nodes[id];
+    if (best.get(encode(current)) !== current.cost) continue;
+    if (current.px === goal[0] && current.py === goal[1]) {
+      const path = [];
+      for (let j = id; nodes[j].parent !== -1; j = nodes[j].parent) path.push(nodes[j].input);
+      path.reverse();
+      return { status: 'solved', moves: path.length, path, visited: best.size };
+    }
+    for (const key of keys) {
+      const moved = stepState(current.px, current.py, current.crs, current.cks, current.rts, current.rsts, current.locks, key, map);
+      const signature = encode(moved), cost = current.cost + 1;
+      if (cost >= (best.get(signature) ?? Infinity)) continue;
+      if (nodes.length >= maxStates) return { status: 'overflow' };
+      best.set(signature, cost);
+      nodes.push({ px: moved.px, py: moved.py, crs: moved.crs, cks: moved.cks, rts: moved.rts, rsts: moved.rsts, locks: moved.locks, cost, parent: id, input: key });
+      push(nodes.length - 1);
+    }
+    nodes[id] = { cost: current.cost, parent: current.parent, input: current.input };
+  }
+  return { status: 'impossible' };
+}
+
+
+let activeSolverTask = null;
+function cancelSolverTask() {
+  if (!activeSolverTask) return;
+  activeSolverTask.finish({ status: 'cancelled' });
+}
+function runSolverAsync(lines, initialLocks, initialState, onProgress) {
+  cancelSolverTask();
+  return new Promise(resolve => {
+    const functions = [vecToDir, buildStaticMap, isStepBlocked, stepState, solveStageBFS, solveLargeStageAStar];
+    const workerCode = 'const DIRS=' + JSON.stringify(DIRS) + ';const OPP_DIR=' + JSON.stringify(OPP_DIR) + ';' +
+      functions.map(fn => fn.toString()).join('\n') +
+      `
+      function reportSolverProgress(states) { postMessage({ type: 'progress', states }); }
+      onmessage = event => {
+        const { lines, locks, state, maxStates } = event.data;
+        try {
+          let result = solveStageBFS(lines, maxStates, locks, state);
+          if (result.status === 'overflow') {
+            postMessage({ type: 'progress', fast: true });
+            result = solveLargeStageAStar(lines, 100000, locks, state, 1.5);
+            if (result.status === 'solved') result.status = 'approximate';
+          }
+          postMessage({ type: 'result', result });
+        } catch (error) {
+          postMessage({ type: 'result', result: { status: 'error', message: error.message } });
+        }
+      };
+      `;
+    const url = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+    let worker;
+    const task = {
+      finish(result) {
+        worker?.terminate();
+        URL.revokeObjectURL(url);
+        if (activeSolverTask === task) activeSolverTask = null;
+        document.querySelectorAll('.solver-cancel').forEach(button => { button.hidden = true; });
+        resolve(result);
+      }
+    };
+    activeSolverTask = task;
+    try {
+      worker = new Worker(url);
+      worker.onmessage = event => {
+        if (event.data.type === 'progress') onProgress?.(event.data);
+        else task.finish(event.data.result);
+      };
+      worker.onerror = () => task.finish({ status: 'error' });
+      document.querySelectorAll('.solver-cancel').forEach(button => { button.hidden = false; });
+      worker.postMessage({
+        lines,
+        locks: initialLocks ?? { U: false, D: false, L: false, R: false },
+        state: initialState,
+        maxStates: Number(document.getElementById('solverStateLimit')?.value ?? 500000)
+      });
+    } catch (_) {
+      task.finish({ status: 'error' });
+    }
+  });
+}
+
+async function updateSolverDisplay() {
   if (!editorOpen) return;
   document.getElementById('dimLabel').textContent = `${editorMap[0].length}×${editorMap.length}`;
   const statusEl = document.getElementById('solverStatus');
   const movesEl = document.getElementById('solverMoves');
-  const res = solveStageBFS(editorMap);
+  lastSolverPath = null;
+  movesEl.textContent = '';
+  statusEl.textContent = '계산 중…';
+  const mapKey = editorMap.join('|');
+  const res = await runSolverAsync(editorMap, null, null, info => {
+    statusEl.textContent = info.fast ? '빠른 해법 탐색 중 · 최단 미확정' : '탐색 중 · ' + info.states.toLocaleString() + ' 상태';
+  });
+  if (!editorOpen || editorMap.join('|') !== mapKey) return;
+  if (res.status === 'cancelled' && activeSolverTask) return;
+  if (res.status === 'cancelled' || res.status === 'error') {
+    statusEl.textContent = res.status === 'cancelled' ? '탐색 취소됨' : '탐색 실행 실패';
+    return;
+  }
 
   if (res.status === 'incomplete') {
     statusEl.className = 'solver-status err';
@@ -4852,7 +5163,7 @@ function updateSolverDisplay() {
     movesEl.textContent = '상태 공간이 너무 큽니다';
   } else {
     statusEl.className = 'solver-status ok';
-    statusEl.textContent = `최단 ${res.moves}수`;
+    statusEl.textContent = res.status === 'approximate' ? `해법 ${res.moves}수 · 최단 미확정` : `최단 ${res.moves}수`;
     lastSolverPath = res.path;
     renderSolverMoves();
   }
@@ -5222,19 +5533,27 @@ if (IS_LOCAL) {
   function localSolverSignature(state) {
     return JSON.stringify([stageKey(stageIdx), state, keyLocked]);
   }
-  document.getElementById('localNextStep').onclick = () => {
+  document.getElementById('localNextStep').onclick = async () => {
     if (editorOpen || cleared) return;
     const state = localSolverState();
     const signature = localSolverSignature(state);
     const status = document.getElementById('localStepStatus');
     if (!cachedSolution || cachedSolution.signature !== signature) {
-      const result = solveStageBFS(STAGES[stageIdx].map, 2000000, keyLocked, state);
-      if (result.status !== 'solved') {
+      status.textContent = '계산 중…';
+      const result = await runSolverAsync(STAGES[stageIdx].map, keyLocked, state, info => {
+        status.textContent = info.fast ? '빠른 해법 탐색 중 · 최단 미확정' : '탐색 중 · ' + info.states.toLocaleString() + ' 상태';
+      });
+      if (result.status === 'cancelled') {
+        if (!activeSolverTask) status.textContent = '탐색 취소됨';
+        return;
+      }
+      if (editorOpen || cleared || localSolverSignature(localSolverState()) !== signature) return;
+      if (result.status !== 'solved' && result.status !== 'approximate') {
         cachedSolution = null;
         status.textContent = result.status === 'impossible' ? '현재 상태에서 해법 없음' : '해법 계산 한도 초과';
         return;
       }
-      cachedSolution = { signature, path: result.path, index: 0 };
+      cachedSolution = { signature, path: result.path, index: 0, approximate: result.status === 'approximate' };
     }
     if (cachedSolution.index >= cachedSolution.path.length) return;
     const previousLength = history.length;
@@ -5242,10 +5561,20 @@ if (IS_LOCAL) {
     if (history.length === previousLength) return;
     cachedSolution.index++;
     cachedSolution.signature = localSolverSignature(localSolverState());
-    status.textContent = '남은 최단수 ' + (cachedSolution.path.length - cachedSolution.index);
+    status.textContent = (cachedSolution.approximate ? '최단 미확정 · 남은 해법 ' : '남은 최단수 ') + (cachedSolution.path.length - cachedSolution.index);
   };
 }
 
+if (IS_LOCAL) {
+  for (const parent of [document.querySelector('.solver-box'), document.getElementById('localStepControls')]) {
+    const button = document.createElement('button');
+    button.className = 'ed-btn solver-cancel';
+    button.textContent = '탐색 취소';
+    button.hidden = true;
+    button.onclick = cancelSolverTask;
+    parent.appendChild(button);
+  }
+}
 if (localClearPreview) {
   const previewButtons = [];
   for (const mountId of ['titleSubActions', 'selectLocalGroup', 'localStepControls']) {
@@ -5278,6 +5607,23 @@ if (localClearPreview) {
     previewButtons.push(button);
   }
 }
+</script>
+<script>
+window.ReboundOpenGame?.connect({
+  isTest: () => localClearPreview || firstVisitPreview || editorOpen,
+  audioContext: () => audioCtx,
+  isMuted: () => isMuted,
+  getProgress: () => {
+    const keys = new Map(STAGES.slice(0, PUBLIC_STAGE_COUNT).map(stage => [stage.map.join('|'), stage.par]));
+    let cleared = 0, optimal = 0;
+    for (const [key, par] of keys) {
+      if (!completedStages.has(key)) continue;
+      cleared++;
+      if (parStages.has(key) && Number.isInteger(bestMoves[key]) && bestMoves[key] >= 0 && bestMoves[key] <= par) optimal++;
+    }
+    return { cleared, optimal };
+  }
+});
 </script>
 </body>
 </html>
