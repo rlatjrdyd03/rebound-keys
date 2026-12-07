@@ -11,14 +11,17 @@
       "□": 1
     },
     "par": 29,
-    "score": 36.0,
+    "score": 54.5,
     "score_breakdown": {
       "P": 29,
-      "R": 4,
-      "effective": 25,
-      "L": 8,
-      "G": 7.0,
-      "score": 36.0
+      "chunks": 22,
+      "max_chunk_hold": 10,
+      "tier1_bumps": 1,
+      "tier2_bumps": 3,
+      "total_states": 8355,
+      "solvable_states": 714,
+      "dead_ratio": 0.9145,
+      "score": 54.5
     },
     "answer": "↑↑↑↓ ↑←←→ ↑↑←→ ↑←→↓ ←→↑↓ ←↑→↓ ←→↑← →",
     "path": "UUUDULLRUULRULRDLRUDLURDLRULR",
@@ -26,6 +29,8 @@
       "base_solve": "SOLVED (29)",
       "□#1(2,3)->.": "UNSOLVABLE (None)",
       "□#1(2,3)->#": "UNSOLVABLE (None)",
+      "□#1(2,3)_push_faces": "D",
+      "□#1(2,3)->#(2,4)": "UNSOLVABLE (None)",
       "■#1(1,2)->.": "UNSOLVABLE (None)",
       "■#1(1,2)->#": "UNSOLVABLE (None)",
       "■#1(1,2)->□": "SOLVED (27)"
@@ -52,14 +57,17 @@
       "↻": 1
     },
     "par": 20,
-    "score": 19.0,
+    "score": 38.0,
     "score_breakdown": {
       "P": 20,
-      "R": 5,
-      "effective": 15,
-      "L": 4,
-      "G": 2.0,
-      "score": 19.0
+      "chunks": 14,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 4,
+      "tier2_bumps": 2,
+      "total_states": 271,
+      "solvable_states": 165,
+      "dead_ratio": 0.3911,
+      "score": 38.0
     },
     "answer": "↑←↑↓ ←↑←↓ ←→↑← →↑↓→ ↑↓←→",
     "path": "ULUDLULDLRULRUDRUDLR",
@@ -88,21 +96,26 @@
       "□": 1
     },
     "par": 14,
-    "score": 20.0,
+    "score": 22.5,
     "score_breakdown": {
       "P": 14,
-      "R": 1,
-      "effective": 13,
-      "L": 8,
-      "G": 3.0,
-      "score": 20.0
+      "chunks": 9,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 0,
+      "tier2_bumps": 0,
+      "total_states": 244,
+      "solvable_states": 244,
+      "dead_ratio": 0.0,
+      "score": 22.5
     },
     "answer": "↑←←→ ↑←←↑ ↑↓←↑ ↑←",
     "path": "ULLRULLUUDLUUL",
     "checks": {
       "base_solve": "SOLVED (14)",
       "□#1(2,1)->.": "UNSOLVABLE (None)",
-      "□#1(2,1)->#": "UNSOLVABLE (None)"
+      "□#1(2,1)->#": "UNSOLVABLE (None)",
+      "□#1(2,1)_push_faces": "R",
+      "□#1(2,1)->#(3,1)": "UNSOLVABLE (None)"
     },
     "attempts_used": 17,
     "map": [
@@ -126,14 +139,17 @@
       "▤": 1
     },
     "par": 14,
-    "score": 13.0,
+    "score": 27.0,
     "score_breakdown": {
       "P": 14,
-      "R": 3,
-      "effective": 11,
-      "L": 2,
-      "G": 1.0,
-      "score": 13.0
+      "chunks": 9,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 3,
+      "tier2_bumps": 0,
+      "total_states": 144,
+      "solvable_states": 95,
+      "dead_ratio": 0.3403,
+      "score": 27.0
     },
     "answer": "→←↓← ←→↑← ↓←↑← →↓",
     "path": "RLDLLRULDLULRD",
@@ -163,14 +179,17 @@
       "◇": 1
     },
     "par": 15,
-    "score": 15.5,
+    "score": 26.5,
     "score_breakdown": {
       "P": 15,
-      "R": 4,
-      "effective": 11,
-      "L": 5,
-      "G": 2.0,
-      "score": 15.5
+      "chunks": 10,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 157,
+      "solvable_states": 141,
+      "dead_ratio": 0.1019,
+      "score": 26.5
     },
     "answer": "↑↑↓← ↓←↑← →↑←→ ↑←→",
     "path": "UUDLDLULRULRULR",
@@ -201,14 +220,17 @@
       "■": 1
     },
     "par": 12,
-    "score": 15.5,
+    "score": 23.5,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 5,
-      "G": 4.0,
-      "score": 15.5
+      "chunks": 8,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 121,
+      "solvable_states": 121,
+      "dead_ratio": 0.0,
+      "score": 23.5
     },
     "answer": "↓↑↓← ↑↑←→ ↑←→↓",
     "path": "DUDLUULRULRD",
@@ -241,14 +263,17 @@
       "↻": 1
     },
     "par": 28,
-    "score": 33.5,
+    "score": 51.5,
     "score_breakdown": {
       "P": 28,
-      "R": 4,
-      "effective": 24,
-      "L": 7,
-      "G": 6.0,
-      "score": 33.5
+      "chunks": 22,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 5,
+      "tier2_bumps": 1,
+      "total_states": 2485,
+      "solvable_states": 333,
+      "dead_ratio": 0.866,
+      "score": 51.5
     },
     "answer": "↓↑→← ↓←↑→ ↓→↑↓ ←↑→↓ →→←→ ↑↓←→ ↑←↑←",
     "path": "DURLDLURDRUDLURDRRLRUDLRULUL",
@@ -282,14 +307,17 @@
       "■": 1
     },
     "par": 28,
-    "score": 35.0,
+    "score": 47.0,
     "score_breakdown": {
       "P": 28,
-      "R": 3,
-      "effective": 25,
-      "L": 8,
-      "G": 6.0,
-      "score": 35.0
+      "chunks": 19,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 3,
+      "tier2_bumps": 1,
+      "total_states": 3675,
+      "solvable_states": 695,
+      "dead_ratio": 0.8109,
+      "score": 47.0
     },
     "answer": "↓→←↓ →↑→→ ↑←↓← ←→↑→ ↓←↑← ↑→→← →←→↓",
     "path": "DRLDRURRULDLLRURDLULURRLRLRD",
@@ -323,14 +351,17 @@
       "◇": 1
     },
     "par": 12,
-    "score": 15.0,
+    "score": 22.5,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 8,
-      "G": 2.0,
-      "score": 15.0
+      "chunks": 7,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 177,
+      "solvable_states": 177,
+      "dead_ratio": 0.0,
+      "score": 22.5
     },
     "answer": "←←→↓ ←→←→ ↓→↑↓",
     "path": "LLRDLRLRDRUD",
@@ -360,14 +391,17 @@
       "↻": 1
     },
     "par": 12,
-    "score": 13.5,
+    "score": 22.5,
     "score_breakdown": {
       "P": 12,
-      "R": 4,
-      "effective": 8,
-      "L": 7,
-      "G": 2.0,
-      "score": 13.5
+      "chunks": 7,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 166,
+      "solvable_states": 142,
+      "dead_ratio": 0.1446,
+      "score": 22.5
     },
     "answer": "↓→↑← →↓←↑ ←↓↑↓",
     "path": "DRULRDLULDUD",
@@ -396,14 +430,17 @@
       "↻": 1
     },
     "par": 14,
-    "score": 13.0,
+    "score": 29.0,
     "score_breakdown": {
       "P": 14,
-      "R": 4,
-      "effective": 10,
-      "L": 2,
-      "G": 2.0,
-      "score": 13.0
+      "chunks": 8,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 1,
+      "tier2_bumps": 3,
+      "total_states": 260,
+      "solvable_states": 167,
+      "dead_ratio": 0.3577,
+      "score": 29.0
     },
     "answer": "←←→↓ ←→←← ←↓←→ ←→",
     "path": "LLRDLRLLLDLRLR",
@@ -427,36 +464,40 @@
     "iso_week": "2026-W51",
     "day": "Thu",
     "slot": "weekday",
-    "size": "7x7",
+    "size": "8x6",
     "gimmicks": {
       "□": 1
     },
-    "par": 12,
-    "score": 17.0,
+    "par": 16,
+    "score": 31.5,
     "score_breakdown": {
-      "P": 12,
-      "R": 2,
-      "effective": 10,
-      "L": 8,
-      "G": 3.0,
-      "score": 17.0
+      "P": 16,
+      "chunks": 11,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 345,
+      "solvable_states": 345,
+      "dead_ratio": 0.0,
+      "score": 31.5
     },
-    "answer": "↓←←→ ↑←→← ↑↑→↓",
-    "path": "DLLRULRLUURD",
+    "answer": "→←→↑ ←→←→ ↑←←↑ ←↑↓←",
+    "path": "RLRULRLRULLULUDL",
     "checks": {
-      "base_solve": "SOLVED (12)",
-      "□#1(3,5)->.": "UNSOLVABLE (None)",
-      "□#1(3,5)->#": "UNSOLVABLE (None)"
+      "base_solve": "SOLVED (16)",
+      "□#1(3,1)->.": "UNSOLVABLE (None)",
+      "□#1(3,1)->#": "UNSOLVABLE (None)",
+      "□#1(3,1)_push_faces": "L",
+      "□#1(3,1)->#(2,1)": "UNSOLVABLE (None)"
     },
-    "attempts_used": 109,
+    "attempts_used": 2,
     "map": [
-      "#######",
-      "##....#",
-      "#..##★#",
-      "#.#...#",
-      "#@#...#",
-      "#..□..#",
-      "#######"
+      "########",
+      "#..□.#.#",
+      "#..#..@#",
+      "##.#.###",
+      "#★.#####",
+      "########"
     ]
   },
   {
@@ -470,14 +511,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 20.5,
+    "score": 34.5,
     "score_breakdown": {
       "P": 14,
-      "R": 1,
-      "effective": 13,
-      "L": 7,
-      "G": 4.0,
-      "score": 20.5
+      "chunks": 11,
+      "max_chunk_hold": 10,
+      "tier1_bumps": 0,
+      "tier2_bumps": 2,
+      "total_states": 515,
+      "solvable_states": 398,
+      "dead_ratio": 0.2272,
+      "score": 34.5
     },
     "answer": "↓→→→ ←→↑← ←↑←↑ ↓→",
     "path": "DRRRLRULLULUDR",
@@ -509,14 +553,17 @@
       "◇": 1
     },
     "par": 30,
-    "score": 34.0,
+    "score": 53.5,
     "score_breakdown": {
       "P": 30,
-      "R": 5,
-      "effective": 25,
-      "L": 6,
-      "G": 6.0,
-      "score": 34.0
+      "chunks": 22,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 2,
+      "tier2_bumps": 3,
+      "total_states": 8166,
+      "solvable_states": 1534,
+      "dead_ratio": 0.8121,
+      "score": 53.5
     },
     "answer": "↓→↑↓ ←→↑← ←↓←← →←↓→ ↓↓↑↓ ←→←↑ ↑←←→ ↑↓",
     "path": "DRUDLRULLDLLRLDRDDUDLRLUULLRUD",
@@ -552,14 +599,17 @@
       "↻": 1
     },
     "par": 28,
-    "score": 30.5,
+    "score": 52.5,
     "score_breakdown": {
       "P": 28,
-      "R": 5,
-      "effective": 23,
-      "L": 3,
-      "G": 6.0,
-      "score": 30.5
+      "chunks": 20,
+      "max_chunk_hold": 12,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 3648,
+      "solvable_states": 1878,
+      "dead_ratio": 0.4852,
+      "score": 52.5
     },
     "answer": "↓→←→ ↑↑←↑ ←↑↑→ →←→↓ ←→←↑ →↓→→ ←→←→",
     "path": "DRLRUULULUURRLRDLRLURDRRLRLR",
@@ -592,14 +642,17 @@
       "▤": 1
     },
     "par": 17,
-    "score": 16.0,
+    "score": 25.5,
     "score_breakdown": {
       "P": 17,
-      "R": 4,
-      "effective": 13,
-      "L": 4,
-      "G": 1.0,
-      "score": 16.0
+      "chunks": 10,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 0,
+      "tier2_bumps": 1,
+      "total_states": 197,
+      "solvable_states": 169,
+      "dead_ratio": 0.1421,
+      "score": 25.5
     },
     "answer": "→←→↓ ↑↓←↑ →↑↑↓ ←→↑↑ ←",
     "path": "RLRDUDLURUUDLRUUL",
@@ -630,14 +683,17 @@
       "↻": 1
     },
     "par": 12,
-    "score": 15.5,
+    "score": 24.0,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 9,
-      "G": 2.0,
-      "score": 15.5
+      "chunks": 8,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 0,
+      "tier2_bumps": 1,
+      "total_states": 284,
+      "solvable_states": 156,
+      "dead_ratio": 0.4507,
+      "score": 24.0
     },
     "answer": "↑→←→ ↑←→← →↓↑←",
     "path": "URLRULRLRDUL",
@@ -666,14 +722,17 @@
       "◇": 1
     },
     "par": 12,
-    "score": 13.5,
+    "score": 21.5,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 5,
-      "G": 2.0,
-      "score": 13.5
+      "chunks": 8,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 143,
+      "solvable_states": 143,
+      "dead_ratio": 0.0,
+      "score": 21.5
     },
     "answer": "←←↓← ↑↓←→ ↑→↑↓",
     "path": "LLDLUDLRURUD",
@@ -697,34 +756,38 @@
     "iso_week": "2026-W52",
     "day": "Thu",
     "slot": "weekday",
-    "size": "6x7",
+    "size": "7x6",
     "gimmicks": {
       "□": 1
     },
     "par": 12,
-    "score": 16.0,
+    "score": 26.0,
     "score_breakdown": {
       "P": 12,
-      "R": 2,
-      "effective": 10,
-      "L": 6,
-      "G": 3.0,
-      "score": 16.0
+      "chunks": 8,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 346,
+      "solvable_states": 228,
+      "dead_ratio": 0.341,
+      "score": 26.0
     },
-    "answer": "↑←←→ ↑←←↑ ←↑↓→",
-    "path": "ULLRULLULUDR",
+    "answer": "↑→←↑ →↓←→ ←→↑↓",
+    "path": "URLURDLRLRUD",
     "checks": {
       "base_solve": "SOLVED (12)",
-      "□#1(3,1)->.": "UNSOLVABLE (None)",
-      "□#1(3,1)->#": "UNSOLVABLE (None)"
+      "□#1(4,3)->.": "UNSOLVABLE (None)",
+      "□#1(4,3)->#": "UNSOLVABLE (None)",
+      "□#1(4,3)_push_faces": "DL"
     },
-    "attempts_used": 367,
+    "attempts_used": 6,
     "map": [
       "#######",
-      "#@.□..#",
-      "###...#",
-      "###.#.#",
-      "#.★.###",
+      "##...##",
+      "#★##..#",
+      "#.#.□@#",
+      "#....##",
       "#######"
     ]
   },
@@ -739,14 +802,17 @@
       "■": 1
     },
     "par": 16,
-    "score": 21.0,
+    "score": 33.5,
     "score_breakdown": {
       "P": 16,
-      "R": 2,
-      "effective": 14,
-      "L": 6,
-      "G": 4.0,
-      "score": 21.0
+      "chunks": 12,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 1949,
+      "solvable_states": 871,
+      "dead_ratio": 0.5531,
+      "score": 33.5
     },
     "answer": "↑↑←↓ ←↓→↑ ←↑→↑ ↑↓←→",
     "path": "UULDLDRULURUUDLR",
@@ -778,14 +844,17 @@
       "□": 1
     },
     "par": 34,
-    "score": 36.0,
+    "score": 60.0,
     "score_breakdown": {
       "P": 34,
-      "R": 8,
-      "effective": 26,
-      "L": 6,
-      "G": 7.0,
-      "score": 36.0
+      "chunks": 27,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 3,
+      "tier2_bumps": 3,
+      "total_states": 6550,
+      "solvable_states": 1711,
+      "dead_ratio": 0.7388,
+      "score": 60.0
     },
     "answer": "→↑←→ ↑↓←↑ ↓→↑↓ ←→↑↓ →↑←↓ ←→←→ ↓↓↑↓ ←→↑← →↓",
     "path": "RULRUDLUDRUDLRUDRULDLRLRDDUDLRULRD",
@@ -793,6 +862,7 @@
       "base_solve": "SOLVED (34)",
       "□#1(2,5)->.": "UNSOLVABLE (None)",
       "□#1(2,5)->#": "UNSOLVABLE (None)",
+      "□#1(2,5)_push_faces": "DU",
       "■#1(3,3)->.": "UNSOLVABLE (None)",
       "■#1(3,3)->#": "UNSOLVABLE (None)",
       "■#1(3,3)->□": "SOLVED (32)"
@@ -821,14 +891,17 @@
       "↻": 1
     },
     "par": 26,
-    "score": 28.5,
+    "score": 45.0,
     "score_breakdown": {
       "P": 26,
-      "R": 6,
-      "effective": 20,
-      "L": 5,
-      "G": 6.0,
-      "score": 28.5
+      "chunks": 16,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 4,
+      "tier2_bumps": 2,
+      "total_states": 2220,
+      "solvable_states": 1131,
+      "dead_ratio": 0.4905,
+      "score": 45.0
     },
     "answer": "↑→↑↓ ←→↓← ↓→↑↑ ←↑→↑ ↑↓←↑ →↓←↑ ↓←",
     "path": "URUDLRDLDRUULURUUDLURDLUDL",
@@ -862,14 +935,17 @@
       "↻": 1
     },
     "par": 12,
-    "score": 14.5,
+    "score": 21.5,
     "score_breakdown": {
       "P": 12,
-      "R": 2,
-      "effective": 10,
-      "L": 5,
-      "G": 2.0,
-      "score": 14.5
+      "chunks": 8,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 1,
+      "tier2_bumps": 0,
+      "total_states": 136,
+      "solvable_states": 93,
+      "dead_ratio": 0.3162,
+      "score": 21.5
     },
     "answer": "↑↑←← ↓←↓← ↑↓←→",
     "path": "UULLDLDLUDLR",
@@ -898,14 +974,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 17.0,
+    "score": 31.5,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 2,
-      "G": 4.0,
-      "score": 17.0
+      "chunks": 10,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 663,
+      "solvable_states": 282,
+      "dead_ratio": 0.5747,
+      "score": 31.5
     },
     "answer": "↓↑↓→ ↑↑←↑ →↑↑↓ ←→",
     "path": "DUDRUULURUUDLR",
@@ -935,31 +1014,35 @@
     "gimmicks": {
       "□": 1
     },
-    "par": 13,
-    "score": 16.0,
+    "par": 14,
+    "score": 31.5,
     "score_breakdown": {
-      "P": 13,
-      "R": 3,
-      "effective": 10,
-      "L": 6,
-      "G": 3.0,
-      "score": 16.0
+      "P": 14,
+      "chunks": 8,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 1247,
+      "solvable_states": 698,
+      "dead_ratio": 0.4403,
+      "score": 31.5
     },
-    "answer": "↓←←↑ ←←↑↑ ↓→↑↑ ←",
-    "path": "DLLULLUUDRUUL",
+    "answer": "↓↑→← →↓←← ↑↓↑↓ ←→",
+    "path": "DURLRDLLUDUDLR",
     "checks": {
-      "base_solve": "SOLVED (13)",
-      "□#1(2,5)->.": "UNSOLVABLE (None)",
-      "□#1(2,5)->#": "UNSOLVABLE (None)"
+      "base_solve": "SOLVED (14)",
+      "□#1(3,4)->.": "UNSOLVABLE (None)",
+      "□#1(3,4)->#": "UNSOLVABLE (None)",
+      "□#1(3,4)_push_faces": "LU"
     },
-    "attempts_used": 177,
+    "attempts_used": 175,
     "map": [
       "#######",
-      "###★.##",
-      "###...#",
-      "##..###",
-      "##....#",
-      "#@□...#",
+      "#.....#",
+      "#...★.#",
+      "#...#.#",
+      "#..□..#",
+      "##...@#",
       "#######"
     ]
   },
@@ -974,14 +1057,17 @@
       "▤": 1
     },
     "par": 12,
-    "score": 10.5,
+    "score": 26.0,
     "score_breakdown": {
       "P": 12,
-      "R": 4,
-      "effective": 8,
-      "L": 3,
-      "G": 1.0,
-      "score": 10.5
+      "chunks": 8,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 149,
+      "solvable_states": 109,
+      "dead_ratio": 0.2685,
+      "score": 26.0
     },
     "answer": "↓↑→↓ ←↑←↓ ↑←→↓",
     "path": "DURDLULDULRD",
@@ -1011,14 +1097,17 @@
       "◇": 1
     },
     "par": 12,
-    "score": 13.5,
+    "score": 24.0,
     "score_breakdown": {
       "P": 12,
-      "R": 2,
-      "effective": 10,
-      "L": 3,
-      "G": 2.0,
-      "score": 13.5
+      "chunks": 8,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 3,
+      "tier2_bumps": 0,
+      "total_states": 279,
+      "solvable_states": 240,
+      "dead_ratio": 0.1398,
+      "score": 24.0
     },
     "answer": "↓→←→ ←↑←→ ↑←↓←",
     "path": "DRLRLULRULDL",
@@ -1049,14 +1138,17 @@
       "■": 1
     },
     "par": 25,
-    "score": 33.0,
+    "score": 50.0,
     "score_breakdown": {
       "P": 25,
-      "R": 2,
-      "effective": 23,
-      "L": 8,
-      "G": 6.0,
-      "score": 33.0
+      "chunks": 22,
+      "max_chunk_hold": 8,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 968,
+      "solvable_states": 533,
+      "dead_ratio": 0.4494,
+      "score": 50.0
     },
     "answer": "↓→↓↓ ↑↓←↑ ↓←←↓ →↑↑← ↑←↓← →↑←→ ↓",
     "path": "DRDDUDLUDLLDRUULULDLRULRD",
@@ -1092,14 +1184,17 @@
       "◇": 1
     },
     "par": 28,
-    "score": 27.5,
+    "score": 47.5,
     "score_breakdown": {
       "P": 28,
-      "R": 7,
-      "effective": 21,
-      "L": 3,
-      "G": 5.0,
-      "score": 27.5
+      "chunks": 20,
+      "max_chunk_hold": 8,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 1783,
+      "solvable_states": 251,
+      "dead_ratio": 0.8592,
+      "score": 47.5
     },
     "answer": "↑→↑← ↓→←← ↓←←→ ↑←↓← ↑←↑→ ↑←↓← ↑↓←→",
     "path": "URULDRLLDLLRULDLULURULDLUDLR",
@@ -1107,6 +1202,7 @@
       "base_solve": "SOLVED (28)",
       "□#1(4,2)->.": "UNSOLVABLE (None)",
       "□#1(4,2)->#": "UNSOLVABLE (None)",
+      "□#1(4,2)_push_faces": "DU",
       "◇#1(2,3)->.": "UNSOLVABLE (None)",
       "start_at_◇#1(2,3)": "UNSOLVABLE (None)",
       "ban_all_prep_pre_◇": "UNSOLVABLE (None)"
@@ -1134,14 +1230,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 18.0,
+    "score": 31.0,
     "score_breakdown": {
       "P": 14,
-      "R": 3,
-      "effective": 11,
-      "L": 6,
-      "G": 4.0,
-      "score": 18.0
+      "chunks": 9,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 2069,
+      "solvable_states": 673,
+      "dead_ratio": 0.6747,
+      "score": 31.0
     },
     "answer": "↓←←↑ →↓←→ ↑←↓← ←→",
     "path": "DLLURDLRULDLLR",
@@ -1172,14 +1271,17 @@
       "↻": 1
     },
     "par": 12,
-    "score": 13.5,
+    "score": 21.5,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 5,
-      "G": 2.0,
-      "score": 13.5
+      "chunks": 7,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 129,
+      "solvable_states": 90,
+      "dead_ratio": 0.3023,
+      "score": 21.5
     },
     "answer": "←←→↑ ↓↑→↓ ←↑↓←",
     "path": "LLRUDURDLUDL",
@@ -1207,14 +1309,17 @@
       "◇": 1
     },
     "par": 12,
-    "score": 13.5,
+    "score": 23.0,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 5,
-      "G": 2.0,
-      "score": 13.5
+      "chunks": 7,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 121,
+      "solvable_states": 105,
+      "dead_ratio": 0.1322,
+      "score": 23.0
     },
     "answer": "←←↓→ ↓←↑← →↑↑↓",
     "path": "LLDRDLULRUUD",
@@ -1244,14 +1349,17 @@
       "▤": 1
     },
     "par": 16,
-    "score": 13.5,
+    "score": 28.5,
     "score_breakdown": {
       "P": 16,
-      "R": 5,
-      "effective": 11,
-      "L": 3,
-      "G": 1.0,
-      "score": 13.5
+      "chunks": 9,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 0,
+      "tier2_bumps": 2,
+      "total_states": 209,
+      "solvable_states": 156,
+      "dead_ratio": 0.2536,
+      "score": 28.5
     },
     "answer": "↑↑←← →↓←↑ ←↓↑← →↓←←",
     "path": "UULLRDLULDULRDLL",
@@ -1276,35 +1384,39 @@
     "iso_week": "2027-W01",
     "day": "Fri",
     "slot": "weekday",
-    "size": "6x8",
+    "size": "7x6",
     "gimmicks": {
       "□": 1
     },
-    "par": 17,
-    "score": 21.0,
+    "par": 20,
+    "score": 38.5,
     "score_breakdown": {
-      "P": 17,
-      "R": 4,
-      "effective": 13,
-      "L": 10,
-      "G": 3.0,
-      "score": 21.0
+      "P": 20,
+      "chunks": 12,
+      "max_chunk_hold": 10,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 812,
+      "solvable_states": 263,
+      "dead_ratio": 0.6761,
+      "score": 38.5
     },
-    "answer": "↓←←→ ↑←←↓ ←→↑← ↑→↑↓ ←",
-    "path": "DLLRULLDLRULURUDL",
+    "answer": "↑←←→ ↑↓←→ ←→↑↑ ←↑→↑ ←→↑↓",
+    "path": "ULLRUDLRLRUULURULRUD",
     "checks": {
-      "base_solve": "SOLVED (17)",
+      "base_solve": "SOLVED (20)",
       "□#1(3,2)->.": "UNSOLVABLE (None)",
-      "□#1(3,2)->#": "UNSOLVABLE (None)"
+      "□#1(3,2)->#": "UNSOLVABLE (None)",
+      "□#1(3,2)_push_faces": "DU"
     },
-    "attempts_used": 19,
+    "attempts_used": 15,
     "map": [
-      "########",
-      "#.#..###",
-      "#@#□...#",
-      "#....#.#",
-      "#..##★.#",
-      "########"
+      "#######",
+      "#@..#★#",
+      "#..□#.#",
+      "##....#",
+      "###...#",
+      "#######"
     ]
   },
   {
@@ -1319,14 +1431,17 @@
       "□": 1
     },
     "par": 24,
-    "score": 29.0,
+    "score": 41.5,
     "score_breakdown": {
       "P": 24,
-      "R": 5,
-      "effective": 19,
-      "L": 10,
-      "G": 5.0,
-      "score": 29.0
+      "chunks": 16,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 3,
+      "tier2_bumps": 2,
+      "total_states": 1098,
+      "solvable_states": 304,
+      "dead_ratio": 0.7231,
+      "score": 41.5
     },
     "answer": "←←→↓ ↑←↓→ ↑↓←→ ↑↓←→ ↑←←↑ ↑↓←→",
     "path": "LLRDULDRUDLRUDLRULLUUDLR",
@@ -1334,6 +1449,7 @@
       "base_solve": "SOLVED (24)",
       "□#1(3,2)->.": "UNSOLVABLE (None)",
       "□#1(3,2)->#": "UNSOLVABLE (None)",
+      "□#1(3,2)_push_faces": "DU",
       "↻#1(3,1)->.": "UNSOLVABLE (None)"
     },
     "attempts_used": 1500,
@@ -1352,41 +1468,44 @@
     "iso_week": "2027-W01",
     "day": "Sun",
     "slot": "weekend",
-    "size": "8x8",
+    "size": "7x7",
     "gimmicks": {
       "■": 1,
       "□": 1
     },
-    "par": 22,
-    "score": 29.0,
+    "par": 25,
+    "score": 44.0,
     "score_breakdown": {
-      "P": 22,
-      "R": 5,
-      "effective": 17,
-      "L": 10,
-      "G": 7.0,
-      "score": 29.0
+      "P": 25,
+      "chunks": 17,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 3,
+      "tier2_bumps": 0,
+      "total_states": 9380,
+      "solvable_states": 4366,
+      "dead_ratio": 0.5345,
+      "score": 44.0
     },
-    "answer": "↓←↑← →↓→↑ ↑→←↑ →↓→↑ ←↑↑← →↓",
-    "path": "DLULRDRUURLURDRULUULRD",
+    "answer": "↑→←→ ↓←↑↓ ←↓←→ ↑↓←↑ ↓→↑↑ ←→↑← →",
+    "path": "URLRDLUDLDLRUDLUDRUULRULR",
     "checks": {
-      "base_solve": "SOLVED (22)",
-      "□#1(5,4)->.": "UNSOLVABLE (None)",
-      "□#1(5,4)->#": "UNSOLVABLE (None)",
-      "■#1(4,4)->.": "UNSOLVABLE (None)",
-      "■#1(4,4)->#": "UNSOLVABLE (None)",
-      "■#1(4,4)->□": "UNSOLVABLE (None)"
+      "base_solve": "SOLVED (25)",
+      "□#1(3,2)->.": "UNSOLVABLE (None)",
+      "□#1(3,2)->#": "UNSOLVABLE (None)",
+      "□#1(3,2)_push_faces": "DU",
+      "■#1(2,4)->.": "UNSOLVABLE (None)",
+      "■#1(2,4)->#": "UNSOLVABLE (None)",
+      "■#1(2,4)->□": "SOLVED (27)"
     },
-    "attempts_used": 86,
+    "attempts_used": 1111,
     "map": [
-      "########",
-      "#★##..##",
-      "#......#",
-      "#.....##",
-      "#...■□.#",
-      "#####.##",
-      "#.....@#",
-      "########"
+      "#######",
+      "###..##",
+      "###□..#",
+      "#★...##",
+      "#.■.@##",
+      "#.....#",
+      "#######"
     ]
   },
   {
@@ -1400,14 +1519,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 19.5,
+    "score": 37.0,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 7,
-      "G": 4.0,
-      "score": 19.5
+      "chunks": 12,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 3,
+      "tier2_bumps": 1,
+      "total_states": 2530,
+      "solvable_states": 1298,
+      "dead_ratio": 0.487,
+      "score": 37.0
     },
     "answer": "↓→←↑ →↓←→ ↑↓←↑ ↑→",
     "path": "DRLURDLRUDLUUR",
@@ -1439,14 +1561,17 @@
       "◇": 1
     },
     "par": 13,
-    "score": 13.5,
+    "score": 25.0,
     "score_breakdown": {
       "P": 13,
-      "R": 3,
-      "effective": 10,
-      "L": 3,
-      "G": 2.0,
-      "score": 13.5
+      "chunks": 9,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 237,
+      "solvable_states": 142,
+      "dead_ratio": 0.4008,
+      "score": 25.0
     },
     "answer": "→↓←↑ ↓←↑← ↑↓←→ ↑",
     "path": "RDLUDLULUDLRU",
@@ -1476,14 +1601,17 @@
       "↻": 1
     },
     "par": 12,
-    "score": 15.5,
+    "score": 24.0,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 9,
-      "G": 2.0,
-      "score": 15.5
+      "chunks": 7,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 272,
+      "solvable_states": 158,
+      "dead_ratio": 0.4191,
+      "score": 24.0
     },
     "answer": "↓←←↑ ↓↑←→ ↑↓←←",
     "path": "DLLUDULRUDLL",
@@ -1513,14 +1641,17 @@
       "▤": 1
     },
     "par": 14,
-    "score": 13.0,
+    "score": 27.0,
     "score_breakdown": {
       "P": 14,
-      "R": 3,
-      "effective": 11,
-      "L": 2,
-      "G": 1.0,
-      "score": 13.0
+      "chunks": 9,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 0,
+      "tier2_bumps": 2,
+      "total_states": 160,
+      "solvable_states": 111,
+      "dead_ratio": 0.3063,
+      "score": 27.0
     },
     "answer": "↑↑←↑ ↑↓←↑ →↑↑↓ ←→",
     "path": "UULUUDLURUUDLR",
@@ -1550,21 +1681,25 @@
       "□": 1
     },
     "par": 13,
-    "score": 17.0,
+    "score": 31.0,
     "score_breakdown": {
       "P": 13,
-      "R": 2,
-      "effective": 11,
-      "L": 6,
-      "G": 3.0,
-      "score": 17.0
+      "chunks": 10,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 777,
+      "solvable_states": 451,
+      "dead_ratio": 0.4196,
+      "score": 31.0
     },
     "answer": "↑↑→↓ ←↑→↑ ←→↑↓ ←",
     "path": "UURDLURULRUDL",
     "checks": {
       "base_solve": "SOLVED (13)",
       "□#1(2,3)->.": "UNSOLVABLE (None)",
-      "□#1(2,3)->#": "UNSOLVABLE (None)"
+      "□#1(2,3)->#": "UNSOLVABLE (None)",
+      "□#1(2,3)_push_faces": "DR"
     },
     "attempts_used": 51,
     "map": [
@@ -1588,14 +1723,17 @@
       "■": 1
     },
     "par": 24,
-    "score": 27.0,
+    "score": 41.5,
     "score_breakdown": {
       "P": 24,
-      "R": 4,
-      "effective": 20,
-      "L": 2,
-      "G": 6.0,
-      "score": 27.0
+      "chunks": 17,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 1058,
+      "solvable_states": 496,
+      "dead_ratio": 0.5312,
+      "score": 41.5
     },
     "answer": "↓→↑↓ ↑←←↓ ↑↓→→ ←→↑→ ←→↑← ←↑↑↓",
     "path": "DRUDULLDUDRRLRURLRULLUUD",
@@ -1630,14 +1768,17 @@
       "■": 1
     },
     "par": 22,
-    "score": 28.0,
+    "score": 42.0,
     "score_breakdown": {
       "P": 22,
-      "R": 3,
-      "effective": 19,
-      "L": 6,
-      "G": 6.0,
-      "score": 28.0
+      "chunks": 16,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 3,
+      "tier2_bumps": 2,
+      "total_states": 1096,
+      "solvable_states": 331,
+      "dead_ratio": 0.698,
+      "score": 42.0
     },
     "answer": "←←→↑ ↓→↑→ →←→↓ ←←↑← ↓←↑↓ ←→",
     "path": "LLRUDRURRLRDLLULDLUDLR",
@@ -1670,14 +1811,17 @@
       "↻": 1
     },
     "par": 20,
-    "score": 18.5,
+    "score": 29.5,
     "score_breakdown": {
       "P": 20,
-      "R": 7,
-      "effective": 13,
-      "L": 7,
-      "G": 2.0,
-      "score": 18.5
+      "chunks": 11,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 0,
+      "tier2_bumps": 2,
+      "total_states": 210,
+      "solvable_states": 161,
+      "dead_ratio": 0.2333,
+      "score": 29.5
     },
     "answer": "↑↑↓→ ←→↑↓ ←←→↑ ←↑←↓ ↑↓←→",
     "path": "UUDRLRUDLLRULULDUDLR",
@@ -1706,14 +1850,17 @@
       "◇": 1
     },
     "par": 15,
-    "score": 15.5,
+    "score": 26.5,
     "score_breakdown": {
       "P": 15,
-      "R": 4,
-      "effective": 11,
-      "L": 5,
-      "G": 2.0,
-      "score": 15.5
+      "chunks": 9,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 275,
+      "solvable_states": 202,
+      "dead_ratio": 0.2655,
+      "score": 26.5
     },
     "answer": "↑←←→ ↑↓↑← ↓↑←↑ ↓←→",
     "path": "ULLRUDULDULUDLR",
@@ -1744,14 +1891,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 17.0,
+    "score": 31.0,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 2,
-      "G": 4.0,
-      "score": 17.0
+      "chunks": 10,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 637,
+      "solvable_states": 231,
+      "dead_ratio": 0.6374,
+      "score": 31.0
     },
     "answer": "↓↑↓← ↑↑→↑ ←↑↑↓ ←→",
     "path": "DUDLUURULUUDLR",
@@ -1782,21 +1932,25 @@
       "□": 1
     },
     "par": 14,
-    "score": 16.0,
+    "score": 32.0,
     "score_breakdown": {
       "P": 14,
-      "R": 3,
-      "effective": 11,
-      "L": 4,
-      "G": 3.0,
-      "score": 16.0
+      "chunks": 10,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 753,
+      "solvable_states": 566,
+      "dead_ratio": 0.2483,
+      "score": 32.0
     },
     "answer": "→↓←→ ←↑↓↑ →↓←↑ ↓←",
     "path": "RDLRLUDURDLUDL",
     "checks": {
       "base_solve": "SOLVED (14)",
       "□#1(3,2)->.": "UNSOLVABLE (None)",
-      "□#1(3,2)->#": "UNSOLVABLE (None)"
+      "□#1(3,2)->#": "UNSOLVABLE (None)",
+      "□#1(3,2)_push_faces": "DR"
     },
     "attempts_used": 53,
     "map": [
@@ -1819,14 +1973,17 @@
       "▤": 1
     },
     "par": 13,
-    "score": 12.5,
+    "score": 27.5,
     "score_breakdown": {
       "P": 13,
-      "R": 4,
-      "effective": 9,
-      "L": 5,
-      "G": 1.0,
-      "score": 12.5
+      "chunks": 9,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 227,
+      "solvable_states": 174,
+      "dead_ratio": 0.2335,
+      "score": 27.5
     },
     "answer": "↑↑↓← ↑↑←→ ↑↓←→ ↑",
     "path": "UUDLUULRUDLRU",
@@ -1857,14 +2014,17 @@
       "■": 1
     },
     "par": 30,
-    "score": 27.5,
+    "score": 44.5,
     "score_breakdown": {
       "P": 30,
-      "R": 10,
-      "effective": 20,
-      "L": 3,
-      "G": 6.0,
-      "score": 27.5
+      "chunks": 18,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 3,
+      "tier2_bumps": 2,
+      "total_states": 796,
+      "solvable_states": 362,
+      "dead_ratio": 0.5452,
+      "score": 44.5
     },
     "answer": "↑←↑↓ ←→↑↓ ↑↓←→ ↑↑→↑ ↓→↑← →↓→→ ←→↑↓ ←→",
     "path": "ULUDLRUDUDLRUURUDRULRDRRLRUDLR",
@@ -1897,14 +2057,17 @@
       "■": 1
     },
     "par": 33,
-    "score": 37.0,
+    "score": 53.0,
     "score_breakdown": {
       "P": 33,
-      "R": 6,
-      "effective": 27,
-      "L": 10,
-      "G": 5.0,
-      "score": 37.0
+      "chunks": 22,
+      "max_chunk_hold": 10,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 2929,
+      "solvable_states": 952,
+      "dead_ratio": 0.675,
+      "score": 53.0
     },
     "answer": "↓←←↑ ←←↑↑ ←←↓← ↑↓←→ ↑→→← →↓←← ↓←↑← ←→↑↓ ←",
     "path": "DLLULLUULLDLUDLRURRLRDLLDLULLRUDL",
@@ -1939,21 +2102,25 @@
       "□": 1
     },
     "par": 12,
-    "score": 16.0,
+    "score": 30.0,
     "score_breakdown": {
       "P": 12,
-      "R": 2,
-      "effective": 10,
-      "L": 6,
-      "G": 3.0,
-      "score": 16.0
+      "chunks": 9,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 608,
+      "solvable_states": 215,
+      "dead_ratio": 0.6464,
+      "score": 30.0
     },
     "answer": "↑↑←↓ ←→↑← →↓←←",
     "path": "UULDLRULRDLL",
     "checks": {
       "base_solve": "SOLVED (12)",
       "□#1(5,3)->.": "UNSOLVABLE (None)",
-      "□#1(5,3)->#": "UNSOLVABLE (None)"
+      "□#1(5,3)->#": "UNSOLVABLE (None)",
+      "□#1(5,3)_push_faces": "DL"
     },
     "attempts_used": 118,
     "map": [
@@ -1976,14 +2143,17 @@
       "▤": 1
     },
     "par": 16,
-    "score": 14.5,
+    "score": 30.5,
     "score_breakdown": {
       "P": 16,
-      "R": 4,
-      "effective": 12,
-      "L": 3,
-      "G": 1.0,
-      "score": 14.5
+      "chunks": 11,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 278,
+      "solvable_states": 278,
+      "dead_ratio": 0.0,
+      "score": 30.5
     },
     "answer": "↑←←↑ ←←→↑ ←↑←↑ ←→↑↓",
     "path": "ULLULLRULULULRUD",
@@ -2013,14 +2183,17 @@
       "◇": 1
     },
     "par": 12,
-    "score": 15.0,
+    "score": 24.5,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 8,
-      "G": 2.0,
-      "score": 15.0
+      "chunks": 7,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 329,
+      "solvable_states": 255,
+      "dead_ratio": 0.2249,
+      "score": 24.5
     },
     "answer": "↓↑←← ↓→→↑ ←→←→",
     "path": "DULLDRRULRLR",
@@ -2050,14 +2223,17 @@
       "↻": 1
     },
     "par": 16,
-    "score": 14.5,
+    "score": 30.5,
     "score_breakdown": {
       "P": 16,
-      "R": 5,
-      "effective": 11,
-      "L": 3,
-      "G": 2.0,
-      "score": 14.5
+      "chunks": 10,
+      "max_chunk_hold": 8,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 219,
+      "solvable_states": 124,
+      "dead_ratio": 0.4338,
+      "score": 30.5
     },
     "answer": "→↑←↑ ↓←←→ ←→↑↓ ←↑→↑",
     "path": "RULUDLLRLRUDLURU",
@@ -2086,14 +2262,17 @@
       "■": 1
     },
     "par": 17,
-    "score": 21.0,
+    "score": 33.0,
     "score_breakdown": {
       "P": 17,
-      "R": 4,
-      "effective": 13,
-      "L": 8,
-      "G": 4.0,
-      "score": 21.0
+      "chunks": 12,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 2,
+      "tier2_bumps": 3,
+      "total_states": 253,
+      "solvable_states": 253,
+      "dead_ratio": 0.0,
+      "score": 33.0
     },
     "answer": "↑→←→ ↑↑←← ↑↓←↑ →↓←→ ↑",
     "path": "URLRUULLUDLURDLRU",
@@ -2126,14 +2305,17 @@
       "↻": 1
     },
     "par": 21,
-    "score": 26.5,
+    "score": 45.5,
     "score_breakdown": {
       "P": 21,
-      "R": 3,
-      "effective": 18,
-      "L": 7,
-      "G": 5.0,
-      "score": 26.5
+      "chunks": 18,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 4579,
+      "solvable_states": 490,
+      "dead_ratio": 0.893,
+      "score": 45.5
     },
     "answer": "↑→↑↓ ↑←↑→ ↑↓←↑ ↓↑←↓ ←←↑← ↑",
     "path": "URUDULURUDLUDULDLLULU",
@@ -2141,6 +2323,7 @@
       "base_solve": "SOLVED (21)",
       "□#1(2,4)->.": "UNSOLVABLE (None)",
       "□#1(2,4)->#": "UNSOLVABLE (None)",
+      "□#1(2,4)_push_faces": "LR",
       "↻#1(2,6)->.": "UNSOLVABLE (None)"
     },
     "attempts_used": 359,
@@ -2167,14 +2350,17 @@
       "◇": 1
     },
     "par": 28,
-    "score": 30.5,
+    "score": 50.5,
     "score_breakdown": {
       "P": 28,
-      "R": 7,
-      "effective": 21,
-      "L": 9,
-      "G": 5.0,
-      "score": 30.5
+      "chunks": 21,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 2,
+      "tier2_bumps": 3,
+      "total_states": 2677,
+      "solvable_states": 352,
+      "dead_ratio": 0.8685,
+      "score": 50.5
     },
     "answer": "↓↑↓← ←↑↓← ↑↓←↑ ←↓←↑ →↑→↓ ←→↑← →↑↑↓",
     "path": "DUDLLUDLUDLULDLURURDLRULRUUD",
@@ -2182,6 +2368,7 @@
       "base_solve": "SOLVED (28)",
       "□#1(2,2)->.": "UNSOLVABLE (None)",
       "□#1(2,2)->#": "UNSOLVABLE (None)",
+      "□#1(2,2)_push_faces": "DLRU",
       "◇#1(3,3)->.": "UNSOLVABLE (None)",
       "start_at_◇#1(3,3)": "UNSOLVABLE (None)",
       "ban_all_prep_pre_◇": "UNSOLVABLE (None)"
@@ -2208,14 +2395,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 17.0,
+    "score": 30.0,
     "score_breakdown": {
       "P": 14,
-      "R": 3,
-      "effective": 11,
-      "L": 4,
-      "G": 4.0,
-      "score": 17.0
+      "chunks": 9,
+      "max_chunk_hold": 9,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 192,
+      "solvable_states": 192,
+      "dead_ratio": 0.0,
+      "score": 30.0
     },
     "answer": "↑↓↑← ↑↑←→ ↑←→↑ ↑↓",
     "path": "UDULUULRULRUUD",
@@ -2246,14 +2436,17 @@
       "◇": 1
     },
     "par": 14,
-    "score": 15.5,
+    "score": 21.5,
     "score_breakdown": {
       "P": 14,
-      "R": 4,
-      "effective": 10,
-      "L": 7,
-      "G": 2.0,
-      "score": 15.5
+      "chunks": 6,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 0,
+      "tier2_bumps": 2,
+      "total_states": 204,
+      "solvable_states": 139,
+      "dead_ratio": 0.3186,
+      "score": 21.5
     },
     "answer": "↑←←↑ ↑→↑↑ ↑↑→↑ ↑↓",
     "path": "ULLUURUUUURUUD",
@@ -2283,14 +2476,17 @@
       "↻": 1
     },
     "par": 14,
-    "score": 18.0,
+    "score": 29.0,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 8,
-      "G": 2.0,
-      "score": 18.0
+      "chunks": 9,
+      "max_chunk_hold": 9,
+      "tier1_bumps": 0,
+      "tier2_bumps": 1,
+      "total_states": 286,
+      "solvable_states": 215,
+      "dead_ratio": 0.2483,
+      "score": 29.0
     },
     "answer": "↑↑→↑ ↑↓↑← ↑→↑← ←↓",
     "path": "UURUUDULURULLD",
@@ -2319,21 +2515,26 @@
       "□": 1
     },
     "par": 15,
-    "score": 20.0,
+    "score": 27.5,
     "score_breakdown": {
       "P": 15,
-      "R": 3,
-      "effective": 12,
-      "L": 10,
-      "G": 3.0,
-      "score": 20.0
+      "chunks": 9,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 479,
+      "solvable_states": 479,
+      "dead_ratio": 0.0,
+      "score": 27.5
     },
     "answer": "←←→↑ ←→←→ ↑←←↑ ↑↓←",
     "path": "LLRULRLRULLUUDL",
     "checks": {
       "base_solve": "SOLVED (15)",
       "□#1(4,1)->.": "UNSOLVABLE (None)",
-      "□#1(4,1)->#": "UNSOLVABLE (None)"
+      "□#1(4,1)->#": "UNSOLVABLE (None)",
+      "□#1(4,1)_push_faces": "R",
+      "□#1(4,1)->#(5,1)": "UNSOLVABLE (None)"
     },
     "attempts_used": 42,
     "map": [
@@ -2356,14 +2557,17 @@
       "▤": 1
     },
     "par": 16,
-    "score": 13.5,
+    "score": 27.5,
     "score_breakdown": {
       "P": 16,
-      "R": 5,
-      "effective": 11,
-      "L": 3,
-      "G": 1.0,
-      "score": 13.5
+      "chunks": 9,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 0,
+      "tier2_bumps": 2,
+      "total_states": 154,
+      "solvable_states": 101,
+      "dead_ratio": 0.3442,
+      "score": 27.5
     },
     "answer": "↑↑↓← ←→↑↑ ←→↑↓ ←→↑↑",
     "path": "UUDLLRUULRUDLRUU",
@@ -2394,14 +2598,17 @@
       "↻": 1
     },
     "par": 26,
-    "score": 30.0,
+    "score": 44.5,
     "score_breakdown": {
       "P": 26,
-      "R": 4,
-      "effective": 22,
-      "L": 4,
-      "G": 6.0,
-      "score": 30.0
+      "chunks": 19,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 2157,
+      "solvable_states": 1040,
+      "dead_ratio": 0.5178,
+      "score": 44.5
     },
     "answer": "↓↑↓← ←→↑↓ →→←→ ↑←→↑ →→←→ ↑←←↑ ↑↓",
     "path": "DUDLLRUDRRLRULRURRLRULLUUD",
@@ -2435,14 +2642,17 @@
       "↻": 1
     },
     "par": 29,
-    "score": 32.5,
+    "score": 49.0,
     "score_breakdown": {
       "P": 29,
-      "R": 5,
-      "effective": 24,
-      "L": 5,
-      "G": 6.0,
-      "score": 32.5
+      "chunks": 21,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 2866,
+      "solvable_states": 879,
+      "dead_ratio": 0.6933,
+      "score": 49.0
     },
     "answer": "↓↑↓← ←↑→→ ↑←↓→ ↑←↓← ←→↑↓ ←↑←← →↑↑← ↓",
     "path": "DUDLLURRULDRULDLLRUDLULLRUULD",
@@ -2476,14 +2686,17 @@
       "■": 1
     },
     "par": 12,
-    "score": 17.0,
+    "score": 18.5,
     "score_breakdown": {
       "P": 12,
-      "R": 2,
-      "effective": 10,
-      "L": 6,
-      "G": 4.0,
-      "score": 17.0
+      "chunks": 7,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 0,
+      "tier2_bumps": 0,
+      "total_states": 167,
+      "solvable_states": 167,
+      "dead_ratio": 0.0,
+      "score": 18.5
     },
     "answer": "↑↑↑↓ ↑←←↑ ↑←←→",
     "path": "UUUDULLUULLR",
@@ -2514,14 +2727,17 @@
       "↻": 1
     },
     "par": 16,
-    "score": 18.0,
+    "score": 32.5,
     "score_breakdown": {
       "P": 16,
-      "R": 3,
-      "effective": 13,
-      "L": 6,
-      "G": 2.0,
-      "score": 18.0
+      "chunks": 10,
+      "max_chunk_hold": 9,
+      "tier1_bumps": 0,
+      "tier2_bumps": 2,
+      "total_states": 278,
+      "solvable_states": 189,
+      "dead_ratio": 0.3201,
+      "score": 32.5
     },
     "answer": "↑←←→ ↑←↓↑ ←→↑← ←↑↑↓",
     "path": "ULLRULDULRULLUUD",
@@ -2550,21 +2766,25 @@
       "□": 1
     },
     "par": 14,
-    "score": 16.5,
+    "score": 27.0,
     "score_breakdown": {
       "P": 14,
-      "R": 3,
-      "effective": 11,
-      "L": 5,
-      "G": 3.0,
-      "score": 16.5
+      "chunks": 8,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 865,
+      "solvable_states": 299,
+      "dead_ratio": 0.6543,
+      "score": 27.0
     },
     "answer": "↓↑↓← ←↑↓→ ↑↑←→ ←→",
     "path": "DUDLLUDRUULRLR",
     "checks": {
       "base_solve": "SOLVED (14)",
       "□#1(2,2)->.": "UNSOLVABLE (None)",
-      "□#1(2,2)->#": "UNSOLVABLE (None)"
+      "□#1(2,2)->#": "UNSOLVABLE (None)",
+      "□#1(2,2)_push_faces": "DU"
     },
     "attempts_used": 141,
     "map": [
@@ -2587,14 +2807,17 @@
       "◇": 1
     },
     "par": 16,
-    "score": 18.5,
+    "score": 27.0,
     "score_breakdown": {
       "P": 16,
-      "R": 4,
-      "effective": 12,
-      "L": 9,
-      "G": 2.0,
-      "score": 18.5
+      "chunks": 10,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 243,
+      "solvable_states": 194,
+      "dead_ratio": 0.2016,
+      "score": 27.0
     },
     "answer": "↓←←↑ ↓←↑↓ ↑↓←→ →↓←←",
     "path": "DLLUDLUDUDLRRDLL",
@@ -2625,14 +2848,17 @@
       "▤": 1
     },
     "par": 12,
-    "score": 10.5,
+    "score": 23.0,
     "score_breakdown": {
       "P": 12,
-      "R": 4,
-      "effective": 8,
-      "L": 3,
-      "G": 1.0,
-      "score": 10.5
+      "chunks": 8,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 0,
+      "tier2_bumps": 1,
+      "total_states": 120,
+      "solvable_states": 80,
+      "dead_ratio": 0.3333,
+      "score": 23.0
     },
     "answer": "↑←←→ ↑↑←→ ↑↓←→",
     "path": "ULLRUULRUDLR",
@@ -2663,14 +2889,17 @@
       "■": 1
     },
     "par": 22,
-    "score": 27.5,
+    "score": 38.5,
     "score_breakdown": {
       "P": 22,
-      "R": 4,
-      "effective": 18,
-      "L": 7,
-      "G": 6.0,
-      "score": 27.5
+      "chunks": 13,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 873,
+      "solvable_states": 278,
+      "dead_ratio": 0.6816,
+      "score": 38.5
     },
     "answer": "↓→→↑ ←↑↑↓ ↑↑↓← ↑↑→↑ ←↑↑↓ ←→",
     "path": "DRRULUUDUUDLUURULUUDLR",
@@ -2705,14 +2934,17 @@
       "↻": 1
     },
     "par": 24,
-    "score": 29.0,
+    "score": 46.0,
     "score_breakdown": {
       "P": 24,
-      "R": 4,
-      "effective": 20,
-      "L": 8,
-      "G": 5.0,
-      "score": 29.0
+      "chunks": 17,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 2,
+      "tier2_bumps": 4,
+      "total_states": 990,
+      "solvable_states": 367,
+      "dead_ratio": 0.6293,
+      "score": 46.0
     },
     "answer": "↓←↑← ←↓←→ ↑←→↓ ←→↑← ↑←↑↓ ←↑→↑",
     "path": "DLULLDLRULRDLRULULUDLURU",
@@ -2720,6 +2952,7 @@
       "base_solve": "SOLVED (24)",
       "□#1(2,5)->.": "UNSOLVABLE (None)",
       "□#1(2,5)->#": "UNSOLVABLE (None)",
+      "□#1(2,5)_push_faces": "LR",
       "↻#1(3,5)->.": "UNSOLVABLE (None)"
     },
     "attempts_used": 792,
@@ -2744,14 +2977,17 @@
       "◇": 1
     },
     "par": 14,
-    "score": 14.5,
+    "score": 25.5,
     "score_breakdown": {
       "P": 14,
-      "R": 3,
-      "effective": 11,
-      "L": 3,
-      "G": 2.0,
-      "score": 14.5
+      "chunks": 9,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 146,
+      "solvable_states": 130,
+      "dead_ratio": 0.1096,
+      "score": 25.5
     },
     "answer": "↑↑↓→ →↓←↑ →↑↑↓ ←→",
     "path": "UUDRRDLURUUDLR",
@@ -2781,21 +3017,25 @@
       "□": 1
     },
     "par": 12,
-    "score": 15.5,
+    "score": 26.5,
     "score_breakdown": {
       "P": 12,
-      "R": 2,
-      "effective": 10,
-      "L": 5,
-      "G": 3.0,
-      "score": 15.5
+      "chunks": 7,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 0,
+      "tier2_bumps": 1,
+      "total_states": 501,
+      "solvable_states": 238,
+      "dead_ratio": 0.525,
+      "score": 26.5
     },
     "answer": "←←↓→ ↑↑←→ ↑←→↓",
     "path": "LLDRUULRULRD",
     "checks": {
       "base_solve": "SOLVED (12)",
       "□#1(2,3)->.": "UNSOLVABLE (None)",
-      "□#1(2,3)->#": "UNSOLVABLE (None)"
+      "□#1(2,3)->#": "UNSOLVABLE (None)",
+      "□#1(2,3)_push_faces": "DR"
     },
     "attempts_used": 170,
     "map": [
@@ -2818,14 +3058,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 19.0,
+    "score": 29.5,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 6,
-      "G": 4.0,
-      "score": 19.0
+      "chunks": 9,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 1242,
+      "solvable_states": 421,
+      "dead_ratio": 0.661,
+      "score": 29.5
     },
     "answer": "↓↓↓→ ↑↓→↑ ↑→↑← →↓",
     "path": "DDDRUDRUURULRD",
@@ -2856,14 +3099,17 @@
       "↻": 1
     },
     "par": 12,
-    "score": 14.0,
+    "score": 28.0,
     "score_breakdown": {
       "P": 12,
-      "R": 4,
-      "effective": 8,
-      "L": 8,
-      "G": 2.0,
-      "score": 14.0
+      "chunks": 7,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 212,
+      "solvable_states": 135,
+      "dead_ratio": 0.3632,
+      "score": 28.0
     },
     "answer": "↓←←→ ↑↓↑↓ ←→↑↓",
     "path": "DLLRUDUDLRUD",
@@ -2891,14 +3137,17 @@
       "▤": 1
     },
     "par": 14,
-    "score": 15.0,
+    "score": 31.5,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 4,
-      "G": 1.0,
-      "score": 15.0
+      "chunks": 11,
+      "max_chunk_hold": 8,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 382,
+      "solvable_states": 343,
+      "dead_ratio": 0.1021,
+      "score": 31.5
     },
     "answer": "→←→↓ ←↑←↑ ←→↑← ←↓",
     "path": "RLRDLULULRULLD",
@@ -2929,14 +3178,17 @@
       "↻": 1
     },
     "par": 30,
-    "score": 27.5,
+    "score": 41.0,
     "score_breakdown": {
       "P": 30,
-      "R": 10,
-      "effective": 20,
-      "L": 5,
-      "G": 5.0,
-      "score": 27.5
+      "chunks": 16,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 1,
+      "tier2_bumps": 3,
+      "total_states": 1204,
+      "solvable_states": 309,
+      "dead_ratio": 0.7434,
+      "score": 41.0
     },
     "answer": "←←→↓ ↑↓←→ ↑←↓← ↑←→↓ ↑←→↓ ←←←↑ ↑←←→ ↑↓",
     "path": "LLRDUDLRULDLULRDULRDLLLUULLRUD",
@@ -2944,6 +3196,7 @@
       "base_solve": "SOLVED (30)",
       "□#1(1,2)->.": "UNSOLVABLE (None)",
       "□#1(1,2)->#": "UNSOLVABLE (None)",
+      "□#1(1,2)_push_faces": "DU",
       "↻#1(1,4)->.": "UNSOLVABLE (None)"
     },
     "attempts_used": 566,
@@ -2969,14 +3222,17 @@
       "↻": 1
     },
     "par": 22,
-    "score": 26.0,
+    "score": 43.0,
     "score_breakdown": {
       "P": 22,
-      "R": 3,
-      "effective": 19,
-      "L": 2,
-      "G": 6.0,
-      "score": 26.0
+      "chunks": 15,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 2,
+      "tier2_bumps": 3,
+      "total_states": 2026,
+      "solvable_states": 972,
+      "dead_ratio": 0.5202,
+      "score": 43.0
     },
     "answer": "↓→←→ ↑↓↑↑ ↑←↑↓ ↑←←→ ←↓←← ↓↓",
     "path": "DRLRUDUUULUDULLRLDLLDD",
@@ -3009,14 +3265,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 19.0,
+    "score": 32.5,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 6,
-      "G": 4.0,
-      "score": 19.0
+      "chunks": 11,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 941,
+      "solvable_states": 626,
+      "dead_ratio": 0.3348,
+      "score": 32.5
     },
     "answer": "↓→↑↑ ←→↑↓ ←→↑← ←↓",
     "path": "DRUULRUDLRULLD",
@@ -3047,14 +3306,17 @@
       "◇": 1
     },
     "par": 13,
-    "score": 16.5,
+    "score": 22.0,
     "score_breakdown": {
       "P": 13,
-      "R": 3,
-      "effective": 10,
-      "L": 9,
-      "G": 2.0,
-      "score": 16.5
+      "chunks": 8,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 205,
+      "solvable_states": 205,
+      "dead_ratio": 0.0,
+      "score": 22.0
     },
     "answer": "↑→↑← →↑↑↓ ↓←←→ ↑",
     "path": "URULRUUDDLLRU",
@@ -3085,21 +3347,25 @@
       "□": 1
     },
     "par": 18,
-    "score": 17.0,
+    "score": 31.5,
     "score_breakdown": {
       "P": 18,
-      "R": 5,
-      "effective": 13,
-      "L": 2,
-      "G": 3.0,
-      "score": 17.0
+      "chunks": 10,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 779,
+      "solvable_states": 415,
+      "dead_ratio": 0.4673,
+      "score": 31.5
     },
     "answer": "←↓↑↓ ←→←→ ↑←→↓ ←←↑↓ ↑↓",
     "path": "LDUDLRLRULRDLLUDUD",
     "checks": {
       "base_solve": "SOLVED (18)",
       "□#1(3,2)->.": "UNSOLVABLE (None)",
-      "□#1(3,2)->#": "UNSOLVABLE (None)"
+      "□#1(3,2)->#": "UNSOLVABLE (None)",
+      "□#1(3,2)_push_faces": "LR"
     },
     "attempts_used": 73,
     "map": [
@@ -3123,14 +3389,17 @@
       "↻": 1
     },
     "par": 14,
-    "score": 14.0,
+    "score": 25.5,
     "score_breakdown": {
       "P": 14,
-      "R": 4,
-      "effective": 10,
-      "L": 4,
-      "G": 2.0,
-      "score": 14.0
+      "chunks": 10,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 153,
+      "solvable_states": 113,
+      "dead_ratio": 0.2614,
+      "score": 25.5
     },
     "answer": "↑←↑← →↑←↑ ↓→↑↓ ←→",
     "path": "ULULRULUDRUDLR",
@@ -3159,14 +3428,17 @@
       "▤": 1
     },
     "par": 20,
-    "score": 20.0,
+    "score": 37.0,
     "score_breakdown": {
       "P": 20,
-      "R": 4,
-      "effective": 16,
-      "L": 6,
-      "G": 1.0,
-      "score": 20.0
+      "chunks": 15,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 255,
+      "solvable_states": 206,
+      "dead_ratio": 0.1922,
+      "score": 37.0
     },
     "answer": "↑↑→↑ ↑↓←→ ↑←↑← ↑↓←→ ↑←←↓",
     "path": "UURUUDLRULULUDLRULLD",
@@ -3197,14 +3469,17 @@
       "■": 1
     },
     "par": 34,
-    "score": 33.0,
+    "score": 54.5,
     "score_breakdown": {
       "P": 34,
-      "R": 10,
-      "effective": 24,
-      "L": 4,
-      "G": 7.0,
-      "score": 33.0
+      "chunks": 23,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 3,
+      "tier2_bumps": 3,
+      "total_states": 10112,
+      "solvable_states": 469,
+      "dead_ratio": 0.9536,
+      "score": 54.5
     },
     "answer": "→↓→↑ ←↑↑↓ ←→↑← →↑↑← ↓←↑↓ ←→↑↓ ←↑↓→ ↑↓↑↓ ←→",
     "path": "RDRULUUDLRULRUULDLUDLRUDLUDRUDUDLR",
@@ -3212,6 +3487,7 @@
       "base_solve": "SOLVED (34)",
       "□#1(4,4)->.": "UNSOLVABLE (None)",
       "□#1(4,4)->#": "UNSOLVABLE (None)",
+      "□#1(4,4)_push_faces": "DLRU",
       "■#1(6,5)->.": "UNSOLVABLE (None)",
       "■#1(6,5)->#": "UNSOLVABLE (None)",
       "■#1(6,5)->□": "UNSOLVABLE (None)"
@@ -3239,14 +3515,17 @@
       "■": 1
     },
     "par": 26,
-    "score": 27.5,
+    "score": 38.5,
     "score_breakdown": {
       "P": 26,
-      "R": 6,
-      "effective": 20,
-      "L": 5,
-      "G": 5.0,
-      "score": 27.5
+      "chunks": 16,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 1320,
+      "solvable_states": 385,
+      "dead_ratio": 0.7083,
+      "score": 38.5
     },
     "answer": "↑←←↑ ←←→↑ ←→↑↓ ←↓↓↑ ↓→↑↑ ←←→← ←→",
     "path": "ULLULLRULRUDLDDUDRUULLRLLR",
@@ -3279,14 +3558,17 @@
       "↻": 1
     },
     "par": 12,
-    "score": 13.5,
+    "score": 21.5,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 5,
-      "G": 2.0,
-      "score": 13.5
+      "chunks": 7,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 0,
+      "tier2_bumps": 0,
+      "total_states": 164,
+      "solvable_states": 91,
+      "dead_ratio": 0.4451,
+      "score": 21.5
     },
     "answer": "↑↑←← →↑↑← ↓↓←→",
     "path": "UULLRUULDDLR",
@@ -3315,14 +3597,17 @@
       "◇": 1
     },
     "par": 16,
-    "score": 17.0,
+    "score": 29.0,
     "score_breakdown": {
       "P": 16,
-      "R": 3,
-      "effective": 13,
-      "L": 4,
-      "G": 2.0,
-      "score": 17.0
+      "chunks": 10,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 0,
+      "tier2_bumps": 2,
+      "total_states": 180,
+      "solvable_states": 118,
+      "dead_ratio": 0.3444,
+      "score": 29.0
     },
     "answer": "↑←←→ ↓↑↓→ ↑←↓← ↑↓←→",
     "path": "ULLRDUDRULDLUDLR",
@@ -3353,14 +3638,17 @@
       "■": 1
     },
     "par": 12,
-    "score": 17.0,
+    "score": 30.5,
     "score_breakdown": {
       "P": 12,
-      "R": 2,
-      "effective": 10,
-      "L": 6,
-      "G": 4.0,
-      "score": 17.0
+      "chunks": 9,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 1659,
+      "solvable_states": 1098,
+      "dead_ratio": 0.3382,
+      "score": 30.5
     },
     "answer": "←→←↑ ←→←↑ →↓←←",
     "path": "LRLULRLURDLL",
@@ -3386,35 +3674,40 @@
     "iso_week": "2027-W09",
     "day": "Thu",
     "slot": "weekday",
-    "size": "6x7",
+    "size": "8x6",
     "gimmicks": {
       "□": 1
     },
-    "par": 12,
-    "score": 15.0,
+    "par": 20,
+    "score": 42.5,
     "score_breakdown": {
-      "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 6,
-      "G": 3.0,
-      "score": 15.0
+      "P": 20,
+      "chunks": 14,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 2,
+      "tier2_bumps": 4,
+      "total_states": 1111,
+      "solvable_states": 258,
+      "dead_ratio": 0.7678,
+      "score": 42.5
     },
-    "answer": "↓←↑← ←↑↑← ↓←←→",
-    "path": "DLULLUULDLLR",
+    "answer": "↓←↑← ←↑↑↓ ←↑←↓ ←→↑← ↓→↑↓",
+    "path": "DLULLUUDLULDLRULDRUD",
     "checks": {
-      "base_solve": "SOLVED (12)",
-      "□#1(3,4)->.": "UNSOLVABLE (None)",
-      "□#1(3,4)->#": "UNSOLVABLE (None)"
+      "base_solve": "SOLVED (20)",
+      "□#1(5,3)->.": "UNSOLVABLE (None)",
+      "□#1(5,3)->#": "UNSOLVABLE (None)",
+      "□#1(5,3)_push_faces": "U",
+      "□#1(5,3)->#(5,2)": "SOLVED (12)"
     },
-    "attempts_used": 372,
+    "attempts_used": 14,
     "map": [
-      "#######",
-      "#.#..★#",
-      "#...###",
-      "#...#.#",
-      "#..□@.#",
-      "#######"
+      "########",
+      "##.#...#",
+      "#......#",
+      "##.#.□##",
+      "#.★##.@#",
+      "########"
     ]
   },
   {
@@ -3428,14 +3721,17 @@
       "▤": 1
     },
     "par": 14,
-    "score": 14.0,
+    "score": 28.5,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 2,
-      "G": 1.0,
-      "score": 14.0
+      "chunks": 10,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 0,
+      "tier2_bumps": 2,
+      "total_states": 121,
+      "solvable_states": 72,
+      "dead_ratio": 0.405,
+      "score": 28.5
     },
     "answer": "↑↑→↑ ↑←↓→ ↑←↑↑ ↓→",
     "path": "UURUULDRULUUDR",
@@ -3466,14 +3762,17 @@
       "■": 1
     },
     "par": 22,
-    "score": 24.0,
+    "score": 39.5,
     "score_breakdown": {
       "P": 22,
-      "R": 6,
-      "effective": 16,
-      "L": 4,
-      "G": 6.0,
-      "score": 24.0
+      "chunks": 15,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 3,
+      "tier2_bumps": 2,
+      "total_states": 529,
+      "solvable_states": 390,
+      "dead_ratio": 0.2628,
+      "score": 39.5
     },
     "answer": "↑↑↓→ ↑↓←→ ↑←↑→ ↑←→↓ ←→↑→ ←↑",
     "path": "UUDRUDLRULURULRDLRURLU",
@@ -3507,14 +3806,17 @@
       "↻": 1
     },
     "par": 26,
-    "score": 29.5,
+    "score": 51.0,
     "score_breakdown": {
       "P": 26,
-      "R": 4,
-      "effective": 22,
-      "L": 5,
-      "G": 5.0,
-      "score": 29.5
+      "chunks": 20,
+      "max_chunk_hold": 7,
+      "tier1_bumps": 2,
+      "tier2_bumps": 3,
+      "total_states": 5428,
+      "solvable_states": 733,
+      "dead_ratio": 0.865,
+      "score": 51.0
     },
     "answer": "←↑←→ ←↑↓→ ↑↓↑← ↓←←↑ ↓→←↑ →↓←→ ←→",
     "path": "LULRLUDRUDULDLLUDRLURDLRLR",
@@ -3522,6 +3824,7 @@
       "base_solve": "SOLVED (26)",
       "□#1(3,2)->.": "UNSOLVABLE (None)",
       "□#1(3,2)->#": "UNSOLVABLE (None)",
+      "□#1(3,2)_push_faces": "DU",
       "↻#1(5,3)->.": "UNSOLVABLE (None)"
     },
     "attempts_used": 362,
@@ -3541,34 +3844,40 @@
     "iso_week": "2027-W10",
     "day": "Mon",
     "slot": "weekday",
-    "size": "6x7",
+    "size": "7x7",
     "gimmicks": {
       "□": 1
     },
-    "par": 14,
-    "score": 16.0,
+    "par": 12,
+    "score": 25.5,
     "score_breakdown": {
-      "P": 14,
-      "R": 4,
-      "effective": 10,
-      "L": 6,
-      "G": 3.0,
-      "score": 16.0
+      "P": 12,
+      "chunks": 7,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 0,
+      "tier2_bumps": 1,
+      "total_states": 611,
+      "solvable_states": 476,
+      "dead_ratio": 0.2209,
+      "score": 25.5
     },
-    "answer": "↓←←↑ ↑←↑← →↓←↑ ↓←",
-    "path": "DLLUULULRDLUDL",
+    "answer": "↑←←→ ↑↓←↑ ↑←←→",
+    "path": "ULLRUDLUULLR",
     "checks": {
-      "base_solve": "SOLVED (14)",
-      "□#1(1,3)->.": "UNSOLVABLE (None)",
-      "□#1(1,3)->#": "UNSOLVABLE (None)"
+      "base_solve": "SOLVED (12)",
+      "□#1(5,2)->.": "UNSOLVABLE (None)",
+      "□#1(5,2)->#": "UNSOLVABLE (None)",
+      "□#1(5,2)_push_faces": "D",
+      "□#1(5,2)->#(5,3)": "UNSOLVABLE (None)"
     },
-    "attempts_used": 325,
+    "attempts_used": 87,
     "map": [
       "#######",
-      "#.#####",
-      "#@##..#",
-      "#□...##",
-      "#....★#",
+      "###...#",
+      "##.@#□#",
+      "#.##..#",
+      "#.★...#",
+      "##.#..#",
       "#######"
     ]
   },
@@ -3583,14 +3892,17 @@
       "▤": 1
     },
     "par": 12,
-    "score": 12.5,
+    "score": 25.0,
     "score_breakdown": {
       "P": 12,
-      "R": 2,
-      "effective": 10,
-      "L": 3,
-      "G": 1.0,
-      "score": 12.5
+      "chunks": 9,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 1,
+      "tier2_bumps": 0,
+      "total_states": 168,
+      "solvable_states": 120,
+      "dead_ratio": 0.2857,
+      "score": 25.0
     },
     "answer": "←↓←↑ ↓→↑↓ ←↑↑→",
     "path": "LDLUDRUDLUUR",
@@ -3620,14 +3932,17 @@
       "↻": 1
     },
     "par": 12,
-    "score": 15.5,
+    "score": 25.0,
     "score_breakdown": {
       "P": 12,
-      "R": 1,
-      "effective": 11,
-      "L": 5,
-      "G": 2.0,
-      "score": 15.5
+      "chunks": 9,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 256,
+      "solvable_states": 201,
+      "dead_ratio": 0.2148,
+      "score": 25.0
     },
     "answer": "↓←←← ↓←↑↓ ←↑↑→",
     "path": "DLLLDLUDLUUR",
@@ -3656,14 +3971,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 18.5,
+    "score": 34.5,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 5,
-      "G": 4.0,
-      "score": 18.5
+      "chunks": 10,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 2948,
+      "solvable_states": 1189,
+      "dead_ratio": 0.5967,
+      "score": 34.5
     },
     "answer": "↑→←→ ↑↓↓← ←↓↑← ↓→",
     "path": "URLRUDDLLDULDR",
@@ -3695,14 +4013,17 @@
       "◇": 1
     },
     "par": 13,
-    "score": 16.5,
+    "score": 22.5,
     "score_breakdown": {
       "P": 13,
-      "R": 3,
-      "effective": 10,
-      "L": 9,
-      "G": 2.0,
-      "score": 16.5
+      "chunks": 7,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 204,
+      "solvable_states": 125,
+      "dead_ratio": 0.3873,
+      "score": 22.5
     },
     "answer": "↓↑←← ↓←←→ ↑→↑↓ ←",
     "path": "DULLDLLRURUDL",
@@ -3732,14 +4053,17 @@
       "↻": 1
     },
     "par": 23,
-    "score": 27.0,
+    "score": 42.5,
     "score_breakdown": {
       "P": 23,
-      "R": 4,
-      "effective": 19,
-      "L": 6,
-      "G": 5.0,
-      "score": 27.0
+      "chunks": 17,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 1673,
+      "solvable_states": 761,
+      "dead_ratio": 0.5451,
+      "score": 42.5
     },
     "answer": "↑↑↓→ ↑↓←↑ →↓←↑ ↓←↑↓ ←→↑← ↑↑↓",
     "path": "UUDRUDLURDLUDLUDLRULUUD",
@@ -3747,6 +4071,8 @@
       "base_solve": "SOLVED (23)",
       "□#1(2,2)->.": "UNSOLVABLE (None)",
       "□#1(2,2)->#": "UNSOLVABLE (None)",
+      "□#1(2,2)_push_faces": "D",
+      "□#1(2,2)->#(2,3)": "UNSOLVABLE (None)",
       "↻#1(4,5)->.": "UNSOLVABLE (None)"
     },
     "attempts_used": 70,
@@ -3772,14 +4098,17 @@
       "▤": 1
     },
     "par": 28,
-    "score": 31.0,
+    "score": 50.0,
     "score_breakdown": {
       "P": 28,
-      "R": 4,
-      "effective": 24,
-      "L": 6,
-      "G": 4.0,
-      "score": 31.0
+      "chunks": 21,
+      "max_chunk_hold": 6,
+      "tier1_bumps": 1,
+      "tier2_bumps": 3,
+      "total_states": 2164,
+      "solvable_states": 451,
+      "dead_ratio": 0.7916,
+      "score": 50.0
     },
     "answer": "↑↑←↓ ←→↑↓ ←↑→↓ ←↑→↑ ↑↓←↑ ↓→↑↑ ←→←→",
     "path": "UULDLRUDLURDLURUUDLUDRUULRLR",
@@ -3787,6 +4116,7 @@
       "base_solve": "SOLVED (28)",
       "□#1(5,2)->.": "UNSOLVABLE (None)",
       "□#1(5,2)->#": "UNSOLVABLE (None)",
+      "□#1(5,2)_push_faces": "DLRU",
       "▤#1(6,2)->#": "UNSOLVABLE (None)",
       "all_▤->.": "SOLVED (32)"
     },
@@ -3811,14 +4141,17 @@
       "↻": 1
     },
     "par": 12,
-    "score": 13.5,
+    "score": 24.5,
     "score_breakdown": {
       "P": 12,
-      "R": 3,
-      "effective": 9,
-      "L": 5,
-      "G": 2.0,
-      "score": 13.5
+      "chunks": 7,
+      "max_chunk_hold": 4,
+      "tier1_bumps": 2,
+      "tier2_bumps": 0,
+      "total_states": 147,
+      "solvable_states": 73,
+      "dead_ratio": 0.5034,
+      "score": 24.5
     },
     "answer": "↑←←→ ↑↓←↑ →←↑↓",
     "path": "ULLRUDLURLUD",
@@ -3847,14 +4180,17 @@
       "◇": 1
     },
     "par": 14,
-    "score": 17.0,
+    "score": 25.5,
     "score_breakdown": {
       "P": 14,
-      "R": 2,
-      "effective": 12,
-      "L": 6,
-      "G": 2.0,
-      "score": 17.0
+      "chunks": 8,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 195,
+      "solvable_states": 137,
+      "dead_ratio": 0.2974,
+      "score": 25.5
     },
     "answer": "↑↑↓→ ←→↑← ↑↑←↑ ←↓",
     "path": "UUDRLRULUULULD",
@@ -3883,14 +4219,17 @@
       "▤": 1
     },
     "par": 14,
-    "score": 13.0,
+    "score": 27.5,
     "score_breakdown": {
       "P": 14,
-      "R": 3,
-      "effective": 11,
-      "L": 2,
-      "G": 1.0,
-      "score": 13.0
+      "chunks": 9,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 3,
+      "tier2_bumps": 0,
+      "total_states": 182,
+      "solvable_states": 133,
+      "dead_ratio": 0.2692,
+      "score": 27.5
     },
     "answer": "→←↓← ←→↑← ↓←↑← →↓",
     "path": "RLDLLRULDLULRD",
@@ -3921,21 +4260,26 @@
       "□": 1
     },
     "par": 18,
-    "score": 19.5,
+    "score": 40.0,
     "score_breakdown": {
       "P": 18,
-      "R": 4,
-      "effective": 14,
-      "L": 5,
-      "G": 3.0,
-      "score": 19.5
+      "chunks": 15,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 1635,
+      "solvable_states": 788,
+      "dead_ratio": 0.518,
+      "score": 40.0
     },
     "answer": "→↑←→ ←↑↓→ ↑↓←↑ →↓←→ ←→",
     "path": "RULRLUDRUDLURDLRLR",
     "checks": {
       "base_solve": "SOLVED (18)",
       "□#1(3,2)->.": "UNSOLVABLE (None)",
-      "□#1(3,2)->#": "UNSOLVABLE (None)"
+      "□#1(3,2)->#": "UNSOLVABLE (None)",
+      "□#1(3,2)_push_faces": "R",
+      "□#1(3,2)->#(4,2)": "SOLVED (10)"
     },
     "attempts_used": 24,
     "map": [
@@ -3959,14 +4303,17 @@
       "■": 1
     },
     "par": 14,
-    "score": 18.5,
+    "score": 32.5,
     "score_breakdown": {
       "P": 14,
-      "R": 3,
-      "effective": 11,
-      "L": 7,
-      "G": 4.0,
-      "score": 18.5
+      "chunks": 8,
+      "max_chunk_hold": 8,
+      "tier1_bumps": 2,
+      "tier2_bumps": 1,
+      "total_states": 1869,
+      "solvable_states": 1029,
+      "dead_ratio": 0.4494,
+      "score": 32.5
     },
     "answer": "↓↑←← ↓←↓← ↓→↑↑ ←←",
     "path": "DULLDLDLDRUULL",
@@ -3999,14 +4346,17 @@
       "□": 1
     },
     "par": 23,
-    "score": 26.0,
+    "score": 46.0,
     "score_breakdown": {
       "P": 23,
-      "R": 4,
-      "effective": 19,
-      "L": 6,
-      "G": 4.0,
-      "score": 26.0
+      "chunks": 17,
+      "max_chunk_hold": 8,
+      "tier1_bumps": 2,
+      "tier2_bumps": 3,
+      "total_states": 1924,
+      "solvable_states": 1056,
+      "dead_ratio": 0.4511,
+      "score": 46.0
     },
     "answer": "↓↑←← →↓←← ↑←↓← ←→↑← →↑←→ ↑↓←",
     "path": "DULLRDLLULDLLRULRULRUDL",
@@ -4014,6 +4364,7 @@
       "base_solve": "SOLVED (23)",
       "□#1(4,4)->.": "UNSOLVABLE (None)",
       "□#1(4,4)->#": "UNSOLVABLE (None)",
+      "□#1(4,4)_push_faces": "LR",
       "▤#1(2,4)->#": "UNSOLVABLE (None)",
       "all_▤->.": "SOLVED (25)"
     },
@@ -4040,14 +4391,17 @@
       "↻": 1
     },
     "par": 27,
-    "score": 34.5,
+    "score": 45.5,
     "score_breakdown": {
       "P": 27,
-      "R": 5,
-      "effective": 22,
-      "L": 13,
-      "G": 6.0,
-      "score": 34.5
+      "chunks": 20,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 2,
+      "tier2_bumps": 2,
+      "total_states": 795,
+      "solvable_states": 488,
+      "dead_ratio": 0.3862,
+      "score": 45.5
     },
     "answer": "↓←↑↓ ←↑→← ↑↓←↑ ↓←↑↓ ←←→← ↑←←↑ ↑↓←",
     "path": "DLUDLURLUDLUDLUDLLRLULLUUDL",
@@ -4081,14 +4435,17 @@
       "◇": 1
     },
     "par": 13,
-    "score": 14.5,
+    "score": 21.0,
     "score_breakdown": {
       "P": 13,
-      "R": 4,
-      "effective": 9,
-      "L": 7,
-      "G": 2.0,
-      "score": 14.5
+      "chunks": 7,
+      "max_chunk_hold": 2,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 179,
+      "solvable_states": 179,
+      "dead_ratio": 0.0,
+      "score": 21.0
     },
     "answer": "↑→←→ ↑↑←↓ ←→←→ ↑",
     "path": "URLRUULDLRLRU",
@@ -4118,21 +4475,25 @@
       "□": 1
     },
     "par": 18,
-    "score": 19.0,
+    "score": 43.5,
     "score_breakdown": {
       "P": 18,
-      "R": 5,
-      "effective": 13,
-      "L": 6,
-      "G": 3.0,
-      "score": 19.0
+      "chunks": 16,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 3,
+      "tier2_bumps": 3,
+      "total_states": 1901,
+      "solvable_states": 430,
+      "dead_ratio": 0.7738,
+      "score": 43.5
     },
     "answer": "↓←↑↓ ←↑←↓ ←→↑↓ ←↑↓→ ↑↓",
     "path": "DLUDLULDLRUDLUDRUD",
     "checks": {
       "base_solve": "SOLVED (18)",
       "□#1(4,3)->.": "UNSOLVABLE (None)",
-      "□#1(4,3)->#": "UNSOLVABLE (None)"
+      "□#1(4,3)->#": "UNSOLVABLE (None)",
+      "□#1(4,3)_push_faces": "DL"
     },
     "attempts_used": 213,
     "map": [
@@ -4156,14 +4517,17 @@
       "■": 1
     },
     "par": 16,
-    "score": 18.5,
+    "score": 31.0,
     "score_breakdown": {
       "P": 16,
-      "R": 5,
-      "effective": 11,
-      "L": 7,
-      "G": 4.0,
-      "score": 18.5
+      "chunks": 9,
+      "max_chunk_hold": 5,
+      "tier1_bumps": 3,
+      "tier2_bumps": 1,
+      "total_states": 681,
+      "solvable_states": 346,
+      "dead_ratio": 0.4919,
+      "score": 31.0
     },
     "answer": "↓→→↑ ←↓←→ ↑→↓→ ↑↓←→",
     "path": "DRRULDLRURDRUDLR",
@@ -4194,14 +4558,17 @@
       "↻": 1
     },
     "par": 17,
-    "score": 19.5,
+    "score": 31.5,
     "score_breakdown": {
       "P": 17,
-      "R": 2,
-      "effective": 15,
-      "L": 5,
-      "G": 2.0,
-      "score": 19.5
+      "chunks": 12,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 1,
+      "tier2_bumps": 2,
+      "total_states": 366,
+      "solvable_states": 256,
+      "dead_ratio": 0.3005,
+      "score": 31.5
     },
     "answer": "←↓←↑ ↓←↑↑ ←↑↑← →↓←↑ ←",
     "path": "LDLUDLUULUULRDLUL",
@@ -4231,14 +4598,17 @@
       "▤": 1
     },
     "par": 12,
-    "score": 11.0,
+    "score": 21.5,
     "score_breakdown": {
       "P": 12,
-      "R": 4,
-      "effective": 8,
-      "L": 4,
-      "G": 1.0,
-      "score": 11.0
+      "chunks": 7,
+      "max_chunk_hold": 3,
+      "tier1_bumps": 1,
+      "tier2_bumps": 1,
+      "total_states": 170,
+      "solvable_states": 170,
+      "dead_ratio": 0.0,
+      "score": 21.5
     },
     "answer": "↓↑↓← ↑↑←→ ↑↓←→",
     "path": "DUDLUULRUDLR",
@@ -4269,14 +4639,17 @@
       "↻": 1
     },
     "par": 24,
-    "score": 24.5,
+    "score": 42.5,
     "score_breakdown": {
       "P": 24,
-      "R": 5,
-      "effective": 19,
-      "L": 5,
-      "G": 3.0,
-      "score": 24.5
+      "chunks": 16,
+      "max_chunk_hold": 10,
+      "tier1_bumps": 1,
+      "tier2_bumps": 3,
+      "total_states": 362,
+      "solvable_states": 291,
+      "dead_ratio": 0.1961,
+      "score": 42.5
     },
     "answer": "↓↑↓→ ↑←↓← ↑↓←↑ ↑→↑↑ ←↑→↑ ↑↓←→",
     "path": "DUDRULDLUDLUURUULURUUDLR",
@@ -4309,14 +4682,17 @@
       "◇": 1
     },
     "par": 26,
-    "score": 32.0,
+    "score": 51.0,
     "score_breakdown": {
       "P": 26,
-      "R": 5,
-      "effective": 21,
-      "L": 10,
-      "G": 6.0,
-      "score": 32.0
+      "chunks": 20,
+      "max_chunk_hold": 11,
+      "tier1_bumps": 3,
+      "tier2_bumps": 2,
+      "total_states": 1379,
+      "solvable_states": 282,
+      "dead_ratio": 0.7955,
+      "score": 51.0
     },
     "answer": "↓←←↑ ↓↑↓→ ↓→↑← ↑←→↑ ←↑←→ ↑↓←↑ ←↑",
     "path": "DLLUDUDRDRULULRULULRUDLULU",

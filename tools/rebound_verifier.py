@@ -636,23 +636,28 @@ def replay_verify(lines: Sequence[str], path: str) -> bool:
     return (px, py) == goal
 
 
-def score_map_exact(lines: Sequence[str], max_nodes: int = 300000) -> Optional[Dict[str, float]]:
+def _reachable_crate_push_dirs(lines: Sequence[str], target_pos: Tuple[int, int]) -> Set[str]:
     """
-    Exact Python port of tools/score-map.mjs:
-      score = (P - R) + 0.5 * L + G
+    Returns all directions in which the crate at `target_pos` can be pushed from the initial state
+    without pushing any other crate first. Used to detect 0-face wedged crates and 1-face wall-substitute crates.
     """
     R_rows, C_cols = len(lines), len(lines[0])
-    crates, cracks, rots, rsts, res_t, neg_t = [], [], [], [], set(), set()
-    start = goal = None
+    px = py = -1
+    crates: Dict[Tuple[int, int], bool] = {}
+    cracks: List[Tuple[int, int]] = []
+    rots: List[Tuple[int, int]] = []
+    rsts: List[Tuple[int, int]] = []
+    res_t: Set[Tuple[int, int]] = set()
+    neg_t: Set[Tuple[int, int]] = set()
     for y in range(R_rows):
         for x in range(C_cols):
             ch = lines[y][x]
             if ch == '@':
-                start = (x, y)
-            elif ch == '★':
-                goal = (x, y)
-            elif ch in ('□', '■'):
-                crates.append((x, y, ch == '■'))
+                px, py = x, y
+            elif ch == '□':
+                crates[(x, y)] = False
+            elif ch == '■':
+                crates[(x, y)] = True
             elif ch == '▤':
                 cracks.append((x, y))
             elif ch == '↻':
@@ -663,155 +668,340 @@ def score_map_exact(lines: Sequence[str], max_nodes: int = 300000) -> Optional[D
                 res_t.add((x, y))
             elif ch == '◌':
                 neg_t.add((x, y))
-    if not start or not goal:
-        return None
+    if px < 0:
+        return set()
 
-    def sb(ax: int, ay: int, bx: int, by: int, mdir: str, pre: Dict[str, bool], reb: bool) -> bool:
-        if lines[by][bx] == '#':
+    bit = {'U': 1, 'D': 2, 'L': 4, 'R': 8}
+    rot_map = [0] * 16
+    for m in range(16):
+        u, d, l, r = (m & 1) > 0, (m & 2) > 0, (m & 4) > 0, (m & 8) > 0
+        rot_map[m] = (l * 1) | (r * 2) | (d * 4) | (u * 8)
+
+    def sb(ax: int, ay: int, bx: int, by: int, mdir: str, lm: int, reb: bool) -> bool:
+        if bx < 0 or bx >= C_cols or by < 0 or by >= R_rows or lines[by][bx] == '#':
             return True
         if (bx, by) in neg_t and not reb:
             return True
-        if (ax, ay) in res_t and pre[mdir]:
+        if (ax, ay) in res_t and (lm & bit[mdir]):
             return True
-        if (bx, by) in res_t and pre[OPP[mdir]]:
+        if (bx, by) in res_t and (lm & bit[OPP[mdir]]):
             return True
         return False
 
-    init = (
-        start[0], start[1],
-        tuple(sorted(crates)), tuple(sorted(cracks)),
-        tuple(sorted(rots)), tuple(sorted(rsts)),
-        False, False, False, False,
-    )
-    nodes = [{'s': init, 'depth': 0, 'edges': []}]
-    ids = {init: 0}
-    goals = []
-    P = math.inf
-    head = 0
-
-    while head < len(nodes):
-        if len(nodes) > max_nodes:
-            return None
-        nd = nodes[head]
-        if nd['depth'] >= P:
-            head += 1
-            continue
-        px, py, cs, cks, rts, rs, u, d, l, r = nd['s']
-        locks = {'U': u, 'D': d, 'L': l, 'R': r}
-        cset = {(cx, cy): hv for cx, cy, hv in cs}
-        kset, rset, rset2 = set(cks), set(rts), set(rs)
+    start = (px, py, 0, tuple(sorted(cracks)), tuple(sorted(rots)), tuple(sorted(rsts)))
+    vis = {start}
+    q = deque([start])
+    pdirs: Set[str] = set()
+    while q:
+        cpx, cpy, lm, c_cks, c_rts, c_rsts = q.popleft()
         for k in ORDER:
-            was = locks[k]
+            was = bool(lm & bit[k])
             m = OPP[k] if was else k
             dx, dy = DIRS[m]
-            nx, ny = px + dx, py + dy
-            ncs, nks, nrts, nrss = dict(cset), set(kset), set(rset), set(rset2)
+            nx, ny = cpx + dx, cpy + dy
             blk = False
-            inter = False
-            if sb(px, py, nx, ny, m, locks, was):
+            ncks = c_cks
+            if sb(cpx, cpy, nx, ny, m, lm, was):
                 blk = True
-            elif (nx, ny) in nks:
+            elif (nx, ny) in c_cks:
                 blk = True
-                inter = True
-                nks.remove((nx, ny))
-            elif (nx, ny) in ncs:
-                hv = ncs[(nx, ny)]
+                ncks = tuple(pt for pt in c_cks if pt != (nx, ny))
+            elif (nx, ny) in crates:
+                hv = crates[(nx, ny)]
                 bx, by = nx + dx, ny + dy
-                if (hv and not was) or (bx, by) in ncs or (bx, by) in nks or sb(nx, ny, bx, by, m, locks, was):
-                    blk = True
-                else:
-                    del ncs[(nx, ny)]
-                    ncs[(bx, by)] = hv
-                    inter = True
-            if blk:
-                nx, ny = px, py
-            nl = dict(locks)
-            nl[k] = not was
-            if not blk and (nx, ny) in nrts:
-                nrts.remove((nx, ny))
-                nl = {'U': nl['L'], 'R': nl['U'], 'D': nl['R'], 'L': nl['D']}
-                inter = True
-            if not blk and (nx, ny) in nrss:
-                nrss.remove((nx, ny))
-                nl = {'U': False, 'D': False, 'L': False, 'R': False}
-                inter = True
-            ns = (
-                nx, ny,
-                tuple(sorted((cx, cy, hv) for (cx, cy), hv in ncs.items())),
-                tuple(sorted(nks)), tuple(sorted(nrts)), tuple(sorted(nrss)),
-                nl['U'], nl['D'], nl['L'], nl['R'],
-            )
-            nid = ids.get(ns)
-            if nid is None:
-                nid = len(nodes)
-                ids[ns] = nid
-                nodes.append({'s': ns, 'depth': nd['depth'] + 1, 'edges': []})
-                if (nx, ny) == goal:
-                    P = min(P, nd['depth'] + 1)
-                    goals.append(nid)
-            nd['edges'].append((nid, k, inter, m))
-        head += 1
+                can_push = not ((hv and not was) or (bx, by) in crates or (bx, by) in c_cks or sb(nx, ny, bx, by, m, lm, was))
+                if can_push:
+                    if (nx, ny) == target_pos:
+                        pdirs.add(m)
+                        if len(pdirs) == 4:
+                            return pdirs
+                    continue
+                blk = True
+            npx, npy = (cpx, cpy) if blk else (nx, ny)
+            nlm = lm ^ bit[k]
+            nrts, nrsts = c_rts, c_rsts
+            if not blk:
+                if (npx, npy) in c_rts:
+                    nrts = tuple(pt for pt in c_rts if pt != (npx, npy))
+                    nlm = rot_map[nlm]
+                if (npx, npy) in c_rsts:
+                    nrsts = tuple(pt for pt in c_rsts if pt != (npx, npy))
+                    nlm = 0
+            nxt = (npx, npy, nlm, ncks, nrts, nrsts)
+            if nxt not in vis:
+                vis.add(nxt)
+                q.append(nxt)
+    return pdirs
 
-    if not goals or math.isinf(P):
+
+def score_map_exact(lines: Sequence[str], max_full_states: int = 60000) -> Optional[Dict[str, float]]:
+    """
+    Gimmick-agnostic 3-axis cognitive difficulty score:
+      1. Action chunks (`chunked_moves`): merges straight continuous walks AND immediate wall-charge rebounds (`KK`) into 1 chunk.
+      2. Planning & non-trivial wall use: chunk-level charge hold + remote wall-charges + intentional wall-discharges, gated by state-space size.
+      3. Search width & deadlock hazard: log2(solvable_states) + deadlock state ratio + optimal-path fatal slip rate.
+    """
+    from collections import defaultdict
+    R_rows, C_cols = len(lines), len(lines[0])
+    px = py = -1
+    goal = None
+    init_crates, init_cracks, init_rots, init_rsts = [], [], [], []
+    res_t, neg_t = set(), set()
+    for y in range(R_rows):
+        for x in range(C_cols):
+            ch = lines[y][x]
+            if ch == '@':
+                px, py = x, y
+            elif ch == '★':
+                goal = (x, y)
+            elif ch in ('□', '■'):
+                init_crates.append((x, y, ch == '■'))
+            elif ch == '▤':
+                init_cracks.append((x, y))
+            elif ch == '↻':
+                init_rots.append((x, y))
+            elif ch == '◇':
+                init_rsts.append((x, y))
+            elif ch == '⬚':
+                res_t.add((x, y))
+            elif ch == '◌':
+                neg_t.add((x, y))
+    if px < 0 or goal is None:
         return None
 
-    dist = [math.inf] * len(nodes)
-    for g_idx in goals:
-        dist[g_idx] = 0
-    for i in range(len(nodes) - 1, -1, -1):
-        for eid, _, _, _ in nodes[i]['edges']:
-            if nodes[eid]['depth'] == nodes[i]['depth'] + 1 and dist[eid] + 1 < dist[i]:
-                dist[i] = dist[eid] + 1
+    init_crates.sort()
+    init_cracks.sort()
+    init_rots.sort()
+    init_rsts.sort()
 
-    costs: List[Dict[str, int]] = [{} for _ in nodes]
-    costs[0][''] = 0
-    for i, nd in enumerate(nodes):
-        if nd['depth'] + dist[i] != P:
-            continue
-        for eid, _, inter, direction in nd['edges']:
-            if dist[eid] != dist[i] - 1:
-                continue
-            next_dir = '' if inter else direction
-            for prev, cost in costs[i].items():
-                val = cost + (1 if (inter or prev != direction) else 0)
-                if val < costs[eid].get(next_dir, math.inf):
-                    costs[eid][next_dir] = val
+    bit = {'U': 1, 'D': 2, 'L': 4, 'R': 8}
+    rot_map = [0] * 16
+    for m in range(16):
+        u, d, l, r = (m & 1) > 0, (m & 2) > 0, (m & 4) > 0, (m & 8) > 0
+        rot_map[m] = (l * 1) | (r * 2) | (d * 4) | (u * 8)
 
-    effective = min(val for i in range(len(nodes)) if dist[i] == 0 for val in costs[i].values())
+    def sb(ax: int, ay: int, bx: int, by: int, mdir: str, lm: int, reb: bool) -> bool:
+        if bx < 0 or bx >= C_cols or by < 0 or by >= R_rows or lines[by][bx] == '#':
+            return True
+        if (bx, by) in neg_t and not reb:
+            return True
+        if (ax, ay) in res_t and (lm & bit[mdir]):
+            return True
+        if (bx, by) in res_t and (lm & bit[OPP[mdir]]):
+            return True
+        return False
 
-    q = deque([(start[0], start[1], 0)])
-    seen = {start}
-    cnt: Dict[str, int] = {}
-    L = None
+    start_state = (px, py, 0, tuple(init_crates), tuple(init_cracks), tuple(init_rots), tuple(init_rsts))
+    dist = {start_state: 0}
+    adj = defaultdict(list)
+    rev_adj = defaultdict(list)
+    q = deque([start_state])
+    par: Optional[int] = None
+    all_goals = []
+    opt_goals = []
+
     while q:
-        x, y, d = q.popleft()
-        sym = lines[y][x]
-        cnt[sym] = cnt.get(sym, 0) + 1
-        if (x, y) == goal:
-            L = d
-        for dx, dy in DIRS.values():
-            nx, ny = x + dx, y + dy
-            if 0 <= ny < R_rows and 0 <= nx < C_cols and lines[ny][nx] != '#' and (nx, ny) not in seen:
-                seen.add((nx, ny))
-                q.append((nx, ny, d + 1))
+        st = q.popleft()
+        d = dist[st]
+        if par is not None and d >= par and len(dist) >= max_full_states:
+            continue
+        cpx, cpy, lmask, crs, cks, rts, rsts = st
+        if (cpx, cpy) == goal:
+            continue
 
-    if L is None:
+        for k in ORDER:
+            was = bool(lmask & bit[k])
+            m = OPP[k] if was else k
+            dx, dy = DIRS[m]
+            nx, ny = cpx + dx, cpy + dy
+            blk = False
+            shat = False
+            inter = False
+            ncrs, ncks = crs, cks
+
+            if sb(cpx, cpy, nx, ny, m, lmask, was):
+                blk = True
+            elif (nx, ny) in cks:
+                blk = True
+                shat = True
+                inter = True
+                ncks = tuple(pt for pt in cks if pt != (nx, ny))
+            else:
+                cr_idx = next((i for i, c in enumerate(crs) if c[0] == nx and c[1] == ny), -1)
+                if cr_idx != -1:
+                    hv = crs[cr_idx][2]
+                    bx, by = nx + dx, ny + dy
+                    if (hv and not was) or any(c[0] == bx and c[1] == by for c in crs) or (bx, by) in cks or sb(nx, ny, bx, by, m, lmask, was):
+                        blk = True
+                    else:
+                        lst = list(crs)
+                        lst[cr_idx] = (bx, by, hv)
+                        lst.sort()
+                        ncrs = tuple(lst)
+                        inter = True
+
+            pure_bump = blk and (not shat)
+            npx, npy = (cpx, cpy) if blk else (nx, ny)
+            nlmask = lmask ^ bit[k]
+            nrts, nrsts = rts, rsts
+            if not blk:
+                if (npx, npy) in rts:
+                    nrts = tuple(pt for pt in rts if pt != (npx, npy))
+                    nlmask = rot_map[nlmask]
+                    inter = True
+                if (npx, npy) in rsts:
+                    nrsts = tuple(pt for pt in rsts if pt != (npx, npy))
+                    nlmask = 0
+                    inter = True
+
+            nxt = (npx, npy, nlmask, ncrs, ncks, nrts, nrsts)
+            adj[st].append((nxt, k, m, inter, pure_bump, was))
+            rev_adj[nxt].append(st)
+
+            if nxt not in dist:
+                if par is not None and len(dist) >= max_full_states:
+                    continue
+                if len(dist) >= 2500000:
+                    return None
+                nd = d + 1
+                dist[nxt] = nd
+                if (npx, npy) == goal:
+                    all_goals.append(nxt)
+                    if par is None:
+                        par = nd
+                    if nd == par:
+                        opt_goals.append(nxt)
+                else:
+                    if par is None or nd < par or len(dist) < max_full_states:
+                        q.append(nxt)
+            else:
+                if (npx, npy) == goal and dist[nxt] == d + 1 and dist[nxt] == par and nxt not in opt_goals:
+                    opt_goals.append(nxt)
+
+    if par is None or not opt_goals:
         return None
 
-    G = 0.0
-    for sym, first, extra in [('□', 3, 1), ('■', 4, 1.5), ('▤', 1, 0.5), ('↻', 2, 0.5), ('◇', 2, 0.5)]:
-        if cnt.get(sym, 0):
-            G += first + (cnt[sym] - 1) * extra
+    solvable = set(all_goals)
+    bq = deque(all_goals)
+    while bq:
+        v = bq.popleft()
+        for u in rev_adj[v]:
+            if u not in solvable:
+                solvable.add(u)
+                bq.append(u)
 
-    P_int = int(P)
-    R_val = P_int - effective
+    total_states = len(dist)
+    solvable_states = len(solvable)
+    dead_ratio = (total_states - solvable_states) / total_states if total_states else 0.0
+
+    on_opt = set(opt_goals)
+    obq = deque(opt_goals)
+    opt_edges = defaultdict(list)
+    while obq:
+        v = obq.popleft()
+        for u in rev_adj[v]:
+            if dist[u] + 1 == dist[v]:
+                for edge in adj[u]:
+                    if edge[0] == v:
+                        opt_edges[u].append(edge)
+                if u not in on_opt:
+                    on_opt.add(u)
+                    obq.append(u)
+
+    opt_non_goal = [u for u in on_opt if dist[u] < par]
+    fatal_cnt = sum(1 for u in opt_non_goal for edge in adj[u] if edge[0] not in solvable)
+    fatal_opt_rate = fatal_cnt / (len(opt_non_goal) * 4) if opt_non_goal else 0.0
+
+    layers = defaultdict(list)
+    for u in on_opt:
+        layers[dist[u]].append(u)
+
+    dp_chunks = defaultdict(lambda: defaultdict(lambda: math.inf))
+    dp_chunks[start_state][('NONE', '')] = 0
+    for d in range(par):
+        for u in layers[d]:
+            for ctx, c_val in dp_chunks[u].items():
+                ctx_type, ctx_arg = ctx
+                for v, k, m, inter, pure_bump, was in opt_edges[u]:
+                    merged = (ctx_type == 'BUMP' and ctx_arg == k and was) or (ctx_type == 'DIR' and ctx_arg == m and not inter and not pure_bump)
+                    add = 0 if merged else 1
+                    if pure_bump and not was:
+                        next_ctx = ('BUMP', k)
+                    elif not inter and not pure_bump:
+                        next_ctx = ('DIR', m)
+                    else:
+                        next_ctx = ('NONE', '')
+                    if c_val + add < dp_chunks[v][next_ctx]:
+                        dp_chunks[v][next_ctx] = c_val + add
+
+    chunked_moves = int(min(val for g in opt_goals for val in dp_chunks[g].values()))
+
+    path_edges = []
+    cur = start_state
+    for _ in range(par):
+        edges = sorted(opt_edges[cur], key=lambda e: ORDER.index(e[1]))
+        e = edges[0]
+        path_edges.append((cur, e))
+        cur = e[0]
+
+    chunk_idx_at = []
+    cur_chunk = 0
+    prev_ctx = ('NONE', '')
+    for u, (v, k, m, inter, pure_bump, was) in path_edges:
+        merged = (prev_ctx == ('BUMP', k) and was) or (prev_ctx == ('DIR', m) and not inter and not pure_bump)
+        if not merged:
+            cur_chunk += 1
+        chunk_idx_at.append(cur_chunk)
+        if pure_bump and not was:
+            prev_ctx = ('BUMP', k)
+        elif not inter and not pure_bump:
+            prev_ctx = ('DIR', m)
+        else:
+            prev_ctx = ('NONE', '')
+
+    born: Dict[str, Optional[Tuple[int, int, bool]]] = {'U': None, 'D': None, 'L': None, 'R': None}
+    max_chunk_hold = 0
+    tier1_bumps = 0
+    tier2_bumps = 0
+    for idx, (u, (v, k, m, inter, pure_bump, was)) in enumerate(path_edges):
+        c_idx = chunk_idx_at[idx]
+        if not was:
+            born[k] = (idx + 1, c_idx, pure_bump)
+        else:
+            if pure_bump:
+                tier2_bumps += 1
+            if born[k] is not None:
+                _, b_cidx, b_bump = born[k]
+                ch_hold = c_idx - b_cidx
+                if ch_hold > max_chunk_hold:
+                    max_chunk_hold = ch_hold
+                if b_bump and ch_hold >= 2:
+                    tier1_bumps += 1
+            born[k] = None
+        if len(v[5]) < len(u[5]):
+            born = {'U': born['L'], 'R': born['U'], 'D': born['R'], 'L': born['D']}
+        if len(v[6]) < len(u[6]):
+            born = {'U': None, 'D': None, 'L': None, 'R': None}
+    for val in born.values():
+        if val is not None and val[2]:
+            tier1_bumps += 1
+
+    space_gate = min(1.0, math.log2(max(2, total_states)) / 7.0)
+    s_action = 1.2 * chunked_moves
+    s_plan = space_gate * (0.7 * max_chunk_hold + 0.9 * tier1_bumps + 1.4 * tier2_bumps)
+    s_search = 1.2 * math.log2(max(1, solvable_states)) + 4.5 * dead_ratio + 12.0 * fatal_opt_rate
+    clean_score = round((s_action + s_plan + s_search) * 2) / 2
+
     return {
-        'P': P_int,
-        'R': R_val,
-        'effective': effective,
-        'L': L,
-        'G': G,
-        'score': round(effective + 0.5 * L + G, 2),
+        'P': int(par),
+        'chunks': chunked_moves,
+        'max_chunk_hold': max_chunk_hold,
+        'tier1_bumps': tier1_bumps,
+        'tier2_bumps': tier2_bumps,
+        'total_states': total_states,
+        'solvable_states': solvable_states,
+        'dead_ratio': round(dead_ratio, 4),
+        'score': clean_score,
     }
 
 
@@ -909,8 +1099,16 @@ def verify_puzzle(
             base.visited, gimmick_types, gimmick_counts, None, checks,
         )
 
-    # 1. Crate '□' checks (each tile must be both needed AND pushed)
+    # 1. Crate '□' checks (each tile must be needed, pushed, and NOT a 0-face wedged or 1-face automatic wall-substitute crate)
     for idx, (x, y) in enumerate(positions['□'], 1):
+        geom_dirs = [
+            d for d, (dx, dy) in DIRS.items()
+            if lines[y - dy][x - dx] != '#' and lines[y + dy][x + dx] != '#'
+        ]
+        if not geom_dirs:
+            reasons.append(f'□ at ({x},{y}) is corner-wedged with 0 pushable axes')
+            continue
+
         r_dot = solve_bfs(_replace_cell(lines, x, y, '.'), max_states=max_states)
         checks[f'□#{idx}({x},{y})->.'] = f'{r_dot.status} ({r_dot.moves})'
         if not _pass_bypass(r_dot, par, bypass_mode):
@@ -920,6 +1118,23 @@ def verify_puzzle(
         checks[f'□#{idx}({x},{y})->#'] = f'{r_wall.status} ({r_wall.moves})'
         if not _pass_bypass(r_wall, par, bypass_mode):
             reasons.append(f'□ at ({x},{y}) never needs pushing (-> # gives {r_wall.status} {r_wall.moves})')
+
+        reach_dirs = _reachable_crate_push_dirs(lines, (x, y))
+        checks[f'□#{idx}({x},{y})_push_faces'] = ''.join(sorted(reach_dirs)) or 'NONE'
+        if len(reach_dirs) == 1:
+            only_d = next(iter(reach_dirs))
+            dx, dy = DIRS[only_d]
+            wx, wy = x + dx, y + dy
+            if 0 < wx < len(lines[0]) - 1 and 0 < wy < len(lines) - 1 and lines[wy][wx] == '.':
+                m_sw = _replace_cell(_replace_cell(lines, x, y, '.'), wx, wy, '#')
+                r_sw = solve_bfs(m_sw, max_states=max_states)
+                checks[f'□#{idx}({x},{y})->#({wx},{wy})'] = f'{r_sw.status} ({r_sw.moves})'
+                if r_sw.status == LIMIT:
+                    reasons.append(f'□ at ({x},{y}) shifted-wall check hit LIMIT')
+                elif r_sw.status == SOLVED and r_sw.moves == par:
+                    reasons.append(
+                        f'□ at ({x},{y}) is a 1-face wall substitute (only pushable {only_d} to ({wx},{wy}) where static # gives same par={par})'
+                    )
 
     # 2. Heavy crate '■' checks (needed, pushed via rebound, and not trivially identical to '□' at shorter moves)
     for idx, (x, y) in enumerate(positions['■'], 1):

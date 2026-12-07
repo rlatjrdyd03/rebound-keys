@@ -100,6 +100,7 @@ def main() -> None:
             'slot': r['slot'],
             'gimmicks': ''.join(k * v for k, v in r['gimmicks'].items()),
             'par': r['par'],
+            'score': r['score'],
             'map': r['map'],
         }
         for r in results

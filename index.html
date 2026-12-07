@@ -1309,16 +1309,15 @@
 }
 
 /* === DAILY PUZZLE & STREAK STYLES === */
-.daily-cal-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: var(--coral, #df5a43);
-  display: inline-block;
-  flex-shrink: 0;
-}
-.daily-cal-dot.done { background: var(--green); }
-.daily-cal-dot.par { background: var(--gold); }
+#titleDailyBtn { height: 64px; gap: 12px; }
+.daily-title-group { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.daily-heading { display: flex; align-items: center; gap: 8px; }
+.daily-status { font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: var(--ink-muted); }
+.daily-status.done { color: var(--green); }
+.daily-status.par { color: var(--gold); }
+#titleDailyMeta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.daily-move-record { font-size: 10px; font-weight: 700; letter-spacing: 0; white-space: nowrap; color: var(--ink-muted); }
+.daily-move-record b { color: var(--ink); font-weight: 800; }
 .daily-date-sub {
   font-size: 11px;
   font-weight: 700;
@@ -1477,10 +1476,9 @@
           </button>
 
           <button class="keycap deck-btn secondary" id="titleDailyBtn">
-            <span class="deck-left">
-              <span class="daily-cal-dot" id="titleDailyDot"></span>
-              <span>DAILY</span>
-              <span class="daily-date-sub" id="titleDailyDate"></span>
+            <span class="daily-title-group">
+              <span class="daily-heading"><span>DAILY</span><span class="daily-date-sub" id="titleDailyDate"></span></span>
+              <span class="daily-status" id="titleDailyStatus">PLAY TODAY</span>
             </span>
             <span class="stat-cluster" id="titleDailyMeta"></span>
           </button>
@@ -1597,11 +1595,11 @@
           <button class="brush-btn" data-tile="★">골대 ★</button>
           <button class="brush-btn" data-tile="□">상자 □</button>
           <button class="brush-btn" data-tile="■">반동상자 ■</button>
+          <button class="brush-btn" data-tile="▣">파쇄상자 ▣</button>
+          <button class="ed-btn" id="fragileDemoBtn" title="Normal input pushes. Rebound breaks the crate without moving you.">파쇄상자 연습</button>
           <button class="brush-btn" data-tile="↻">회전 ↻</button>
           <button class="brush-btn" data-tile="▤">파쇄 ▤</button>
           <button class="brush-btn" data-tile="◇">초기화 ◇</button>
-          <button class="brush-btn" data-tile="⬚">동조 ⬚</button>
-          <button class="brush-btn" data-tile="◌">반동홈 ◌</button>
         </div>
         <div class="ed-group">
           <span class="ed-dim" id="dimLabel">7×5</span>
@@ -1741,7 +1739,7 @@ const DIRS = {
 const STAGES = [
   {
     par: 3,
-    score: 3,
+    score: 7,
     map: [
       '#####',
       '#@.★#',
@@ -1750,7 +1748,7 @@ const STAGES = [
   },
   {
     par: 6,
-    score: 6,
+    score: 10.5,
     map: [
       '######',
       '##..★#',
@@ -1760,7 +1758,7 @@ const STAGES = [
   },
   {
     par: 9,
-    score: 8,
+    score: 18.5,
     map: [
       '#######',
       '###.###',
@@ -1770,7 +1768,7 @@ const STAGES = [
   },
   {
     par: 8,
-    score: 7.5,
+    score: 14.5,
     map: [
       '######',
       '##..★#',
@@ -1782,7 +1780,7 @@ const STAGES = [
   },
   {
     par: 10,
-    score: 8.5,
+    score: 15.5,
     map: [
       '#######',
       '#@.#★.#',
@@ -1792,20 +1790,8 @@ const STAGES = [
     ]
   },
   {
-    par: 12,
-    score: 12,
-    map: [
-      '#######',
-      '#.#...#',
-      '#...#.#',
-      '#.#...#',
-      '#★##.@#',
-      '#######'
-    ]
-  },
-  {
     par: 10,
-    score: 10.5,
+    score: 18.5,
     map: [
       '######',
       '#...★#',
@@ -1816,8 +1802,20 @@ const STAGES = [
     ]
   },
   {
+    par: 12,
+    score: 22,
+    map: [
+      '#######',
+      '#.#...#',
+      '#...#.#',
+      '#.#...#',
+      '#★##.@#',
+      '#######'
+    ]
+  },
+  {
     par: 16,
-    score: 14,
+    score: 31,
     map: [
       '#######',
       '#.....#',
@@ -1830,7 +1828,7 @@ const STAGES = [
   },
   {
     par: 4,
-    score: 8.5,
+    score: 10.5,
     map: [
       '######',
       '#@□..#',
@@ -1840,7 +1838,7 @@ const STAGES = [
   },
   {
     par: 7,
-    score: 10,
+    score: 18.5,
     map: [
       '######',
       '#.□..#',
@@ -1850,7 +1848,7 @@ const STAGES = [
   },
   {
     par: 9,
-    score: 12.5,
+    score: 21.5,
     map: [
       '######',
       '#.#@.#',
@@ -1861,7 +1859,7 @@ const STAGES = [
   },
   {
     par: 12,
-    score: 17,
+    score: 26,
     map: [
       '######',
       '#★..##',
@@ -1873,7 +1871,7 @@ const STAGES = [
   },
   {
     par: 13,
-    score: 16.5,
+    score: 28,
     map: [
       '######',
       '##.#.#',
@@ -1884,19 +1882,8 @@ const STAGES = [
     ]
   },
   {
-    par: 16,
-    score: 18.5,
-    map: [
-      '#######',
-      '#.□.#★#',
-      '#.□...#',
-      '#.@.#.#',
-      '#######'
-    ]
-  },
-  {
     par: 14,
-    score: 19,
+    score: 28,
     map: [
       '######',
       '#...★#',
@@ -1908,7 +1895,7 @@ const STAGES = [
   },
   {
     par: 14,
-    score: 19.5,
+    score: 37.5,
     map: [
       '#######',
       '##....#',
@@ -1919,8 +1906,19 @@ const STAGES = [
     ]
   },
   {
+    par: 16,
+    score: 37.5,
+    map: [
+      '#######',
+      '#.□.#★#',
+      '#.□...#',
+      '#.@.#.#',
+      '#######'
+    ]
+  },
+  {
     par: 5,
-    score: 5,
+    score: 9,
     map: [
       '#####',
       '#@▤★#',
@@ -1929,7 +1927,7 @@ const STAGES = [
   },
   {
     par: 6,
-    score: 8,
+    score: 15,
     map: [
       '######',
       '#@.###',
@@ -1938,8 +1936,19 @@ const STAGES = [
     ]
   },
   {
+    par: 10,
+    score: 21,
+    map: [
+      '######',
+      '#....#',
+      '#.▤▤★#',
+      '#@.###',
+      '######'
+    ]
+  },
+  {
     par: 9,
-    score: 9.5,
+    score: 24.5,
     map: [
       '#####',
       '##★##',
@@ -1950,19 +1959,8 @@ const STAGES = [
     ]
   },
   {
-    par: 10,
-    score: 11.5,
-    map: [
-      '######',
-      '#....#',
-      '#.▤▤★#',
-      '#@.###',
-      '######'
-    ]
-  },
-  {
     par: 13,
-    score: 17,
+    score: 29,
     map: [
       '#######',
       '###@▤##',
@@ -1972,8 +1970,20 @@ const STAGES = [
     ]
   },
   {
+    par: 16,
+    score: 30.5,
+    map: [
+      '#######',
+      '#..####',
+      '#★.#.@#',
+      '#..#..#',
+      '#...▤▤#',
+      '#######'
+    ]
+  },
+  {
     par: 18,
-    score: 20,
+    score: 35.5,
     map: [
       '######',
       '#▤▤.@#',
@@ -1983,32 +1993,20 @@ const STAGES = [
     ]
   },
   {
-    par: 16,
-    score: 21.5,
-    map: [
-      '#######',
-      '#..#.##',
-      '#★.#□@#',
-      '#..#..#',
-      '#...▤▤#',
-      '#######'
-    ]
-  },
-  {
     par: 17,
-    score: 21,
+    score: 35.5,
     map: [
       '#######',
       '#.★...#',
       '##.#@.#',
       '#.▤...#',
-      '#.□.▤.#',
+      '##..▤.#',
       '#######'
     ]
   },
   {
     par: 8,
-    score: 11.5,
+    score: 16,
     map: [
       '######',
       '#.★..#',
@@ -2019,7 +2017,7 @@ const STAGES = [
   },
   {
     par: 14,
-    score: 15.5,
+    score: 25,
     map: [
       '######',
       '#....#',
@@ -2029,8 +2027,20 @@ const STAGES = [
     ]
   },
   {
+    par: 18,
+    score: 28,
+    map: [
+      '#######',
+      '#@....#',
+      '#..#..#',
+      '#....##',
+      '#.↻..★#',
+      '#######'
+    ]
+  },
+  {
     par: 14,
-    score: 16,
+    score: 31.5,
     map: [
       '########',
       '###★..##',
@@ -2042,19 +2052,7 @@ const STAGES = [
   },
   {
     par: 18,
-    score: 18.5,
-    map: [
-      '#######',
-      '#@....#',
-      '#..#..#',
-      '#....##',
-      '#.↻..★#',
-      '#######'
-    ]
-  },
-  {
-    par: 18,
-    score: 21,
+    score: 33.5,
     map: [
       '#######',
       '##...★#',
@@ -2065,8 +2063,31 @@ const STAGES = [
     ]
   },
   {
+    par: 19,
+    score: 38.5,
+    map: [
+      '########',
+      '#...□..#',
+      '#@.□.□★#',
+      '#.□↻..##',
+      '########'
+    ]
+  },
+  {
+    par: 20,
+    score: 41,
+    map: [
+      '########',
+      '##.↻..##',
+      '#..↻..##',
+      '#@##.#.#',
+      '#.#..★.#',
+      '########'
+    ]
+  },
+  {
     par: 24,
-    score: 24.5,
+    score: 48,
     map: [
       '########',
       '#..@..★#',
@@ -2077,31 +2098,8 @@ const STAGES = [
     ]
   },
   {
-    par: 20,
-    score: 26,
-    map: [
-      '########',
-      '#..↻..##',
-      '#□.↻..##',
-      '#@##.#.#',
-      '#.#..★.#',
-      '########'
-    ]
-  },
-  {
-    par: 19,
-    score: 27.5,
-    map: [
-      '########',
-      '#...□..#',
-      '#@.□.□★#',
-      '#.□↻..##',
-      '########'
-    ]
-  },
-  {
     par: 5,
-    score: 9,
+    score: 11.5,
     map: [
       '######',
       '#@.◇.#',
@@ -2111,7 +2109,7 @@ const STAGES = [
   },
   {
     par: 10,
-    score: 15.5,
+    score: 21.5,
     map: [
       '#######',
       '#.###★#',
@@ -2121,19 +2119,8 @@ const STAGES = [
     ]
   },
   {
-    par: 16,
-    score: 16.5,
-    map: [
-      '######',
-      '#..◇##',
-      '#..###',
-      '#@.▤★#',
-      '######'
-    ]
-  },
-  {
     par: 13,
-    score: 17.5,
+    score: 26,
     map: [
       '######',
       '#....#',
@@ -2144,23 +2131,22 @@ const STAGES = [
     ]
   },
   {
-    par: 18,
-    score: 21,
+    par: 16,
+    score: 27,
     map: [
       '######',
-      '#..#★#',
-      '#◇▤▤.#',
-      '#....#',
-      '#.@..#',
+      '#..◇##',
+      '#..###',
+      '#@.▤★#',
       '######'
     ]
   },
   {
     par: 16,
-    score: 21.5,
+    score: 30,
     map: [
       '#######',
-      '#□◇..##',
+      '##◇..##',
       '#..@.##',
       '#..□..#',
       '#...★.#',
@@ -2169,7 +2155,7 @@ const STAGES = [
   },
   {
     par: 19,
-    score: 23.5,
+    score: 33,
     map: [
       '######',
       '#...★#',
@@ -2180,8 +2166,20 @@ const STAGES = [
     ]
   },
   {
+    par: 18,
+    score: 33.5,
+    map: [
+      '######',
+      '#..#★#',
+      '#◇▤▤.#',
+      '#....#',
+      '#.@..#',
+      '######'
+    ]
+  },
+  {
     par: 21,
-    score: 26.5,
+    score: 40.5,
     map: [
       '########',
       '#..###@#',
@@ -2193,7 +2191,7 @@ const STAGES = [
   },
   {
     par: 4,
-    score: 9.5,
+    score: 13,
     map: [
       '######',
       '#@.■.#',
@@ -2203,7 +2201,7 @@ const STAGES = [
   },
   {
     par: 10,
-    score: 15.5,
+    score: 21,
     map: [
       '#######',
       '#...■@#',
@@ -2214,7 +2212,7 @@ const STAGES = [
   },
   {
     par: 13,
-    score: 17,
+    score: 28,
     map: [
       '########',
       '#@...#.#',
@@ -2225,7 +2223,7 @@ const STAGES = [
   },
   {
     par: 20,
-    score: 25,
+    score: 35.5,
     map: [
       '#######',
       '#@....#',
@@ -2236,8 +2234,32 @@ const STAGES = [
     ]
   },
   {
+    par: 22,
+    score: 42,
+    map: [
+      '#########',
+      '#......##',
+      '#@■..□..#',
+      '##.....★#',
+      '#########'
+    ]
+  },
+  {
+    par: 24,
+    score: 44.5,
+    map: [
+      '########',
+      '#.#...★#',
+      '#..■..□#',
+      '#.#....#',
+      '#..↻..@#',
+      '########'
+    ]
+  },
+  { par: 22, score: 47, map: ['########', '######.#', '#★#.#↻@#', '#..▤...#', '##..■..#', '###....#', '########'] },
+  {
     par: 26,
-    score: 27,
+    score: 47,
     map: [
       '######',
       '##.###',
@@ -2251,31 +2273,7 @@ const STAGES = [
   },
   {
     par: 24,
-    score: 27.5,
-    map: [
-      '########',
-      '#.#...★#',
-      '#..■..□#',
-      '#.#....#',
-      '#..↻..@#',
-      '########'
-    ]
-  },
-  {
-    par: 22,
-    score: 29.5,
-    map: [
-      '#########',
-      '#......##',
-      '#@■..□..#',
-      '##.....★#',
-      '#########'
-    ]
-  },
-  { par: 22, score: 30.5, map: ['########', '######.#', '#★#.#↻@#', '#..▤...#', '##..■..#', '###....#', '########'] },
-  {
-    par: 24,
-    score: 20,
+    score: 40.5,
     requiresChapterIdx: 0,
     map: [
       '#########',
@@ -2287,9 +2285,22 @@ const STAGES = [
     ]
   },
   {
+    par: 26,
+    score: 41,
+    requiresChapterIdx: 0,
+    map: [
+      '#########',
+      '#★....#.#',
+      '#.......#',
+      '#....#..#',
+      '##.#.#.@#',
+      '#########'
+    ]
+  },
+  {
     requiresChapterIdx: 5,
     par: 30,
-    score: 22.5,
+    score: 47.5,
     requiresChapterIdx: 0,
     map: [
       '#########',
@@ -2302,21 +2313,8 @@ const STAGES = [
     ]
   },
   {
-    par: 26,
-    score: 24.5,
-    requiresChapterIdx: 0,
-    map: [
-      '#########',
-      '#★....#.#',
-      '#.......#',
-      '#....#..#',
-      '##.#.#.@#',
-      '#########'
-    ]
-  },
-  {
     par: 29,
-    score: 27,
+    score: 48,
     requiresChapterIdx: 0,
     map: [
       '#########',
@@ -2329,7 +2327,7 @@ const STAGES = [
   },
   {
     par: 17,
-    score: 19,
+    score: 33.5,
     requiresChapterIdx: 1,
     map: [
       '#######',
@@ -2341,7 +2339,7 @@ const STAGES = [
   },
   {
     par: 17,
-    score: 21,
+    score: 35.5,
     requiresChapterIdx: 1,
     map: [
       '#######',
@@ -2354,19 +2352,19 @@ const STAGES = [
   },
   {
     par: 20,
-    score: 25,
+    score: 39.5,
     requiresChapterIdx: 1,
     map: [
       '#######',
       '#..□.★#',
       '#.□...#',
-      '#@.□..#',
+      '#@..#.#',
       '#######'
     ]
   },
   {
     par: 20,
-    score: 25,
+    score: 40.5,
     requiresChapterIdx: 1,
     map: [
       '#######',
@@ -2379,21 +2377,8 @@ const STAGES = [
     ]
   },
   {
-    par: 22,
-    score: 28,
-    requiresChapterIdx: 1,
-    map: [
-      '#########',
-      '#★#..##.#',
-      '#.#...@.#',
-      '#..□.□.##',
-      '#□......#',
-      '#########'
-    ]
-  },
-  {
     par: 24,
-    score: 28,
+    score: 43.5,
     requiresChapterIdx: 1,
     map: [
       '#######',
@@ -2406,12 +2391,25 @@ const STAGES = [
     ]
   },
   {
-    par: 26,
-    score: 30.5,
+    par: 22,
+    score: 47,
     requiresChapterIdx: 1,
     map: [
       '#########',
-      '#★.□##@.#',
+      '#★#..##.#',
+      '#.#...@.#',
+      '#..□.□.##',
+      '##......#',
+      '#########'
+    ]
+  },
+  {
+    par: 26,
+    score: 50,
+    requiresChapterIdx: 1,
+    map: [
+      '#########',
+      '#★.###@.#',
       '#....□.##',
       '#.#..□..#',
       '#...#..##',
@@ -2421,20 +2419,20 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 30,
-    score: 31.5,
+    score: 52,
     requiresChapterIdx: 1,
     map: [
       '#########',
       '#..□....#',
       '#.....□@#',
-      '#★##.#.□#',
-      '#.......#',
+      '#★##.#..#',
+      '#......##',
       '#########'
     ]
   },
   {
     par: 22,
-    score: 19.5,
+    score: 37.5,
     requiresChapterIdx: 2,
     map: [
       '#######',
@@ -2446,8 +2444,21 @@ const STAGES = [
     ]
   },
   {
+    requiresChapterIdx: 2,
+    par: 32,
+    score: 47.5,
+    map: [
+      "########",
+      "#.....@#",
+      "#..□□..#",
+      "#......#",
+      "#★#.▤.##",
+      "########"
+]
+  },
+  {
     par: 26,
-    score: 27.5,
+    score: 51.5,
     requiresChapterIdx: 2,
     map: [
       '######',
@@ -2461,21 +2472,21 @@ const STAGES = [
   },
   {
     requiresChapterIdx: 2,
-    par: 32,
-    score: 33,
+    par: 36,
+    score: 56,
     map: [
-      "########",
-      "#.....@#",
-      "#..□□..#",
-      "#......#",
-      "#★#.▤.##",
-      "########"
+      "#########",
+      "#.▤..□.##",
+      "#▤.▤□..##",
+      "#@▤....★#",
+      "#....▤.##",
+      "#########"
 ]
   },
   {
     requiresChapterIdx: 2,
     par: 33,
-    score: 34,
+    score: 58,
     map: [
       "#######",
       "##..#.#",
@@ -2488,7 +2499,7 @@ const STAGES = [
   },
   {
     par: 37,
-    score: 36,
+    score: 58.5,
     requiresChapterIdx: 2,
     map: [
       '########',
@@ -2499,22 +2510,9 @@ const STAGES = [
     ]
   },
   {
-    requiresChapterIdx: 2,
-    par: 36,
-    score: 39,
-    map: [
-      "#########",
-      "#.▤..□.##",
-      "#▤.▤□..##",
-      "#@▤....★#",
-      "#....▤.##",
-      "#########"
-]
-  },
-  {
     requiresChapterIdx: 3,
     par: 23,
-    score: 27.5,
+    score: 42,
     map: [
       '#######',
       '#★#####',
@@ -2527,7 +2525,7 @@ const STAGES = [
   {
     requiresChapterIdx: 3,
     par: 22,
-    score: 29,
+    score: 45,
     map: [
       '########',
       '##..↻..#',
@@ -2539,21 +2537,8 @@ const STAGES = [
   },
   {
     requiresChapterIdx: 3,
-    par: 32,
-    score: 34,
-    map: [
-      '#######',
-      '#..▤□.#',
-      '#.▤.@.#',
-      '#.□.↻##',
-      '#★...##',
-      '#######'
-    ]
-  },
-  {
-    requiresChapterIdx: 3,
     par: 28,
-    score: 35,
+    score: 50,
     map: [
       '########',
       '#@...#★#',
@@ -2563,21 +2548,25 @@ const STAGES = [
       '########'
     ]
   },
-  { requiresChapterIdx: 4, par: 22, score: 26, map: ['#######', '##★####', '#....##', '##□..##', '#..◇.@#', '#...###', '#######'] },
-  { requiresChapterIdx: 4, par: 26, score: 28, map: ['########', '##□...★#', '#@.##..#', '#...#.##', '#.....##', '#.▤..###', '##..◇#.#', '########'] },
-  { requiresChapterIdx: 4, par: 30, score: 28, map: [
-      '########',
-      '#.◇..□.#',
-      '##.....#',
-      '###..###',
-      '#★....##',
-      '####@###',
-      '########'
-    ] },
+  {
+    requiresChapterIdx: 3,
+    par: 32,
+    score: 52.5,
+    map: [
+      '#######',
+      '#..▤□.#',
+      '#.▤.@.#',
+      '#.□.↻##',
+      '#★...##',
+      '#######'
+    ]
+  },
+  { requiresChapterIdx: 4, par: 26, score: 35, map: ['########', '###...★#', '#@.##..#', '#...#.##', '#.....##', '#.▤..###', '##..◇###', '########'] },
+  { requiresChapterIdx: 4, par: 22, score: 41, map: ['#######', '##★####', '#....##', '##□..##', '#..◇.@#', '#...###', '#######'] },
   {
     requiresChapterIdx: 4,
     par: 28,
-    score: 28,
+    score: 43,
     map: [
       '########',
       '#..▤◇#★#',
@@ -2588,10 +2577,19 @@ const STAGES = [
       '########'
     ]
   },
+  { requiresChapterIdx: 4, par: 30, score: 49.5, map: [
+      '########',
+      '#.◇..□.#',
+      '##.....#',
+      '###..###',
+      '#★....##',
+      '####@###',
+      '########'
+    ] },
   {
     requiresChapterIdx: 5,
     par: 26,
-    score: 31,
+    score: 42,
     map: [
       '########',
       '##..◇..#',
@@ -2602,11 +2600,9 @@ const STAGES = [
     ]
   },
   {
-    requiresChapterIdx: 5, par: 26, score: 32.5, map: ['#########', '##....###', '#.↻▤...##', '#★##...##', '####.■.@#', '####....#', '#########'] },
-  {
     requiresChapterIdx: 5,
     par: 32,
-    score: 34.5,
+    score: 49,
     map: [
       '########',
       '##....★#',
@@ -2619,23 +2615,11 @@ const STAGES = [
     ]
   },
   {
-    requiresChapterIdx: 5,
-    par: 28,
-    score: 35,
-    map: [
-      '#######',
-      '##@...#',
-      '#.■..□#',
-      '#.....#',
-      '#...■▤#',
-      '#####★#',
-      '#######'
-    ]
-  },
+    requiresChapterIdx: 5, par: 26, score: 52, map: ['#########', '##....###', '#.↻▤...##', '#★##...##', '####.■.@#', '####....#', '#########'] },
   {
     requiresChapterIdx: 5,
     par: 32,
-    score: 35.5,
+    score: 52,
     map: [
       '########',
       '#....###',
@@ -2648,8 +2632,22 @@ const STAGES = [
   },
   {
     requiresChapterIdx: 5,
+    par: 28,
+    score: 52.5,
+    map: [
+      '#######',
+      '##@...#',
+      '#.■..□#',
+      '#.....#',
+      '#...■▤#',
+      '#####★#',
+      '#######'
+    ]
+  },
+  {
+    requiresChapterIdx: 5,
     par: 36,
-    score: 40.5,
+    score: 58.5,
     map: [
       '#######',
       '#...###',
@@ -2664,7 +2662,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 42,
-    score: 46.5,
+    score: 65,
     map: [
       "#########",
       "###...#★#",
@@ -2678,7 +2676,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 58,
-    score: 60.5,
+    score: 86,
     map: [
       '#########',
       '#@...↻.★#',
@@ -2690,7 +2688,7 @@ const STAGES = [
   },
   {
     par: 34,
-    score: 39,
+    score: 59.5,
     map: [
       '#########',
       '#★....#.#',
@@ -2702,7 +2700,7 @@ const STAGES = [
   },
   {
     par: 40,
-    score: 45.5,
+    score: 60,
     map: [
       '########',
       '####.@##',
@@ -2715,8 +2713,19 @@ const STAGES = [
     ]
   },
   {
+    par: 46,
+    score: 63.5,
+    map: [
+      '###########',
+      '#.□.■....★#',
+      '#@........#',
+      '#.■.□.....#',
+      '###########'
+    ]
+  },
+  {
     par: 51,
-    score: 47,
+    score: 75,
     map: [
       '########',
       '##.....#',
@@ -2727,43 +2736,8 @@ const STAGES = [
     ]
   },
   {
-    par: 46,
-    score: 49,
-    map: [
-      '###########',
-      '#.□.■....★#',
-      '#@........#',
-      '#.■.□.....#',
-      '###########'
-    ]
-  },
-  {
     par: 56,
-    score: 52,
-    map: [
-      '#########',
-      '#..#.@.★#',
-      '#......##',
-      '#↻↻..□▤.#',
-      '#▤□....##',
-      '#########'
-    ]
-  },
-  {
-    par: 52,
-    score: 52.5,
-    map: [
-      '##########',
-      '#.@□.....#',
-      '#...□....#',
-      '###..□...#',
-      '###...□.★#',
-      '##########'
-    ]
-  },
-  {
-    par: 56,
-    score: 53.5,
+    score: 80,
     map: [
       '#########',
       '###..##★#',
@@ -2775,8 +2749,32 @@ const STAGES = [
     ]
   },
   {
+    par: 52,
+    score: 81,
+    map: [
+      '##########',
+      '#.@□.....#',
+      '#...□....#',
+      '###..□...#',
+      '###...□.★#',
+      '##########'
+    ]
+  },
+  {
+    par: 56,
+    score: 83.5,
+    map: [
+      '#########',
+      '#..#.@.★#',
+      '#......##',
+      '#↻↻..□▤.#',
+      '#.□....##',
+      '#########'
+    ]
+  },
+  {
     par: 61,
-    score: 60.5,
+    score: 87.5,
     map: [
       '#########',
       '#.......#',
@@ -2789,7 +2787,7 @@ const STAGES = [
   },
   {
     par: 71,
-    score: 61.5,
+    score: 90.5,
     map: [
       '#########',
       '##......#',
@@ -2804,7 +2802,7 @@ const STAGES = [
   },
   {
     par: 69,
-    score: 62.5,
+    score: 96,
     map: [
       '#########',
       '#....####',
@@ -2817,7 +2815,7 @@ const STAGES = [
   },
   {
     par: 77,
-    score: 78,
+    score: 116,
     map: [
       '########',
       '#.■....#',
@@ -2831,7 +2829,7 @@ const STAGES = [
   },
   {
     par: 92,
-    score: 78,
+    score: 135.5,
     map: [
       '###########',
       '#★#########',
@@ -2846,8 +2844,22 @@ const STAGES = [
   },
   {
     requiresAllBefore: true,
+    par: 130,
+    score: 157,
+    map: [
+      '#########',
+      '#.....###',
+      '#@□.■.#★#',
+      '#.....#.#',
+      '#.□.□.□.#',
+      '#.......#',
+      '#########'
+    ]
+  },
+  {
+    requiresAllBefore: true,
     par: 110,
-    score: 106.5,
+    score: 180,
     map: [
       '###########',
       '#.#.#.....#',
@@ -2864,22 +2876,8 @@ const STAGES = [
   },
   {
     requiresAllBefore: true,
-    par: 130,
-    score: 115,
-    map: [
-      '#########',
-      '#.....###',
-      '#@□.■.#★#',
-      '#.....#.#',
-      '#.□.□.□.#',
-      '#.......#',
-      '#########'
-    ]
-  },
-  {
-    requiresAllBefore: true,
     par: 151,
-    score: 123.5,
+    score: 212.5,
     map: [
       '#########',
       '#...#...#',
@@ -2896,7 +2894,7 @@ const STAGES = [
 // 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 LAB 프로토타입 맵
 const LOCAL_EXTRA_STAGES = [];
 
-const PUBLIC_STAGE_COUNT = STAGES.length; // 95
+const PUBLIC_STAGE_COUNT = STAGES.length;
 
 let audioCtx = null;
 let isMuted = false;
@@ -3324,8 +3322,6 @@ let crates = [];
 let turntables = [];
 let resetTiles = [];
 let crackedBlocks = [];
-let resTiles = [];
-let negTiles = [];
 let crumbs = [];
 let goal = { x: 0, y: 0 };
 let keyLocked = { U: false, D: false, L: false, R: false };
@@ -3372,10 +3368,10 @@ function movesSinceReset() {
 }
 
 function getTierInfo(score) {
-  if (score >= 90) return { cls: 'tier-abyss', color: '#1e2229' };
-  if (score >= 70) return { cls: 'tier-mythic', color: '#b81858' };
-  if (score >= 50) return { cls: 'tier-ultra', color: '#7350b8' };
-  if (score >= 30) return { cls: 'tier-boss', color: '#df5a43' };
+  if (score >= 150) return { cls: 'tier-abyss', color: '#1e2229' };
+  if (score >= 110) return { cls: 'tier-mythic', color: '#b81858' };
+  if (score >= 75) return { cls: 'tier-ultra', color: '#7350b8' };
+  if (score >= 45) return { cls: 'tier-boss', color: '#df5a43' };
   return null;
 }
 
@@ -3780,7 +3776,7 @@ function renderTitleView() {
   titleStagesBtn.classList.toggle('all-par-frame', parCnt >= PUBLIC_STAGE_COUNT);
 
   const titleDailyBtn = document.getElementById('titleDailyBtn');
-  const titleDailyDot = document.getElementById('titleDailyDot');
+  const titleDailyStatus = document.getElementById('titleDailyStatus');
   const titleDailyDate = document.getElementById('titleDailyDate');
   const titleDailyMeta = document.getElementById('titleDailyMeta');
   if (titleDailyBtn) {
@@ -3790,8 +3786,9 @@ function renderTitleView() {
     } else {
       titleDailyBtn.style.display = '';
       const dStats = getDailyStats(todayPuzzle.effectiveDate);
-      if (titleDailyDot) {
-        titleDailyDot.className = 'daily-cal-dot' + (dStats.todayOptimal ? ' par' : (dStats.todayDone ? ' done' : ''));
+      if (titleDailyStatus) {
+        titleDailyStatus.textContent = dStats.todayOptimal ? 'PERFECT' : (dStats.todayDone ? 'CLEARED' : 'PLAY TODAY');
+        titleDailyStatus.className = 'daily-status' + (dStats.todayOptimal ? ' par' : (dStats.todayDone ? ' done' : ''));
       }
       if (titleDailyDate) {
         titleDailyDate.textContent = todayPuzzle.effectiveDate.slice(5).replace('-', '.');
@@ -3799,12 +3796,10 @@ function renderTitleView() {
       if (titleDailyMeta) {
         let metaHtml = '';
         if (dStats.currentStreak > 0) {
-          metaHtml += `<span class="streak-pill">&#128293; ${dStats.currentStreak}</span>`;
+          metaHtml += `<span class="streak-pill">&#128293; ${dStats.currentStreak} ${dStats.currentStreak === 1 ? 'DAY' : 'DAYS'}</span>`;
         }
-        if (dStats.todayOptimal) {
-          metaHtml += `<span class="stat-pill"><span class="bead-par"></span><span>PAR</span></span>`;
-        } else if (dStats.todayDone) {
-          metaHtml += `<span class="stat-pill"><span class="bead-clear"></span><span>${dStats.todayRec.moves}/${todayPuzzle.par}</span></span>`;
+        if (dStats.todayDone) {
+          metaHtml += `<span class="daily-move-record"><b>${dStats.todayRec.moves}</b> MOVES &middot; PAR ${todayPuzzle.par}</span>`;
         }
         titleDailyMeta.innerHTML = metaHtml;
       }
@@ -4328,19 +4323,15 @@ function buildStaticMap(mapLines) {
   const w = mapLines[0].length;
   const walls = new Set();
   const turns = new Set();
-  const resSet = new Set();
-  const negSet = new Set();
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const ch = mapLines[y][x];
       const key = `${x},${y}`;
       if (ch === '#') walls.add(key);
       else if (ch === '↻') turns.add(key);
-      else if (ch === '⬚') resSet.add(key);
-      else if (ch === '◌') negSet.add(key);
     }
   }
-  return { w, h, walls, turns, resSet, negSet };
+  return { w, h, walls, turns };
 }
 
 function isStepBlocked(ax, ay, bx, by, mDir, preLock, isRebound, sMap = currentStaticMap) {
@@ -4348,9 +4339,6 @@ function isStepBlocked(ax, ay, bx, by, mDir, preLock, isRebound, sMap = currentS
   const aKey = `${ax},${ay}`;
   const bKey = `${bx},${by}`;
   if (sMap.walls.has(bKey)) return true;
-  if (sMap.negSet.has(bKey) && !isRebound) return true;
-  if (sMap.resSet.has(aKey) && preLock[mDir]) return true;
-  if (sMap.resSet.has(bKey) && preLock[OPP_DIR[mDir]]) return true;
   return false;
 }
 
@@ -4388,11 +4376,16 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
   } else {
     const crIdx = crs.findIndex(c => c[0] === nx && c[1] === ny);
     if (crIdx !== -1) {
-      const isHeavy = !!crs[crIdx][2];
+      const crateType = crs[crIdx][2];
+      const isHeavy = crateType === true || crateType === 1;
       const bx = nx + dx;
       const by = ny + dy;
       const bKey = `${bx},${by}`;
-      if (
+      if (crateType === 2 && wasLocked) {
+        blocked = true;
+        shattered = true;
+        ncrs = crs.filter((_, idx) => idx !== crIdx);
+      } else if (
         (isHeavy && !wasLocked) ||
         crs.some(c => c[0] === bx && c[1] === by) ||
         cks.includes(bKey) ||
@@ -4400,7 +4393,7 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
       ) {
         blocked = true;
       } else {
-        ncrs = crs.map((c, idx) => (idx === crIdx ? [bx, by, isHeavy] : c));
+        ncrs = crs.map((c, idx) => (idx === crIdx ? [bx, by, crateType] : c));
         npx = nx;
         npy = ny;
         pushedIdx = crIdx;
@@ -4449,8 +4442,6 @@ function loadMapData(map, keepHistory = false) {
   turntables = [];
   resetTiles = [];
   crackedBlocks = [];
-  resTiles = [];
-  negTiles = [];
   crumbs = [];
   keyLocked = { U: false, D: false, L: false, R: false };
   plungerAnim = { U: 0, D: 0, L: 0, R: 0 };
@@ -4473,12 +4464,10 @@ function loadMapData(map, keepHistory = false) {
       } else {
         r.push('.');
         if (ch === '@') player = { x, y, rx: x, ry: y, lookX: 1, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
-        if (ch === '□' || ch === '■') crates.push({ x, y, rx: x, ry: y, heavy: ch === '■' });
+        if (ch === '□' || ch === '■' || ch === '▣') crates.push({ x, y, rx: x, ry: y, heavy: ch === '■', fragile: ch === '▣' });
         if (ch === '↻') turntables.push({ x, y, angle: 0, targetAngle: 0, used: false });
         if (ch === '◇') resetTiles.push({ x, y, used: false });
         if (ch === '▤') crackedBlocks.push({ x, y });
-        if (ch === '⬚') resTiles.push({ x, y });
-        if (ch === '◌') negTiles.push({ x, y });
         if (ch === '★') goal = { x, y };
       }
     }
@@ -4512,7 +4501,7 @@ function resetCurrent() {
     py: player.y,
     lookX: player.lookX,
     lookY: player.lookY,
-    crates: crates.map(c => ({ x: c.x, y: c.y })),
+    crates: crates.map(c => ({ ...c })),
     crackedBlocks: crackedBlocks.map(b => ({ x: b.x, y: b.y })),
     turntableAngles: turntables.map(t => t.targetAngle),
     turntableUsed: turntables.map(t => t.used),
@@ -4560,7 +4549,7 @@ function triggerKey(k) {
     py: player.y,
     lookX: player.lookX,
     lookY: player.lookY,
-    crates: crates.map(c => ({ x: c.x, y: c.y })),
+    crates: crates.map(c => ({ ...c })),
     crackedBlocks: crackedBlocks.map(b => ({ x: b.x, y: b.y })),
     turntableAngles: turntables.map(t => t.targetAngle),
     turntableUsed: turntables.map(t => t.used),
@@ -4574,7 +4563,7 @@ function triggerKey(k) {
   const res = stepState(
     player.x,
     player.y,
-    crates.map(c => [c.x, c.y, !!c.heavy]),
+    crates.map(c => [c.x, c.y, c.fragile ? 2 : !!c.heavy]),
     crackedBlocks.map(b => `${b.x},${b.y}`),
     turntables.filter(t => !t.used).map(t => `${t.x},${t.y}`),
     resetTiles.filter(r => !r.used).map(r => `${r.x},${r.y}`),
@@ -4604,6 +4593,7 @@ function triggerKey(k) {
     spawnCrumbs(shatteredPos[0], shatteredPos[1]);
     const ckIdx = crackedBlocks.findIndex(b => b.x === shatteredPos[0] && b.y === shatteredPos[1]);
     if (ckIdx !== -1) crackedBlocks.splice(ckIdx, 1);
+    crates = crates.filter(c => !c.fragile || c.x !== shatteredPos[0] || c.y !== shatteredPos[1]);
   }
 
   if (pushedIdx !== -1 && pushTo) {
@@ -4706,10 +4696,7 @@ function undo() {
   player.lookX = prev.lookX;
   player.lookY = prev.lookY;
   player.spinVisual = 0;
-  prev.crates.forEach((c, i) => {
-    crates[i].x = c.x;
-    crates[i].y = c.y;
-  });
+  crates = prev.crates.map(c => ({ ...c, rx: c.x, ry: c.y }));
   crackedBlocks = prev.crackedBlocks.map(b => ({ x: b.x, y: b.y }));
   prev.turntableAngles.forEach((ang, i) => {
     turntables[i].targetAngle = ang;
@@ -4858,29 +4845,9 @@ function drawGameBoard() {
     }
   }
 
-  // 1.2) 동조 테두리(⬚) & 반동 전용 홈(◌)
-  resTiles.forEach(rt => {
-    const tx = ox + rt.x * tile;
-    const ty = oy + rt.y * tile;
-    ctx.fillStyle = '#c2cddb';
-    rrect(tx + 2, ty + 2, tile - 4, tile - 4, 7);
-    ctx.fill();
-    const anyLocked = keyLocked.U || keyLocked.D || keyLocked.L || keyLocked.R;
-    ctx.fillStyle = anyLocked ? 'rgba(255, 133, 82, 0.45)' : 'rgba(43, 45, 48, 0.14)';
-    rrect(tx + tile / 2 - 5, ty + tile / 2 - 5, 10, 10, 3);
-    ctx.fill();
-  });
 
-  negTiles.forEach(nt => {
-    const tx = ox + nt.x * tile;
-    const ty = oy + nt.y * tile;
-    ctx.fillStyle = '#b9ddd9';
-    rrect(tx + 2, ty + 2, tile - 4, tile - 4, 7);
-    ctx.fill();
-    ctx.fillStyle = '#a3cfca';
-    rrect(tx + 9, ty + 9, tile - 18, tile - 18, 5);
-    ctx.fill();
-  });
+
+
 
   // 1.5) 회전 발판 타일 (↻)
   turntables.forEach(t => {
@@ -5076,10 +5043,10 @@ function drawGameBoard() {
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
     rrect(cx + 1, cy + lip + topLift, w, h - topLift, blockR);
     ctx.fill();
-    ctx.fillStyle = c.heavy ? '#2d3748' : '#a87028';
+    ctx.fillStyle = c.fragile ? '#775b4b' : (c.heavy ? '#2d3748' : '#a87028');
     rrect(cx, cy + lip, w, h - lip, blockR);
     ctx.fill();
-    ctx.fillStyle = c.heavy ? '#4a5870' : '#de9e48';
+    ctx.fillStyle = c.fragile ? '#b18c70' : (c.heavy ? '#4a5870' : '#de9e48');
     rrect(cx, cy - topLift, w, h - lip, blockR);
     ctx.fill();
     ctx.strokeStyle = c.heavy ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.28)';
@@ -5087,6 +5054,19 @@ function drawGameBoard() {
     rrect(cx + crateIn, cy + crateIn - topLift - 1, w - crateIn * 2, h - crateIn * 2 - lip + 2, Math.max(2, 4 * s));
     ctx.stroke();
 
+    if (c.fragile) {
+      ctx.strokeStyle = '#584333';
+      ctx.lineWidth = Math.max(1.8, 2.5 * s);
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + w * .56, cy + h * .14 - topLift);
+      ctx.lineTo(cx + w * .4, cy + h * .4 - topLift);
+      ctx.lineTo(cx + w * .62, cy + h * .55 - topLift);
+      ctx.lineTo(cx + w * .43, cy + h * .83 - topLift);
+      ctx.moveTo(cx + w * .4, cy + h * .4 - topLift);
+      ctx.lineTo(cx + w * .2, cy + h * .34 - topLift);
+      ctx.stroke();
+    }
     if (c.heavy) {
       ctx.strokeStyle = '#333f52';
       ctx.lineWidth = Math.max(2, 3.2 * s);
@@ -5169,98 +5149,9 @@ function drawGameBoard() {
     ctx.fill();
   }
 
-  // 7-A) 반동 전용 홈(◌) 셔터
-  negTiles.forEach(nt => {
-    const cx = ox + (nt.x + 0.5) * tile;
-    const cy = oy + (nt.y + 0.5) * tile;
-    const halfT = tile / 2 - 2;
-    const playerInsideThis = (player.x === nt.x && player.y === nt.y);
 
-    ['R', 'D', 'L', 'U'].forEach((dirKey, idx) => {
-      const nx = nt.x + DIRS[dirKey].dx;
-      const ny = nt.y + DIRS[dirKey].dy;
-      if (ny < 0 || ny >= rows || nx < 0 || nx >= cols || grid[ny][nx] === '#') return;
-      if (playerInsideThis) return;
 
-      const openAmt = plungerAnim[dirKey];
-      const closedAmt = 1 - openAmt;
 
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate((Math.PI / 2) * idx);
-
-      const dist = halfT - 4.5;
-      const fullSpan = (halfT - 4) * 2;
-
-      if (closedAmt > 0.03) {
-        const curSpan = fullSpan * closedAmt;
-        ctx.fillStyle = '#184e4a';
-        rrect(dist - 4, -curSpan / 2 + 2, 8, curSpan, 3);
-        ctx.fill();
-        ctx.fillStyle = '#2b8a83';
-        rrect(dist - 4, -curSpan / 2 - 1, 8, curSpan, 3);
-        ctx.fill();
-      }
-
-      if (openAmt > 0.25) {
-        ctx.globalAlpha = Math.min(1, (openAmt - 0.25) / 0.75);
-        ctx.strokeStyle = '#185954';
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(dist + 1, -5.5);
-        ctx.lineTo(dist - 4.5, 0);
-        ctx.lineTo(dist + 1, 5.5);
-        ctx.stroke();
-      }
-      ctx.restore();
-    });
-  });
-
-  // 7-B) 동조 테두리(⬚) 게이트
-  resTiles.forEach(rt => {
-    const cx = ox + (rt.x + 0.5) * tile;
-    const cy = oy + (rt.y + 0.5) * tile;
-    const halfT = tile / 2 - 2;
-    const postSize = 8;
-    const gateSpan = (halfT - postSize + 1) * 2;
-    const dist = halfT - 4;
-    const thick = 8;
-
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(player.spinVisual);
-
-    ['R', 'D', 'L', 'U'].forEach((dirKey, idx) => {
-      const anim = plungerAnim[dirKey];
-      if (anim <= 0.02) return;
-      ctx.save();
-      ctx.rotate((Math.PI / 2) * idx);
-      const curSpan = gateSpan * (0.3 + 0.7 * anim);
-      ctx.globalAlpha = Math.min(1, anim * 1.2);
-      ctx.fillStyle = '#24272b';
-      rrect(dist - thick / 2, -curSpan / 2 + 1.5, thick, curSpan, 3);
-      ctx.fill();
-      ctx.fillStyle = '#ff8552';
-      rrect(dist - 2, -curSpan / 2 + 2, 4, Math.max(4, curSpan - 4), 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    ctx.restore();
-
-    ctx.fillStyle = '#495464';
-    [
-      [-halfT, -halfT],
-      [halfT - postSize, -halfT],
-      [-halfT, halfT - postSize],
-      [halfT - postSize, halfT]
-    ].forEach(([px, py]) => {
-      rrect(cx + px, cy + py, postSize, postSize, 2.5);
-      ctx.fill();
-    });
-  });
 }
 
 // === 키보드 매트릭스 (Title / Select / Game 전역 통합) & Rapid Undo ===
@@ -5462,6 +5353,13 @@ document.getElementById('titleStagesBtn').onclick = () => {
   openSelectView();
 };
 
+document.getElementById('fragileDemoBtn').onclick = () => {
+  editorMap = ['#######', '#..####', '#@.▣.★#', '#.#..##', '#######'];
+  editorTesting = false;
+  loadMapData(editorMap);
+  syncTestBtn();
+  updateSolverDisplay();
+};
 document.getElementById('titleDailyBtn').onclick = () => {
   playSwitchSound('uiClick');
   enterDailyGame();
@@ -5526,7 +5424,7 @@ document.getElementById('resetBtn').onclick = resetCurrent;
 const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
 
 function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: false, L: false, R: false }, initialState = null) {
-  const crateCount = initialState ? initialState.crs.length : lines.reduce((count, row) => count + [...row].filter(tile => tile === '□' || tile === '■').length, 0);
+  const crateCount = initialState ? initialState.crs.length : lines.reduce((count, row) => count + [...row].filter(tile => tile === '□' || tile === '■' || tile === '▣').length, 0);
   if (crateCount >= 12) return solveLargeStageAStar(lines, Math.min(maxVis, 1500000), initialLocks, initialState);
   const sMap = buildStaticMap(lines);
   const initCracks = [];
@@ -5544,7 +5442,7 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
       else if (c === '▤') initCracks.push(`${x},${y}`);
       else if (c === '↻') initTurns.push(`${x},${y}`);
       else if (c === '◇') initResets.push(`${x},${y}`);
-      else if (c === '□' || c === '■') initCrates.push([x, y, c === '■']);
+      else if (c === '□' || c === '■' || c === '▣') initCrates.push([x, y, c === '▣' ? 2 : c === '■']);
     }
   }
 
@@ -5555,7 +5453,7 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
   initResets.sort();
   const order = ['U', 'D', 'L', 'R'];
   const encode = (px, py, crs, cks, rts, rsts, locks) => {
-    const crStr = crs.map(c => `${c[0]},${c[1]},${c[2] ? 1 : 0}`).sort().join(';');
+    const crStr = crs.map(c => `${c[0]},${c[1]},${Number(c[2])}`).sort().join(';');
     const lStr = `${locks.U ? 1 : 0}${locks.D ? 1 : 0}${locks.L ? 1 : 0}${locks.R ? 1 : 0}`;
     return `${px},${py}|${crStr}|${cks.join(';')}|${rts.join(';')}|${rsts.join(';')}|${lStr}`;
   };
@@ -5621,7 +5519,7 @@ function solveLargeStageAStar(lines, maxStates = 500000, initialLocks = { U: fal
   lines.forEach((row, y) => [...row].forEach((tile, x) => {
     if (tile === '@') start = [x, y];
     if (tile === '★') goal = [x, y];
-    if (tile === '□' || tile === '■') crates.push([x, y, tile === '■']);
+    if (tile === '□' || tile === '■' || tile === '▣') crates.push([x, y, tile === '▣' ? 2 : tile === '■']);
     if (tile === '▤') cracks.push(x + ',' + y);
     if (tile === '↻') turns.push(x + ',' + y);
     if (tile === '◇') resets.push(x + ',' + y);
@@ -5630,10 +5528,10 @@ function solveLargeStageAStar(lines, maxStates = 500000, initialLocks = { U: fal
   const initial = initialState ?? { px: start[0], py: start[1], crs: crates, cks: cracks.sort(), rts: turns.sort(), rsts: resets.sort() };
   const keys = ['U', 'D', 'L', 'R'];
   const widthLimit = lines[0].length * lines.length;
-  const compactEncoding = widthLimit <= 32767;
+  const compactEncoding = widthLimit <= 21844;
   const encode = s => {
     const mask = keys.reduce((bits, key, i) => bits | (Number(s.locks[key]) << i), 0);
-    const boxes = s.crs.map(c => (c[1] * lines[0].length + c[0]) * 2 + Number(c[2])).sort((a,b) => a-b);
+    const boxes = s.crs.map(c => (c[1] * lines[0].length + c[0]) * 3 + Number(c[2])).sort((a,b) => a-b);
     const positions = values => values.map(value => {
       const [x,y] = value.split(',').map(Number);
       return y * lines[0].length + x;
@@ -6042,7 +5940,7 @@ if (IS_LOCAL) {
   };
 
   function parseStageCode(raw) {
-    const validChars = new Set(['#', '.', '@', '★', '□', '■', '↻', '▤', '◇', '⬚', '◌']);
+    const validChars = new Set(['#', '.', '@', '★', '□', '■', '▣', '↻', '▤', '◇']);
     const quoted = [...raw.matchAll(/['"`]([^'"`\r\n]+)['"`]/g)].map(m => m[1].trim());
     let rowsCandidate = quoted.length >= 3
       ? quoted
@@ -6203,7 +6101,7 @@ if (IS_LOCAL) {
     return {
       px: player.x,
       py: player.y,
-      crs: crates.map(c => [c.x, c.y, c.heavy]),
+      crs: crates.map(c => [c.x, c.y, c.fragile ? 2 : !!c.heavy]),
       cks: crackedBlocks.map(b => b.x + ',' + b.y).sort(),
       rts: turntables.filter(t => !t.used).map(t => t.x + ',' + t.y).sort(),
       rsts: resetTiles.filter(t => !t.used).map(t => t.x + ',' + t.y).sort()

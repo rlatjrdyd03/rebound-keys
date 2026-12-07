@@ -132,7 +132,23 @@ def _random_board(
     g[gy][gx] = '★'
 
     for i, ch in enumerate(g_list):
-        x, y = floors[2 + i]
+        if ch in ('□', '■'):
+            # Prefer non-corner floor cells with at least 1 pushable axis so crates are not dead walls on spawn
+            pushable_spots = [
+                (fx, fy) for (fx, fy) in floors[2 + i:]
+                if g[fy][fx] == '.' and (
+                    (g[fy - 1][fx] != '#' and g[fy + 1][fx] != '#') or
+                    (g[fy][fx - 1] != '#' and g[fy][fx + 1] != '#')
+                )
+            ]
+            if pushable_spots:
+                x, y = pushable_spots[0]
+                swap_idx = floors.index((x, y))
+                floors[2 + i], floors[swap_idx] = floors[swap_idx], floors[2 + i]
+            else:
+                x, y = floors[2 + i]
+        else:
+            x, y = floors[2 + i]
         g[y][x] = ch
 
     return [''.join(r) for r in g]
@@ -157,8 +173,17 @@ def _mutate_board(lines: Sequence[str], rng: random.Random) -> List[str]:
         dots = [(x, y) for y in range(1, h - 1) for x in range(1, w - 1) if g[y][x] == '.']
         if specials and dots:
             sx, sy = rng.choice(specials)
-            dx, dy = rng.choice(dots)
-            g[dy][dx], g[sy][sx] = g[sy][sx], '.'
+            moved_ch = g[sy][sx]
+            if moved_ch in ('□', '■'):
+                valid_dots = [
+                    (fx, fy) for (fx, fy) in dots
+                    if (g[fy - 1][fx] != '#' and g[fy + 1][fx] != '#') or
+                       (g[fy][fx - 1] != '#' and g[fy][fx + 1] != '#')
+                ]
+                dx, dy = rng.choice(valid_dots) if valid_dots else rng.choice(dots)
+            else:
+                dx, dy = rng.choice(dots)
+            g[dy][dx], g[sy][sx] = moved_ch, '.'
     return [''.join(r) for r in g]
 
 
