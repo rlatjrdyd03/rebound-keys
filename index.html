@@ -916,6 +916,32 @@
     max-height: 100%;
   }
 
+  .chapter-tutorial {
+    width: 100%;
+    max-width: 560px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    padding: 10px 12px;
+    border-left: 3px solid var(--ink-muted);
+    background: rgba(43, 45, 48, 0.035);
+    border-radius: 0 5px 5px 0;
+  }
+  .chapter-tutorial[hidden] { display: none; }
+  .chapter-tutorial strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+  .chapter-tutorial p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
   /* 초견 Stage I-01 무언 음각 스텐실 */
   .first-stencil {
     display: none;
@@ -1539,6 +1565,11 @@
         </button>
       </div>
     </div>
+
+    <aside class="chapter-tutorial" id="chapterTutorial" aria-labelledby="chapterTutorialTitle" hidden>
+      <strong id="chapterTutorialTitle"></strong>
+      <p id="chapterTutorialText"></p>
+    </aside>
 
     <div id="localStepControls" hidden style="text-align:center; padding:8px;">
       <label style="font-size:12px;">탐색 한도
@@ -3320,7 +3351,31 @@ function getTierInfo(score) {
   return null;
 }
 
+const CHAPTER_TUTORIALS = [
+  { title: 'REBOUND', text: 'Press a direction to move. Press the same direction again to move the opposite way. Even a blocked move toggles its charge.' },
+  { title: 'CRATES · □', text: 'Push a crate into an empty tile. Crates can also block your movement, letting you change a charge without moving.' },
+  { title: 'BREAKABLE TILES · ▤', text: 'Hit a cracked tile to break it. You stay in place, and the pressed direction still changes its charge.' },
+  { title: 'ROTATION · ↻', text: 'Step on a turntable to rotate all four charges clockwise. Each turntable works only once.' },
+  { title: 'RESET · ◇', text: 'Step on a reset tile to clear all four charges once. Moved crates and broken tiles stay changed.' },
+  { title: 'HEAVY CRATES · ■', text: 'Heavy crates move only when pushed by a rebound. Charge a direction, then press it again to push the opposite way.' }
+];
+
+function updateChapterTutorial() {
+  const el = document.getElementById('chapterTutorial');
+  if (!el) return;
+  const chapter = CHAPTER_DEFS.slice(0, CHAPTER_TUTORIALS.length).findIndex(ch => ch.start === stageIdx);
+  const tutorial = !dailyMode && !editorOpen && !cleared && chapter >= 0 ? CHAPTER_TUTORIALS[chapter] : null;
+  const visibilityChanged = el.hidden !== !tutorial;
+  el.hidden = !tutorial;
+  if (tutorial) {
+    document.getElementById('chapterTutorialTitle').textContent = tutorial.title;
+    document.getElementById('chapterTutorialText').textContent = tutorial.text;
+  }
+  if (visibilityChanged) requestAnimationFrame(resizeCanvas);
+}
+
 function updateGameHUD() {
+  updateChapterTutorial();
   const codeEl = document.getElementById('hudStageCode');
   const edgeEl = document.getElementById('pickerTierEdge');
   const pipEl = document.getElementById('pickerPip');
