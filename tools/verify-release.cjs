@@ -11,7 +11,7 @@ const root=path.join(process.env.LOCALAPPDATA,'rebound-opengame','build');
  assert.equal(await page.locator('#viewGame').isVisible(),true);
  for(const id of ['editBtn','editorPanel','selectLocalGroup','titleLocalGroup'])if(await page.locator('#'+id).count())assert.equal(await page.locator('#'+id).isVisible(),false,id);
  assert.equal(await page.evaluate(()=>localClearPreview),false);assert.equal(await page.evaluate(()=>previewClears.size),0);
- assert.deepEqual(await page.evaluate(()=>({count:STAGES.length,chapters:CHAPTER_DEFS.slice(-3).map(c=>c.end-c.start)})),{count:95,chapters:[8,4,3]});
+ assert.deepEqual(await page.evaluate(()=>({count:STAGES.length,chapters:CHAPTER_DEFS.slice(-3).map(c=>c.end-c.start)})),{count:97,chapters:[8,4,3]});
  await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowLeft');await page.keyboard.press('ArrowRight');await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>cleared),true);
  await page.screenshot({path:path.join(process.env.LOCALAPPDATA,'rebound-opengame','release-first-clear.png')});
  await page.evaluate(()=>{selectChapIdx=CHAPTER_DEFS.length-1;renderMacropadTray();});assert.equal(await page.locator('#macropadMount .stage-num').count(),3);
