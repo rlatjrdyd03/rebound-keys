@@ -68,7 +68,7 @@
   };
 
   const started = og ? og.init() : Promise.resolve();
-  og?.onPause(value => { paused = value; updateAudio(); });
+  og?.onPause(value => { paused = value; updateAudio(); window.ReboundWake?.(); });
   og?.audio.onHostMute(value => {
     if (!initialized && window.parent !== window) return;
     muted = value;

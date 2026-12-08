@@ -38,7 +38,7 @@ const keyMap = { U: 'ArrowUp', D: 'ArrowDown', L: 'ArrowLeft', R: 'ArrowRight' }
     todayIso: formatLocalISO(),
     dailyBtnVisible: document.getElementById('titleDailyBtn')?.offsetParent !== null
   }));
-  assert.equal(bootInfo.stageCount, 97);
+  assert.equal(bootInfo.stageCount, 108);
   assert.equal(bootInfo.dailyCount, fullDaily.length);
   assert.equal(bootInfo.dailyBtnVisible, true);
 
