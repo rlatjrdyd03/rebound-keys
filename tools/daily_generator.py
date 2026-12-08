@@ -30,6 +30,7 @@ from rebound_verifier import (
     GIMMICK_CHARS,
     SOLVED,
     VerifyReport,
+    audit_clean_layout,
     canonical_map_key,
     fill_unreachable_tiles,
     load_existing_stage_keys,
@@ -102,6 +103,163 @@ def _schedule_for_date(
     return ('weekend', own_half + other_half, 21, 35, WEEKEND_SIZES)
 
 
+def _carve_architectural_walls(h: int, w: int, rng: random.Random) -> List[List[str]]:
+    """
+    Generates clean, border-anchored architectural room geometry (L-rooms, offset partitions,
+    stepped corners, alcove shrines, buttress piers) instead of noisy random '#' pixels.
+    """
+    g = [['.'] * w for _ in range(h)]
+    for x in range(w):
+        g[0][x] = '#'
+        g[h - 1][x] = '#'
+    for y in range(h):
+        g[y][0] = '#'
+        g[y][w - 1] = '#'
+
+    style = rng.randrange(6)
+    if style == 0:
+        # L-shaped room: 1 rectangular corner cutout + 0..2 short border buttresses
+        max_cw = max(1, min(2, w - 4))
+        max_ch = max(1, min(2, h - 4))
+        cw = rng.randint(1, max_cw)
+        ch = rng.randint(1, max_ch)
+        top = rng.random() < 0.5
+        left = rng.random() < 0.5
+        for dy in range(ch):
+            for dx in range(cw):
+                ry = (1 + dy) if top else (h - 2 - dy)
+                rx = (1 + dx) if left else (w - 2 - dx)
+                g[ry][rx] = '#'
+        for _ in range(rng.randint(0, 2)):
+            side = rng.randrange(4)
+            if side == 0 and w > 4:
+                g[1][rng.randint(2, w - 3)] = '#'
+            elif side == 1 and w > 4:
+                g[h - 2][rng.randint(2, w - 3)] = '#'
+            elif side == 2 and h > 4:
+                g[rng.randint(2, h - 3)][1] = '#'
+            elif side == 3 and h > 4:
+                g[rng.randint(2, h - 3)][w - 2] = '#'
+    elif style == 1:
+        # Offset vertical partition wall with 1..2 wide doorways
+        if w >= 6:
+            px = rng.randint(2, w - 3)
+            door_cnt = 1 if h <= 5 else rng.randint(1, 2)
+            doors = set(rng.sample(range(1, h - 1), k=min(door_cnt, h - 2)))
+            for y in range(1, h - 1):
+                if y not in doors:
+                    g[y][px] = '#'
+        if rng.random() < 0.6:
+            cy = 1 if rng.random() < 0.5 else (h - 2)
+            cx = 1 if rng.random() < 0.5 else (w - 2)
+            g[cy][cx] = '#'
+    elif style == 2:
+        # Offset horizontal gallery / split deck
+        if h >= 6:
+            py = rng.randint(2, h - 3)
+            plen = rng.randint(2, max(2, w - 4))
+            from_left = rng.random() < 0.5
+            for k in range(1, plen + 1):
+                rx = k if from_left else (w - 1 - k)
+                g[py][rx] = '#'
+        else:
+            plen = rng.randint(1, max(1, w - 4))
+            py = 1 if rng.random() < 0.5 else (h - 2)
+            from_left = rng.random() < 0.5
+            for k in range(1, plen + 1):
+                g[py][k if from_left else (w - 1 - k)] = '#'
+        if rng.random() < 0.6:
+            g[1 if rng.random() < 0.5 else (h - 2)][rng.randint(1, w - 2)] = '#'
+    elif style == 3:
+        # Stepped corner terrace + opposite wall buttress
+        top = rng.random() < 0.5
+        left = rng.random() < 0.5
+        y0 = 1 if top else (h - 2)
+        y1 = 2 if top else (h - 3)
+        x0 = 1 if left else (w - 2)
+        x1 = 2 if left else (w - 3)
+        g[y0][x0] = '#'
+        if 1 <= x1 <= w - 2:
+            g[y0][x1] = '#'
+        if 1 <= y1 <= h - 2:
+            g[y1][x0] = '#'
+        if rng.random() < 0.7:
+            oy = (h - 2) if top else 1
+            ox = (w - 2) if left else 1
+            g[oy][ox] = '#'
+        if w >= 7 and rng.random() < 0.5:
+            g[(h - 2) if top else 1][rng.randint(2, w - 3)] = '#'
+    elif style == 4:
+        # Border-grown clean spurs (2..4 wall spurs grown orthogonally from outer border)
+        spur_cnt = rng.randint(2, 4)
+        for _ in range(spur_cnt):
+            side = rng.randrange(4)
+            length = rng.randint(1, 2)
+            if side == 0 and w > 4:
+                x = rng.randint(1, w - 2)
+                for dy in range(1, min(length + 1, h - 2)):
+                    g[dy][x] = '#'
+            elif side == 1 and w > 4:
+                x = rng.randint(1, w - 2)
+                for dy in range(1, min(length + 1, h - 2)):
+                    g[h - 1 - dy][x] = '#'
+            elif side == 2 and h > 4:
+                y = rng.randint(1, h - 2)
+                for dx in range(1, min(length + 1, w - 2)):
+                    g[y][dx] = '#'
+            elif side == 3 and h > 4:
+                y = rng.randint(1, h - 2)
+                for dx in range(1, min(length + 1, w - 2)):
+                    g[y][w - 1 - dx] = '#'
+    else:
+        # Open courtyard with 1 central pillar + 1..2 border steps
+        if h >= 6 and w >= 6:
+            py = rng.randint(2, h - 3)
+            px = rng.randint(2, w - 3)
+            g[py][px] = '#'
+        for _ in range(rng.randint(1, 2)):
+            cy = 1 if rng.random() < 0.5 else (h - 2)
+            cx = 1 if rng.random() < 0.5 else (w - 2)
+            g[cy][cx] = '#'
+
+    # Seal any ugly 2x2 diagonal '#' checkerboards (including corner kissing outer borders) before placing entities
+    for _ in range(2):
+        for y in range(0, h - 1):
+            for x in range(0, w - 1):
+                tl = g[y][x] == '#'
+                tr = g[y][x + 1] == '#'
+                bl = g[y + 1][x] == '#'
+                br = g[y + 1][x + 1] == '#'
+                if tl and br and not tr and not bl:
+                    if 0 < y < h - 1 and 0 < x + 1 < w - 1 and (y == 1 or x + 1 == w - 2):
+                        g[y][x + 1] = '#'
+                    elif 0 < y + 1 < h - 1 and 0 < x < w - 1 and (y + 1 == h - 2 or x == 1):
+                        g[y + 1][x] = '#'
+                    elif 0 < y + 1 < h - 1 and 0 < x + 1 < w - 1:
+                        g[y + 1][x + 1] = '.'
+                    elif 0 < y < h - 1 and 0 < x < w - 1:
+                        g[y][x] = '.'
+                elif tr and bl and not tl and not br:
+                    if 0 < y < h - 1 and 0 < x < w - 1 and (y == 1 or x == 1):
+                        g[y][x] = '#'
+                    elif 0 < y + 1 < h - 1 and 0 < x + 1 < w - 1 and (y + 1 == h - 2 or x + 1 == w - 2):
+                        g[y + 1][x + 1] = '#'
+                    elif 0 < y + 1 < h - 1 and 0 < x < w - 1:
+                        g[y + 1][x] = '.'
+                    elif 0 < y < h - 1 and 0 < x + 1 < w - 1:
+                        g[y][x + 1] = '.'
+    return g
+
+
+def _is_multi_axis_crate_spot(g: Sequence[Sequence[str]], fx: int, fy: int) -> bool:
+    """Require crates to sit on open floor cells with BOTH axes clear or >=3 non-wall neighbors (never a 1-wide rail/corner)."""
+    uw = g[fy - 1][fx] == '#'
+    dw = g[fy + 1][fx] == '#'
+    lw = g[fy][fx - 1] == '#'
+    rw = g[fy][fx + 1] == '#'
+    return not ((uw or dw) and (lw or rw)) and not (uw and dw) and not (lw and rw)
+
+
 def _random_board(
     h: int,
     w: int,
@@ -109,49 +267,86 @@ def _random_board(
     gimmicks: Dict[str, int],
     rng: random.Random,
 ) -> Optional[List[str]]:
-    g = [['#'] * w for _ in range(h)]
+    _ = wall_prob  # preserved in signature for API compatibility
+    g = _carve_architectural_walls(h, w, rng)
+
+    pockets: List[Tuple[int, int]] = []
+    open_floors: List[Tuple[int, int]] = []
     for y in range(1, h - 1):
         for x in range(1, w - 1):
-            g[y][x] = '#' if rng.random() < wall_prob else '.'
+            if g[y][x] == '.':
+                wa = (g[y - 1][x] == '#') + (g[y + 1][x] == '#') + (g[y][x - 1] == '#') + (g[y][x + 1] == '#')
+                if wa == 4:
+                    g[y][x] = '#'
+                elif wa == 3:
+                    pockets.append((x, y))
+                else:
+                    open_floors.append((x, y))
 
-    floors = [(x, y) for y in range(1, h - 1) for x in range(1, w - 1) if g[y][x] == '.']
+    # Seal excess 3-wall dead-end pockets so empty cul-de-sacs never accumulate
+    rng.shuffle(pockets)
+    while len(pockets) > 2:
+        px, py = pockets.pop()
+        g[py][px] = '#'
+
+    floors = pockets + open_floors
     g_list: List[str] = []
     for ch, cnt in gimmicks.items():
         g_list.extend([ch] * cnt)
 
     need = 2 + len(g_list)
-    if len(floors) < need + 3:
+    if len(floors) < need + 4:
         return None
 
-    rng.shuffle(floors)
-    sx, sy = floors[0]
-    gx, gy = floors[1]
-    if abs(sx - gx) + abs(sy - gy) < 2:
+    # Place crates first on open multi-axis cells, and occupy 3-wall pockets with ★ / ◇ / ↻ when available
+    crates = [ch for ch in g_list if ch in ('□', '■')]
+    others = [ch for ch in g_list if ch not in ('□', '■')]
+
+    rng.shuffle(open_floors)
+    used: Set[Tuple[int, int]] = set()
+
+    for ch in crates:
+        spots = [(fx, fy) for (fx, fy) in open_floors if (fx, fy) not in used and _is_multi_axis_crate_spot(g, fx, fy)]
+        if not spots:
+            return None
+        cx, cy = spots[0]
+        g[cy][cx] = ch
+        used.add((cx, cy))
+
+    # Prefer putting ★ (or non-crate gimmicks) in a 3-wall alcove so empty cul-de-sacs <= 1, NEVER trapping @ in a 1-cell plug
+    avail_all = [pt for pt in (pockets + open_floors) if pt not in used]
+    if len(avail_all) < 2 + len(others):
         return None
-    g[sy][sx] = '@'
+
+    gx, gy = avail_all[0]
+    used.add((gx, gy))
     g[gy][gx] = '★'
 
-    for i, ch in enumerate(g_list):
-        if ch in ('□', '■'):
-            # Prefer non-corner floor cells with at least 1 pushable axis so crates are not dead walls on spawn
-            pushable_spots = [
-                (fx, fy) for (fx, fy) in floors[2 + i:]
-                if g[fy][fx] == '.' and (
-                    (g[fy - 1][fx] != '#' and g[fy + 1][fx] != '#') or
-                    (g[fy][fx - 1] != '#' and g[fy][fx + 1] != '#')
-                )
-            ]
-            if pushable_spots:
-                x, y = pushable_spots[0]
-                swap_idx = floors.index((x, y))
-                floors[2 + i], floors[swap_idx] = floors[swap_idx], floors[2 + i]
-            else:
-                x, y = floors[2 + i]
-        else:
-            x, y = floors[2 + i]
-        g[y][x] = ch
+    # Pick @ in open_floors (not a tight 3-wall pocket if possible) at distance >= 2 from ★
+    start_cands = [pt for pt in open_floors if pt not in used and (abs(pt[0] - gx) + abs(pt[1] - gy) >= 2)]
+    if not start_cands:
+        start_cands = [pt for pt in avail_all if pt not in used and (abs(pt[0] - gx) + abs(pt[1] - gy) >= 2)]
+    if not start_cands:
+        return None
+    sx, sy = rng.choice(start_cands)
+    used.add((sx, sy))
+    g[sy][sx] = '@'
 
-    return [''.join(r) for r in g]
+    rem = [pt for pt in (pockets + open_floors) if pt not in used]
+    rng.shuffle(rem)
+    for i, ch in enumerate(others):
+        ox, oy = rem[i]
+        g[oy][ox] = ch
+
+    board = fill_unreachable_tiles([''.join(r) for r in g])
+    if len(board) < 4 or len(board[0]) < 4:
+        return None
+    if any(board.count(ch) for ch in ()) or sum(r.count('@') for r in board) != 1 or sum(r.count('★') for r in board) != 1:
+        return None
+    for ch, cnt in gimmicks.items():
+        if sum(r.count(ch) for r in board) != cnt:
+            return None
+    return board
 
 
 def _mutate_board(lines: Sequence[str], rng: random.Random) -> List[str]:
@@ -161,13 +356,26 @@ def _mutate_board(lines: Sequence[str], rng: random.Random) -> List[str]:
         return list(lines)
 
     op = rng.random()
-    if op < 0.65:
-        flips = 1 if rng.random() < 0.75 else 2
-        cands = [(x, y) for y in range(1, h - 1) for x in range(1, w - 1) if g[y][x] in ('.', '#')]
-        if cands:
-            for _ in range(flips):
-                x, y = rng.choice(cands)
-                g[y][x] = '#' if g[y][x] == '.' else '.'
+    if op < 0.55:
+        # Border-connected architectural wall grow/trim (avoids floating '#' noise & diagonal checkerboards)
+        grow_cands: List[Tuple[int, int]] = []
+        trim_cands: List[Tuple[int, int]] = []
+        for y in range(1, h - 1):
+            for x in range(1, w - 1):
+                if g[y][x] == '.':
+                    adj_w = (g[y - 1][x] == '#') + (g[y + 1][x] == '#') + (g[y][x - 1] == '#') + (g[y][x + 1] == '#')
+                    if 1 <= adj_w <= 3:
+                        grow_cands.append((x, y))
+                elif g[y][x] == '#':
+                    adj_f = (g[y - 1][x] != '#') + (g[y + 1][x] != '#') + (g[y][x - 1] != '#') + (g[y][x + 1] != '#')
+                    if adj_f >= 2:
+                        trim_cands.append((x, y))
+        if grow_cands and (not trim_cands or rng.random() < 0.5):
+            x, y = rng.choice(grow_cands)
+            g[y][x] = '#'
+        elif trim_cands:
+            x, y = rng.choice(trim_cands)
+            g[y][x] = '.'
     else:
         specials = [(x, y) for y in range(1, h - 1) for x in range(1, w - 1) if g[y][x] not in ('.', '#')]
         dots = [(x, y) for y in range(1, h - 1) for x in range(1, w - 1) if g[y][x] == '.']
@@ -175,12 +383,10 @@ def _mutate_board(lines: Sequence[str], rng: random.Random) -> List[str]:
             sx, sy = rng.choice(specials)
             moved_ch = g[sy][sx]
             if moved_ch in ('□', '■'):
-                valid_dots = [
-                    (fx, fy) for (fx, fy) in dots
-                    if (g[fy - 1][fx] != '#' and g[fy + 1][fx] != '#') or
-                       (g[fy][fx - 1] != '#' and g[fy][fx + 1] != '#')
-                ]
-                dx, dy = rng.choice(valid_dots) if valid_dots else rng.choice(dots)
+                valid_dots = [(fx, fy) for (fx, fy) in dots if _is_multi_axis_crate_spot(g, fx, fy)]
+                if not valid_dots:
+                    return list(lines)
+                dx, dy = rng.choice(valid_dots)
             else:
                 dx, dy = rng.choice(dots)
             g[dy][dx], g[sy][sx] = moved_ch, '.'
@@ -194,6 +400,10 @@ def _fast_fitness(
     max_moves: int,
     fast_max_states: int = 25000,
 ) -> Tuple[float, Optional[int]]:
+    layout_flaws = audit_clean_layout(lines, require_multi_dir_crates=False)
+    if len(layout_flaws) > 2:
+        return -1.0, None
+
     res = solve_bfs(lines, max_states=fast_max_states)
     if res.status != SOLVED or res.moves is None:
         return -1.0, None
@@ -201,10 +411,10 @@ def _fast_fitness(
     mv = res.moves
     mid = 0.5 * (min_moves + max_moves)
     if min_moves <= mv <= max_moves:
-        fit = 10.0
+        fit = 10.0 - 1.5 * len(layout_flaws)
     else:
         dist = (min_moves - mv) if mv < min_moves else (mv - max_moves)
-        fit = max(0.0, 8.0 - 0.8 * dist) - 0.05 * abs(mv - mid)
+        fit = max(0.0, 8.0 - 0.8 * dist) - 0.05 * abs(mv - mid) - 1.0 * len(layout_flaws)
 
     if min_moves <= mv <= max_moves:
         rep = verify_puzzle(
@@ -214,6 +424,7 @@ def _fast_fitness(
             max_states=fast_max_states,
             expected_gimmicks=gimmicks,
             forbid_redundant_border=False,
+            enforce_clean_layout=True,
             compute_score=False,
         )
         fit += max(0.0, 12.0 - 3.0 * len(rep.reasons))
@@ -275,6 +486,7 @@ def generate_one(
                     max_moves=max_moves,
                     max_states=verify_max_states,
                     expected_gimmicks=gimmicks,
+                    enforce_clean_layout=True,
                     existing_keys=seen_keys,
                 )
                 if rep.ok and rep.score_detail is not None:

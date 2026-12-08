@@ -2312,7 +2312,7 @@ const STAGES = [
     ]
   },
   {
-    requiresChapterIdx: 5,
+    requiresChapterIdx: 0,
     par: 30,
     score: 47.5,
     map: [
@@ -4316,6 +4316,7 @@ function createStageKeycap(sIdx, localNum, isMasterOnyx = false) {
   }
 
   btn.onclick = () => {
+    if (locked) return;
     playSwitchSound('uiClick');
     enterGameAtStage(sIdx);
   };

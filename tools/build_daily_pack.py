@@ -83,6 +83,7 @@ def main() -> None:
             min_moves=lo,
             max_moves=hi,
             max_states=250000,
+            enforce_clean_layout=True,
             expected_gimmicks=item['gimmicks'],
             existing_keys=existing_keys,
         )

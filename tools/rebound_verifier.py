@@ -1024,6 +1024,136 @@ def _pass_bypass(res: SolveResult, par: int, mode: str) -> bool:
     return res.status == UNSOLVABLE or (res.status == SOLVED and res.moves is not None and res.moves > par)
 
 
+def audit_clean_layout(
+    lines: Sequence[str],
+    max_empty_culdesacs: int = 1,
+    max_interior_wall_ratio: float = 0.30,
+    require_multi_dir_crates: bool = True,
+    forbid_spawn_plug: bool = True,
+    forbid_diag_checker: bool = True,
+    max_floating_walls: int = 1,
+) -> List[str]:
+    """
+    Architectural & gameplay quality filter for clean room layouts (used by daily_generator):
+      1. `spawn_plug`: player trapped in <= 4 cells gated by a single gimmick tile.
+      2. `1_way_rail_crate`: any crate (`□` or `■`) with < 2 reachable push directions from start.
+      3. `empty_culdesacs`: > `max_empty_culdesacs` empty '.' 3-wall dead-end pockets.
+      4. `cramped_walls`: interior '#' ratio > `max_interior_wall_ratio`.
+      5. `diag_checker`: ugly 2x2 diagonal '#' checkerboard (`#./.#` or `.#/#.`).
+      6. `floating_walls`: > `max_floating_walls` interior '#' tiles disconnected from outer border walls.
+    """
+    reasons: List[str] = []
+    if not lines or len(lines) < 4 or len(lines[0]) < 4:
+        return ['Grid too small for clean layout check']
+    H, W = len(lines), len(lines[0])
+
+    if forbid_spawn_plug:
+        sx = sy = -1
+        for y in range(H):
+            for x in range(W):
+                if lines[y][x] == '@':
+                    sx, sy = x, y
+                    break
+            if sx >= 0:
+                break
+        if sx >= 0:
+            q_sp: deque[Tuple[int, int]] = deque([(sx, sy)])
+            vis_sp = {(sx, sy)}
+            adj_g: Set[Tuple[str, int, int]] = set()
+            reached_goal = False
+            while q_sp:
+                x, y = q_sp.popleft()
+                if lines[y][x] == '★':
+                    reached_goal = True
+                for dx, dy in DIRS.values():
+                    nx, ny = x + dx, y + dy
+                    if not (0 <= nx < W and 0 <= ny < H):
+                        continue
+                    ch = lines[ny][nx]
+                    if ch == '#':
+                        continue
+                    if ch in GIMMICK_CHARS:
+                        adj_g.add((ch, nx, ny))
+                        continue
+                    if (nx, ny) not in vis_sp:
+                        vis_sp.add((nx, ny))
+                        q_sp.append((nx, ny))
+            if not reached_goal and len(adj_g) <= 1 and len(vis_sp) <= 4:
+                plug_ch = next(iter(adj_g))[0] if adj_g else 'none'
+                reasons.append(f'Spawn corridor plug ({len(vis_sp)} free cells behind single {plug_ch})')
+
+    warts = 0
+    iw = 0
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            ch = lines[y][x]
+            if ch == '#':
+                iw += 1
+            elif ch == '.':
+                wa = (
+                    (lines[y - 1][x] == '#')
+                    + (lines[y + 1][x] == '#')
+                    + (lines[y][x - 1] == '#')
+                    + (lines[y][x + 1] == '#')
+                )
+                if wa >= 3:
+                    warts += 1
+    iarea = max(1, (W - 2) * (H - 2))
+    if warts > max_empty_culdesacs:
+        reasons.append(f'Too many empty 3-wall cul-de-sacs ({warts} > {max_empty_culdesacs})')
+    if (iw / iarea) > max_interior_wall_ratio:
+        reasons.append(f'Cramped interior walls ({iw}/{iarea} > {max_interior_wall_ratio:.2f})')
+
+    if forbid_diag_checker:
+        for y in range(0, H - 1):
+            for x in range(0, W - 1):
+                tl = lines[y][x] == '#'
+                tr = lines[y][x + 1] == '#'
+                bl = lines[y + 1][x] == '#'
+                br = lines[y + 1][x + 1] == '#'
+                if (tl and br and not tr and not bl) or (tr and bl and not tl and not br):
+                    reasons.append(f'Diagonal 2x2 wall checkerboard at ({x},{y})')
+                    break
+            else:
+                continue
+            break
+
+    bq: deque[Tuple[int, int]] = deque()
+    bvis: Set[Tuple[int, int]] = set()
+    for x in range(W):
+        for y in (0, H - 1):
+            if lines[y][x] == '#' and (x, y) not in bvis:
+                bvis.add((x, y))
+                bq.append((x, y))
+    for y in range(H):
+        for x in (0, W - 1):
+            if lines[y][x] == '#' and (x, y) not in bvis:
+                bvis.add((x, y))
+                bq.append((x, y))
+    while bq:
+        x, y = bq.popleft()
+        for dx, dy in DIRS.values():
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < W and 0 <= ny < H and lines[ny][nx] == '#' and (nx, ny) not in bvis:
+                bvis.add((nx, ny))
+                bq.append((nx, ny))
+    floating = sum(1 for y in range(1, H - 1) for x in range(1, W - 1) if lines[y][x] == '#' and (x, y) not in bvis)
+    if floating > max_floating_walls:
+        reasons.append(f'Too many floating interior wall tiles ({floating} > {max_floating_walls})')
+
+    if require_multi_dir_crates:
+        for y in range(1, H - 1):
+            for x in range(1, W - 1):
+                if lines[y][x] in ('□', '■'):
+                    pdirs = _reachable_crate_push_dirs(lines, (x, y))
+                    if len(pdirs) < 2:
+                        reasons.append(
+                            f'{lines[y][x]} at ({x},{y}) is a 1-way rail/chute crate (reachable push dirs={"".join(sorted(pdirs)) or "NONE"})'
+                        )
+
+    return reasons
+
+
 def verify_puzzle(
     lines: Sequence[str],
     min_moves: int = 1,
@@ -1034,6 +1164,7 @@ def verify_puzzle(
     require_pre_reset_prep: bool = True,
     require_heavy_distinct: bool = True,
     forbid_redundant_border: bool = True,
+    enforce_clean_layout: bool = False,
     compute_score: bool = True,
     expected_gimmicks: Optional[Dict[str, int]] = None,
     existing_keys: Optional[Set[str]] = None,
@@ -1058,6 +1189,8 @@ def verify_puzzle(
         for w in s_warns:
             if 'Redundant' in w:
                 reasons.append(w)
+    if enforce_clean_layout and not reasons:
+        reasons.extend(audit_clean_layout(lines))
 
     gimmick_counts: Dict[str, int] = {}
     positions: Dict[str, List[Tuple[int, int]]] = {ch: [] for ch in GIMMICK_CHARS}
