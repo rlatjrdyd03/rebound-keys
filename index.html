@@ -697,14 +697,14 @@
   /* 현재 플레이 위치 @ 두 눈 미니 토큰 */
   .here-token {
     position: absolute;
-    top: -6px;
+    top: -11px;
     left: 50%;
     transform: translateX(-50%);
-    width: 20px;
-    height: 11px;
+    width: 18px;
+    height: 16px;
     border-radius: 3px;
     background: var(--cap-blue);
-    box-shadow: 0 1.5px 0 var(--lip-blue);
+    box-shadow: 0 2px 0 var(--lip-blue);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1757,6 +1757,16 @@ const STAGES = [
     ]
   },
   {
+    par: 9,
+    score: 12,
+    map: [
+      '#######',
+      '###.###',
+      '#@...★#',
+      '#######'
+    ]
+  },
+  {
     par: 8,
     score: 10,
     map: [
@@ -1766,16 +1776,6 @@ const STAGES = [
       '#@...#',
       '##.###',
       '######'
-    ]
-  },
-  {
-    par: 9,
-    score: 12,
-    map: [
-      '#######',
-      '###.###',
-      '#@...★#',
-      '#######'
     ]
   },
   {
