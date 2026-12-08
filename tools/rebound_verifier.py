@@ -1351,7 +1351,15 @@ def verify_puzzle(
                 f'(ban_all_prep_pre gives {r_prep.status} {r_prep.moves})'
             )
 
-    score_detail = score_map_exact(lines) if (compute_score and len(reasons) == 0) else None
+    score_detail = None
+    if compute_score and len(reasons) == 0:
+        try:
+            from difficulty_2axis import score_two_axes
+            two_ax = score_two_axes(lines, path=base.path, max_full_states=45000)
+            if two_ax is not None:
+                score_detail = {k: v for k, v in two_ax.items() if k != 'chain'}  # type: ignore[misc]
+        except Exception:
+            score_detail = score_map_exact(lines)
     if compute_score and len(reasons) == 0 and score_detail is None:
         warnings.append('score_map_exact exceeded node limit')
 

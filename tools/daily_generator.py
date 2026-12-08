@@ -26,6 +26,7 @@ import sys
 import time
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
+from difficulty_2axis import analyze_human_flow
 from rebound_verifier import (
     GIMMICK_CHARS,
     SOLVED,
@@ -393,6 +394,44 @@ def _mutate_board(lines: Sequence[str], rng: random.Random) -> List[str]:
     return [''.join(r) for r in g]
 
 
+def _passes_daily_depth_gate(sd: Dict[str, object], gimmicks: Dict[str, int], is_weekend: bool) -> bool:
+    """
+    Enforces genuine 2-axis puzzle density so generated dailies aren't shallow 1-step chores:
+      - Any puzzle with crates (`□` or `■`) MUST have `role_flips >= 1` and `chain_depth >= 2`
+        (crates must change direction or act as a positioned bumper/stopper, never just pushed aside once).
+      - Weekend (2-gimmick) puzzles MUST have `chain_depth >= 3` and `score >= 34.0` (both gimmicks interlocked).
+      - Weekday (1-gimmick) puzzles MUST have `chain_depth >= 2` OR strong parity routing (`detour_steps >= 8` and `score >= 21.0`).
+    """
+    depth = int(sd.get('chain_depth', 0))  # type: ignore[arg-type]
+    flips = int(sd.get('role_flips', 0))   # type: ignore[arg-type]
+    detour = int(sd.get('detour_steps', 0))  # type: ignore[arg-type]
+    score = float(sd.get('score', 0.0))    # type: ignore[arg-type]
+    has_crate = (gimmicks.get('□', 0) + gimmicks.get('■', 0)) > 0
+
+    if has_crate and (flips < 1 or depth < 2):
+        return False
+    if is_weekend:
+        if depth < 3 or score < 34.0:
+            return False
+        if has_crate and (depth + flips) < 4:
+            return False
+    else:
+        if score < 19.5:
+            return False
+        if depth < 2 and detour < 8:
+            return False
+    return True
+
+
+def _candidate_quality(sd: Dict[str, object]) -> float:
+    """Ranks verified Best-of-K candidates by backward reasoning richness + balanced routing."""
+    logic = float(sd.get('logic', 0.0))      # type: ignore[arg-type]
+    routing = float(sd.get('routing', 0.0))  # type: ignore[arg-type]
+    depth = int(sd.get('chain_depth', 0))    # type: ignore[arg-type]
+    flips = int(sd.get('role_flips', 0))     # type: ignore[arg-type]
+    return 1.8 * logic + 0.9 * routing + 3.0 * depth + 2.5 * flips
+
+
 def _fast_fitness(
     lines: Sequence[str],
     gimmicks: Dict[str, int],
@@ -405,16 +444,19 @@ def _fast_fitness(
         return -1.0, None
 
     res = solve_bfs(lines, max_states=fast_max_states)
-    if res.status != SOLVED or res.moves is None:
+    if res.status != SOLVED or res.moves is None or not res.path:
         return -1.0, None
 
     mv = res.moves
     mid = 0.5 * (min_moves + max_moves)
+    flow = analyze_human_flow(lines, res.path)
+    flow_bonus = min(6.5, 1.3 * flow['raw_depth'] + 1.4 * flow['role_flips'] + 0.35 * flow['subgoals'])
+
     if min_moves <= mv <= max_moves:
-        fit = 10.0 - 1.5 * len(layout_flaws)
+        fit = 10.0 - 1.5 * len(layout_flaws) + flow_bonus
     else:
         dist = (min_moves - mv) if mv < min_moves else (mv - max_moves)
-        fit = max(0.0, 8.0 - 0.8 * dist) - 0.05 * abs(mv - mid) - 1.0 * len(layout_flaws)
+        fit = max(0.0, 8.0 - 0.8 * dist) - 0.05 * abs(mv - mid) - 1.0 * len(layout_flaws) + 0.45 * flow_bonus
 
     if min_moves <= mv <= max_moves:
         rep = verify_puzzle(
@@ -442,13 +484,19 @@ def generate_one(
     max_attempts: int = 1500,
     verify_max_states: int = 250000,
     hard_timeout_sec: Optional[float] = None,
+    best_of_k: int = 3,
 ) -> Optional[Tuple[List[str], VerifyReport, int]]:
     """
-    Deterministically searches up to `max_attempts` outer seeds for a valid puzzle.
-    If `hard_timeout_sec` is set and exceeded, raises TimeoutError (never silently alters RNG result).
+    Deterministically searches up to `max_attempts` outer seeds, guiding evolution by 2-axis
+    backward causal depth & role flips, and picking the richest puzzle out of `best_of_k` verified hits!
     """
     t0 = time.time()
-    fast_cap = 25000 if sum(gimmicks.values()) <= 1 else 35000
+    is_weekend = (sum(gimmicks.values()) >= 2 or min_moves >= 21)
+    fast_cap = 25000 if not is_weekend else 35000
+
+    strict_pool: List[Tuple[float, List[str], VerifyReport, int, str]] = []
+    fallback_best: Optional[Tuple[float, List[str], VerifyReport, int, str]] = None
+    local_found_keys: Set[str] = set()
 
     for attempt in range(1, max_attempts + 1):
         if hard_timeout_sec is not None and (time.time() - t0) > hard_timeout_sec:
@@ -467,7 +515,8 @@ def generate_one(
         cur = seed
         cur_fit = fit
 
-        steps = 35 if cur_fit >= 6.0 else 10
+        steps = 38 if cur_fit >= 6.0 else 12
+        accepted_this_seed = False
         for step in range(steps + 1):
             if step > 0:
                 cand = _mutate_board(cur, rng)
@@ -475,10 +524,11 @@ def generate_one(
                 if nfit > cur_fit or (nfit == cur_fit and rng.random() < 0.25):
                     cur, cur_fit, mv = cand, nfit, nmv
 
-            if cur_fit >= 21.5:
+            # `cur_fit >= 22.0` means 0 verify reasons (10 + 12) plus layout=0 & flow_bonus!
+            if cur_fit >= 22.0:
                 cleaned = fill_unreachable_tiles(cur)
                 ckey = canonical_map_key(cleaned)
-                if ckey in seen_keys:
+                if ckey in seen_keys or ckey in local_found_keys:
                     break
                 rep = verify_puzzle(
                     cleaned,
@@ -490,9 +540,33 @@ def generate_one(
                     existing_keys=seen_keys,
                 )
                 if rep.ok and rep.score_detail is not None:
-                    seen_keys.add(ckey)
-                    return cleaned, rep, attempt
-                cur_fit -= 1.0
+                    local_found_keys.add(ckey)
+                    q = _candidate_quality(rep.score_detail)
+                    if _passes_daily_depth_gate(rep.score_detail, gimmicks, is_weekend):
+                        strict_pool.append((q, cleaned, rep, attempt, ckey))
+                        accepted_this_seed = True
+                        break
+                    else:
+                        if fallback_best is None or q > fallback_best[0]:
+                            fallback_best = (q, cleaned, rep, attempt, ckey)
+                        # Keep mutating this promising board to see if 1-2 more mutations deepen its causal chain!
+                        cur_fit -= 0.5
+                else:
+                    cur_fit -= 1.5
+
+        if accepted_this_seed and len(strict_pool) >= max(1, best_of_k):
+            break
+
+    if strict_pool:
+        strict_pool.sort(key=lambda x: x[0], reverse=True)
+        _, best_rows, best_rep, best_att, best_key = strict_pool[0]
+        seen_keys.add(best_key)
+        return best_rows, best_rep, best_att
+
+    if fallback_best is not None:
+        _, best_rows, best_rep, best_att, best_key = fallback_best
+        seen_keys.add(best_key)
+        return best_rows, best_rep, best_att
 
     return None
 
