@@ -1,3 +1,5 @@
+// SDK를 모형으로 교체해 중복 전송, 재시도, 일시정지, 로컬 제외를 검사한다.
+// 실제 서비스의 점수 저장 성공 여부는 이 검사로 증명하지 않는다.
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const {chromium}=require(process.env.LOCALAPPDATA+'/rebound-video-tools/node_modules/playwright-core');
 const root=path.resolve(__dirname,'..');

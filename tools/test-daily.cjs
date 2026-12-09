@@ -1,3 +1,5 @@
+// 데일리 통합 검사: 공개 묶음 일치, 실제 키 입력 클리어, 기록 분리, 스트릭·날짜 순환을 검증한다.
+// 격리한 브라우저 저장소와 테스트 주소를 사용하므로 실제 계정 기록을 바꾸지 않는다.
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert/strict');

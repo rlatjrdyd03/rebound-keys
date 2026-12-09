@@ -20,6 +20,11 @@ Total score (`score = round((logic + routing) * 2) / 2`) maps cleanly onto the 4
 """
 from __future__ import annotations
 
+# 난이도는 플레이 시간의 실측값이 아니라 해법에서 추출한 설계 지표다.
+# logic은 준비/역할 전환, routing은 충전 관리/우회 부담을 추정한다.
+# 계수를 바꾸면 본편 score와 데일리 생성 선별 결과가 함께 달라지므로 전체 분포를 재확인한다.
+# rebound_verifier도 점수 계산 시 이 모듈을 가져온다. 상단에서 검증 함수를 실행하지 않는다.
+
 import argparse
 import math
 import os
@@ -64,6 +69,7 @@ class CleanGoal:
     weight: float
 
 
+# path는 실제 이동 방향이 아닌 누른 키의 열이다. 충전 반전과 기믹 소모를 순서대로 추적한다.
 def trace_solution(lines: Sequence[str], path: str) -> List[StepTrace]:
     H, W = len(lines), len(lines[0])
     px = py = -1
@@ -475,6 +481,8 @@ def analyze_human_flow(lines: Sequence[str], path: str) -> dict:
     }
 
 
+# path를 넘기면 그 입력열을 평가한다. 이 함수가 넘겨받은 해법의 최단성을 다시 증명하지는 않는다.
+# 비교용 점수에는 검증된 최단 입력을 사용한다. None은 점수 0이 아니라 산출 불가를 뜻한다.
 def score_two_axes(lines: Sequence[str], path: Optional[str] = None, max_full_states: int = 45000) -> Optional[Dict[str, object]]:
     if path is None:
         res = rv.solve_bfs(lines, max_states=2500000)

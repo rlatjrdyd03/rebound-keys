@@ -4,12 +4,17 @@ REBOUND Puzzle Verifier & Scorer (tools/rebound_verifier.py)
 Provides:
 1. Exact REBOUND state transition & BFS solver distinguishing SOLVED / UNSOLVABLE / LIMIT.
 2. Independent move-by-move replay verification.
-3. Exact difficulty score matching tools/score-map.mjs: score = (P - R) + 0.5*L + G.
+3. Difficulty: difficulty_2axis is preferred; score_map_exact is the legacy fallback.
 4. Structural sanity checks (rectangular grid, outer walls, redundant double borders, unreachable gimmicks).
 5. Per-tile gimmick role & pre-reset preparation bypass checks.
 """
 
 from __future__ import annotations
+
+# 관리용 검증기이며 브라우저 실행 코드와는 별도 구현이다.
+# 규칙 변경 시 index.html의 stepState와 이 파일의 solve_bfs/replay_verify를 함께 대조한다.
+# SOLVED=해법 발견, UNSOLVABLE=전체 탐색 후 불가능, LIMIT=예산 소진으로 미확정이다.
+# LIMIT를 불가능으로 간주하면 우회 가능한 맵을 '기믹 필수'라고 잘못 통과시킨다.
 
 import argparse
 import json
@@ -65,8 +70,8 @@ def format_arrows(path: str) -> str:
 def canonical_map_key(lines: Sequence[str]) -> str:
     """
     Returns a canonical string key for duplicate detection.
-    If '↻' is present, clockwise rotation is chirality-sensitive, so only identity and 180-deg
-    preserve exact mechanics (actually 180-deg preserves CW rotation!). Reflections invert CW<->CCW.
+    If '↻' is present, all four rotations preserve clockwise behavior;
+    reflections invert CW<->CCW and must not be treated as equivalent.
     Without '↻', all 8 dihedral symmetries are equivalent up to key renaming.
     """
     has_rot = any('↻' in r for r in lines)
@@ -359,6 +364,8 @@ def validate_structure(lines: Sequence[str]) -> Tuple[List[str], List[str]]:
     return errors, warnings
 
 
+# 탐색 상태에는 위치 외에 충전·상자·소모 기믹을 포함한다. 같은 칸도 다른 상태일 수 있다.
+# ban_* 제약은 의도한 준비 행동을 금지한 별도 탐색으로 우회 가능성을 검사하기 위한 것이다.
 def solve_bfs(
     lines: Sequence[str],
     max_states: int = 250000,
@@ -550,6 +557,7 @@ def solve_bfs(
     return SolveResult(UNSOLVABLE, None, None, len(parent))
 
 
+# 탐색에서 얻은 입력열을 별도로 재생한다. 재생 성공은 실행 가능성, 최단성은 BFS가 보장한다.
 def replay_verify(lines: Sequence[str], path: str) -> bool:
     """Independently replays `path` on `lines` and verifies exact arrival at '★' on the final step."""
     R, C = len(lines), len(lines[0])
@@ -734,6 +742,7 @@ def _reachable_crate_push_dirs(lines: Sequence[str], target_pos: Tuple[int, int]
     return pdirs
 
 
+# 이전 점수식의 호환용 구현. 현재 주 점수식은 difficulty_2axis.score_two_axes다.
 def score_map_exact(lines: Sequence[str], max_full_states: int = 60000) -> Optional[Dict[str, float]]:
     """
     Gimmick-agnostic 3-axis cognitive difficulty score:
@@ -1176,7 +1185,7 @@ def verify_puzzle(
       3. Exact BFS solve + independent replay verification
       4. Per-tile gimmick necessity & role verification (never treating LIMIT as UNSOLVABLE)
       5. Pre-reset preparation & start-at-reset checks when '◇' is present
-      6. Exact score-map.mjs score calculation
+      6. Two-axis scoring, with the legacy score-map formula as an exception fallback
     """
     reasons: List[str] = []
     warnings: List[str] = []
@@ -1359,6 +1368,7 @@ def verify_puzzle(
             if two_ax is not None:
                 score_detail = {k: v for k, v in two_ax.items() if k != 'chain'}  # type: ignore[misc]
         except Exception:
+            # 호환용 예외 경로: 반환 필드가 2축 점수와 다르므로 소비자는 필드 존재를 확인해야 한다.
             score_detail = score_map_exact(lines)
     if compute_score and len(reasons) == 0 and score_detail is None:
         warnings.append('score_map_exact exceeded node limit')

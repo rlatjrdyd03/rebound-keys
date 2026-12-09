@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+  REBOUND 실행 진입점. 화면/CSS, STAGES 데이터, 게임 규칙, 입력·렌더링, 로컬 편집기가 함께 있다.
+  규칙 변경: stepState → triggerKey/undo → 브라우저 탐색기 → tools/rebound_verifier.py 순으로 확인한다.
+  맵 변경: STAGES의 map/par/score와 CHAPTER_DEFS의 범위, 기존 기록 식별 방식을 함께 확인한다.
+  배포는 tools/package-opengame.cjs가 담당한다. 이 파일의 로컬 도구 노출 조건을 우회하지 않는다.
+-->
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
@@ -1598,7 +1604,7 @@
           <button class="brush-btn" data-tile="□">상자 □</button>
           <button class="brush-btn" data-tile="■">반동상자 ■</button>
           <button class="brush-btn" data-tile="▣">파쇄상자 ▣</button>
-          <button class="ed-btn" id="fragileDemoBtn" title="Normal input pushes. Rebound breaks the crate without moving you.">파쇄상자 연습</button>
+          <button class="ed-btn" id="fragileDemoBtn" title="Push like a normal crate. It breaks when a wall blocks the push; you stay in place.">파쇄상자 연습</button>
           <button class="brush-btn" data-tile="↻">회전 ↻</button>
           <button class="brush-btn" data-tile="▤">파쇄 ▤</button>
           <button class="brush-btn" data-tile="◇">초기화 ◇</button>
@@ -1847,15 +1853,15 @@ const STAGES = [
     ]
   },
   {
-    par: 9,
-    score: 20,
+    par: 8,
+    score: 19,
     map: [
-      '#######',
-      '#.....#',
-      '#.□...#',
-      '#...★.#',
-      '#.@...#',
-      '#######'
+      '######',
+      '###★.#',
+      '##...#',
+      '#@.□.#',
+      '#....#',
+      '######'
     ]
   },
   {
@@ -2088,14 +2094,14 @@ const STAGES = [
     ]
   },
   {
-    par: 26,
-    score: 42.5,
+    par: 20,
+    score: 39,
     map: [
       '#######',
-      '#..#..#',
-      '#..□..#',
-      '#★..@.#',
-      '#..↻.##',
+      '#.↻...#',
+      '#↻..□@#',
+      '###...#',
+      '#★....#',
       '#######'
     ]
   },
@@ -2145,14 +2151,15 @@ const STAGES = [
     ]
   },
   {
-    par: 22,
-    score: 29.5,
+    par: 16,
+    score: 27,
     map: [
       '######',
-      '##...#',
-      '#▤...#',
-      '#◇..▤#',
-      '#.@#★#',
+      '#.#↻.#',
+      '#...@#',
+      '#.□..#',
+      '###◇.#',
+      '#★...#',
       '######'
     ]
   },
@@ -2227,15 +2234,15 @@ const STAGES = [
     ]
   },
   {
-    par: 20,
-    score: 31.5,
+    par: 16,
+    score: 32,
     map: [
-      '#######',
-      '#@....#',
-      '#↻....#',
-      '#.■##★#',
-      '#..##.#',
-      '#######'
+      '########',
+      '###....#',
+      '##.↻...#',
+      '#..@.■.#',
+      '#...#★##',
+      '########'
     ]
   },
   {
@@ -3216,6 +3223,7 @@ function playSwitchSound(type, pitchScale = 1) {
   } catch (_) {}
 }
 
+// start는 포함, end는 제외하는 STAGES 인덱스 범위다. 맵을 추가·삭제하면 뒤 챕터 범위도 이동한다.
 const CHAPTER_DEFS = [
   { label: 'I', start: 0, end: 8 },
   { label: 'II', start: 8, end: 16 },
@@ -3242,6 +3250,8 @@ function vecToDir(dx, dy) {
   return 'R';
 }
 
+// 순서를 바꿔도 기록이 다른 맵으로 옮겨가지 않도록 번호 대신 맵 내용으로 식별한다.
+// 따라서 맵 자체를 수정하면 새 맵으로 취급된다. 저장 형식을 바꿀 때 이 정책을 유지해야 한다.
 function stageKey(idx) {
   return STAGES[idx] ? STAGES[idx].map.join('|') : '';
 }
@@ -3326,6 +3336,7 @@ for (let idx = 0; idx < PUBLIC_STAGE_COUNT; idx++) {
   }
 }
 
+// 실제 캠페인 기록의 저장 경계. 미리보기로 표시한 클리어와 DAILY 기록을 섞지 않는다.
 function saveProgress() {
   if (firstVisitPreview) return;
   try {
@@ -3336,6 +3347,7 @@ function saveProgress() {
   window.ReboundOpenGame?.syncProgress();
 }
 
+// 외부 리더보드에 전달할 집계. 표시용 미리보기 수치가 아닌 실제 저장 기록을 사용한다.
 function getPublicProgress() {
   let clearedCnt = 0;
   let parCnt = 0;
@@ -3408,6 +3420,7 @@ function isoToDayLabel(isoStr) {
   return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(y, m - 1, d).getDay()];
 }
 
+// 유한한 사전 생성 묶음을 날짜에 매핑한다. 날짜 계산을 바꾸면 요일과 묶음 순환도 함께 검증한다.
 function getDailyPuzzleForDate(isoStr = formatLocalISO()) {
   const pack = window.REBOUND_DAILY;
   if (!pack || !Array.isArray(pack.puzzles) || pack.puzzles.length === 0) return null;
@@ -3488,6 +3501,7 @@ function saveDailyProgress() {
   } catch (_) {}
 }
 
+// 날짜별 최고 기록을 갱신하는 진입점. 스트릭은 입력 횟수가 아니라 클리어한 날짜로 계산한다.
 function recordDailyClear(isoStr, movesUsed, par) {
   const prev = dailyRecords[isoStr];
   const best = prev ? Math.min(prev.moves, movesUsed) : movesUsed;
@@ -4521,7 +4535,8 @@ function openEditorDirectly() {
   }
 }
 
-// === WIPE 2중 물리 안전장치 (3.0초 홀드) ===
+// === 게임 규칙: 정적 지형과 변경 가능한 퍼즐 상태 ===
+// 정적 벽은 맵에 남기고 상자·소모 기믹은 상태로 분리해 탐색 시 맵 전체 복사를 피한다.
 function buildStaticMap(mapLines) {
   const h = mapLines.length;
   const w = mapLines[0].length;
@@ -4546,6 +4561,10 @@ function isStepBlocked(ax, ay, bx, by, mDir, preLock, isRebound, sMap = currentS
   return false;
 }
 
+// 입력 한 번의 규칙을 계산한다. UI·애니메이션·저장은 호출자가 처리한다.
+// k는 누른 키이며 실제 이동 방향과 다를 수 있다. 막힌 입력도 해당 키의 충전을 반전한다.
+// crs=[x,y,type] (일반 0/false, 반동 1/true, 파쇄 2), cks/rts/rsts는 남은 기믹 좌표다.
+// 변경된 배열만 복사한다. 입력 배열을 직접 수정하면 탐색의 다른 분기와 Undo가 오염된다.
 function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
   const wasLocked = locks[k];
   const sign = wasLocked ? -1 : 1;
@@ -4585,7 +4604,9 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
       const bx = nx + dx;
       const by = ny + dy;
       const bKey = `${bx},${by}`;
-      if (crateType === 2 && wasLocked) {
+      // 파쇄상자는 반동 여부가 아니라 뒤쪽 벽에 눌렸을 때 부서진다.
+      // 다른 상자·파쇄석은 벽이 아니므로 밀기를 막기만 하고 파괴 조건이 되지 않는다.
+      if (crateType === 2 && isStepBlocked(nx, ny, bx, by, mDir, locks, wasLocked, sMap)) {
         blocked = true;
         shattered = true;
         ncrs = crs.filter((_, idx) => idx !== crIdx);
@@ -4737,6 +4758,8 @@ function spawnCrumbs(gx, gy) {
   }
 }
 
+// 실제 플레이의 입력 경계: 규칙 결과를 이력·화면·클리어 기록에 반영한다.
+// 규칙 자체는 stepState에 둔다. 여기만 고치면 탐색기가 다른 게임을 풀게 될 수 있다.
 function triggerKey(k) {
   if (window.ReboundOpenGame?.paused) return;
   if (cleared) return;
@@ -4887,6 +4910,7 @@ function triggerKey(k) {
   updateGameHUD();
 }
 
+// 위치뿐 아니라 상자, 소모된 기믹, 충전을 함께 복원해야 같은 상태로 돌아간다.
 function undo() {
   if (history.length === 0) return;
   cleared = false;
@@ -5627,6 +5651,9 @@ document.getElementById('resetBtn').onclick = resetCurrent;
 // === 로컬 전용 스테이지 에디터 & 내장 BFS 최단 수순 계산기 ===
 const ARROW_SYM = { U: '↑', D: '↓', L: '←', R: '→' };
 
+// 모든 입력 비용이 1이므로 BFS에서 처음 도달한 골이 최단 입력이다.
+// 좌표가 같아도 충전·상자·남은 기믹이 다르면 별도 상태다. 막힌 입력도 버리면 안 된다.
+// initialState는 현재 플레이 상태부터 남은 해법을 찾을 때 사용한다.
 function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: false, L: false, R: false }, initialState = null) {
   const crateCount = initialState ? initialState.crs.length : lines.reduce((count, row) => count + [...row].filter(tile => tile === '□' || tile === '■' || tile === '▣').length, 0);
   if (crateCount >= 12) return solveLargeStageAStar(lines, Math.min(maxVis, 1500000), initialLocks, initialState);
@@ -5716,6 +5743,8 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
   return { status: 'impossible' };
 }
 
+// 큰 상태 공간용 탐색. 정규화한 상자 순서와 짧은 상태 키로 중복·메모리 비용을 줄인다.
+// heuristicWeight > 1인 빠른 재탐색은 최단 보장이 없으므로 호출부가 approximate로 구분한다.
 function solveLargeStageAStar(lines, maxStates = 500000, initialLocks = { U: false, D: false, L: false, R: false }, initialState = null, heuristicWeight = 1) {
   const map = buildStaticMap(lines);
   let start = null, goal = null;
@@ -5842,6 +5871,9 @@ function cancelSolverTask() {
   if (!activeSolverTask) return;
   activeSolverTask.finish({ status: 'cancelled' });
 }
+// Worker로 탐색을 분리해 입력·렌더링이 멈추지 않게 한다. 취소 시 Worker와 Blob URL을 해제한다.
+// 함수 본문을 문자열로 보내므로 Worker 함수에 새 의존성을 추가하면 functions 목록도 갱신한다.
+// overflow는 불가능 판정이 아니다. 빠른 재탐색 결과도 정확한 최단수와 구분해 표시한다.
 function runSolverAsync(lines, initialLocks, initialState, onProgress) {
   cancelSolverTask();
   return new Promise(resolve => {

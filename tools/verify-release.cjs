@@ -1,3 +1,5 @@
+// 저장소가 아닌 패키징된 공개 빌드를 검사한다. 먼저 package-opengame.cjs를 실행해야 한다.
+// 첫 플레이·로컬 도구 비노출·챕터 구성·모바일 부팅을 검사하며 외부 요청은 차단한다.
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const {chromium}=require(process.env.LOCALAPPDATA+'/rebound-video-tools/node_modules/playwright-core');
 const root=path.join(process.env.LOCALAPPDATA,'rebound-opengame','build');

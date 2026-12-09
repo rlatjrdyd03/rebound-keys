@@ -1,3 +1,6 @@
+// 관리용 전체 답지 생성기. 저장된 par와 탐색 길이를 비교하고 입력을 재생한 뒤 결과를 쓴다.
+// index.html의 함수 경계 문자열로 코드를 추출하므로 함수명·배치 변경 시 slice 구간도 확인한다.
+// 출력은 저장소 상위의 REBOUND-answers.*이며 공개 런타임 패키지에는 포함하지 않는다.
 const fs=require('fs'),vm=require('vm'),path=require('path'),crypto=require('crypto');
 const root=path.resolve(__dirname,'..');const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const slice=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b));

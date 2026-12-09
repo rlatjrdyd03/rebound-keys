@@ -10,6 +10,10 @@ Builds the verified REBOUND Daily Puzzle bundle:
 
 from __future__ import annotations
 
+# 실행하면 기존 날짜 묶음을 다시 생성한다. 주석/화면 수정의 확인용으로 실행하지 않는다.
+# 관리용 JSON에는 답지가 있고 공개 JS에는 없다. 두 출력은 각각 원자적으로 교체되지만
+# 두 파일 전체가 하나의 트랜잭션은 아니므로 배포 전 test-daily.cjs로 일치 여부를 확인한다.
+
 import argparse
 import datetime as dt
 import json
@@ -93,7 +97,7 @@ def main() -> None:
 
     _atomic_write_json(json_out, results)
 
-    # Compact runtime payload (no solutions or internal difficulty scores leaked in client JS)
+    # 공개용에는 표시용 score/par만 남긴다. path와 상세 검증 결과는 관리용 JSON에만 둔다.
     runtime_puzzles = [
         {
             'date': r['date'],

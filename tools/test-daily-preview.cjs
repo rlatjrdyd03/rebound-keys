@@ -1,3 +1,4 @@
+// 로컬 서버(127.0.0.1:8765)가 필요하다. 첫 방문 미리보기의 데일리 기록 격리/복원을 검사한다.
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const{chromium}=require(process.env.LOCALAPPDATA+'/rebound-video-tools/node_modules/playwright-core');
 (async()=>{const b=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--mute-audio']});try{

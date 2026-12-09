@@ -16,6 +16,10 @@ Determinism & CI safety:
 
 from __future__ import annotations
 
+# 생성 파이프라인: 날짜별 기믹 계획 → 후보 지형 생성/변이 → 빠른 선별 → 엄격한 검증.
+# 시간 대신 시도 횟수로 예산을 제한한다. 동일 결과에는 seed·날짜뿐 아니라 본편 맵 집합과
+# 생성기/검증기 버전도 같아야 한다. 본편 갱신 뒤 재생성하면 날짜별 맵이 달라질 수 있다.
+
 import argparse
 import datetime as dt
 import hashlib
@@ -394,6 +398,7 @@ def _mutate_board(lines: Sequence[str], rng: random.Random) -> List[str]:
     return [''.join(r) for r in g]
 
 
+# 짧게 풀린다는 조건만으로 채택하지 않는다. 필요한 준비·상호작용이 있는지 추가 선별한다.
 def _passes_daily_depth_gate(sd: Dict[str, object], gimmicks: Dict[str, int], is_weekend: bool) -> bool:
     """
     Enforces genuine 2-axis puzzle density so generated dailies aren't shallow 1-step chores:
@@ -474,6 +479,7 @@ def _fast_fitness(
     return fit, mv
 
 
+# 후보 채택 시 최종 검증을 통과해야 한다. 빠른 평가 점수는 검증 성공을 대체하지 않는다.
 def generate_one(
     gimmicks: Dict[str, int],
     min_moves: int,
@@ -588,6 +594,8 @@ def parse_gimmick_spec(spec: str) -> Dict[str, int]:
     return counts
 
 
+# 기본 날짜 모드에서는 앞 날짜 결과를 읽지 않는다. 단독/묶음 실행의 동일성을 지키기 위함이다.
+# dedupe_batch=True는 중복 방지를 위해 이 성질을 의도적으로 포기하는 선택 옵션이다.
 def generate_batch(
     mode: str,
     count: int,
@@ -727,6 +735,7 @@ def generate_batch(
     return results
 
 
+# 완성된 내용만 같은 디렉터리의 임시 파일에서 교체해 실패 시 기존 파일을 보호한다.
 def _atomic_write_json(path: str, payload: object) -> None:
     abs_path = os.path.abspath(path)
     parent = os.path.dirname(abs_path)
