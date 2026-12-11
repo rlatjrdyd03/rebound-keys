@@ -11,12 +11,13 @@ Evaluates every REBOUND puzzle along two orthogonal human cognitive axes:
      - Simultaneous multi-lock tightrope load (`multi_lock_load`: walking with 2..4 keys locked at once + remote rebound leaps)
      - State-space deadlock / tightrope hazard (`hazard_bonus`)
 
-Total score (`score = round((logic + routing) * 2) / 2`) maps cleanly onto the 4-color tier palette:
-  - `< 31.0`   : None (clean stone keycap — early/mid Standard)
-  - `31.0..44.5`: Blue (`tier-hard` #2f6ea6 — late Standard bosses & early Prime entry)
-  - `45.0..74.5`: Coral (`tier-boss` #df5a43 — Prime core & bosses; 0 purple in I'~V'!)
-  - `75.0..124.5`: Purple (`tier-ultra` #7350b8 — VI'-8 finale, EX-I, EX-II-1..3)
-  - `125.0+`   : Onyx/Crimson (`tier-abyss` #1e2229 or `tier-mythic` #b81858 — EX-II-4..5 & CHALLENGE 1..3)
+Total score (`score = round((logic + routing + 0.12 * min(logic, routing)) * 2) / 2`) maps cleanly onto the tier palette (`getTierInfo`):
+  - `< 31.0`    : None (clean stone keycap — early/mid Standard)
+  - `31.0..44.5` : Blue (`tier-hard` #2f6ea6 — late Standard bosses & early Prime entry)
+  - `45.0..74.5` : Coral (`tier-boss` #df5a43 — Prime core & bosses)
+  - `75.0..94.5` : Purple (`tier-ultra` #7350b8 — VI'-8 finale, EX-I, EX-II)
+  - `95.0..184.5`: Crimson (`tier-mythic` #b81858 — CHALLENGE / extreme)
+  - `185.0+`     : Onyx (`tier-abyss` #1e2229 — abyssal)
 """
 from __future__ import annotations
 
@@ -563,11 +564,12 @@ def score_two_axes(lines: Sequence[str], path: Optional[str] = None, max_full_st
         detour_steps += max(0, seg_len - eff_direct)
 
     # State-space hazard probe (lightweight BFS without DP chunks)
-    hazard_bonus = _compute_hazard_bonus(lines, max_full_states=max_full_states)
+    hazard_bonus = _compute_hazard_bonus(lines, path=path, max_full_states=max_full_states)
+    eff_direct_steps = direct_steps if direct_steps <= 20 else 20.0 + (direct_steps - 20) ** 0.75
 
     routing_raw = (
         1.15 * detour_steps
-        + 0.45 * direct_steps
+        + 0.45 * eff_direct_steps
         + 0.42 * multi_lock_load
         + 0.90 * remote_leaps
         + hazard_bonus
@@ -575,7 +577,8 @@ def score_two_axes(lines: Sequence[str], path: Optional[str] = None, max_full_st
 
     logic_score = round(0.55 * logic_raw, 1)
     routing_score = round(0.55 * routing_raw, 1)
-    total_score = round((logic_score + routing_score) * 2) / 2
+    synergy = 0.12 * min(logic_score, routing_score)
+    total_score = round((logic_score + routing_score + synergy) * 2) / 2
 
     if logic_score < 8 and routing_score < 12:
         tag = 'entry'
@@ -602,7 +605,7 @@ def score_two_axes(lines: Sequence[str], path: Optional[str] = None, max_full_st
     }
 
 
-def _compute_hazard_bonus(lines: Sequence[str], max_full_states: int = 45000) -> float:
+def _compute_hazard_bonus(lines: Sequence[str], path: Optional[str] = None, max_full_states: int = 45000) -> float:
     from collections import defaultdict
     R_rows, C_cols = len(lines), len(lines[0])
     px = py = -1
@@ -644,55 +647,60 @@ def _compute_hazard_bonus(lines: Sequence[str], max_full_states: int = 45000) ->
     par: Optional[int] = None
     all_goals = []
 
+    def step(st, k: str):
+        cpx, cpy, lmask, crs, cks, rts, rsts = st
+        was = bool(lmask & bit[k])
+        m = rv.OPP[k] if was else k
+        dx, dy = rv.DIRS[m]
+        nx, ny = cpx + dx, cpy + dy
+        blk = False
+        ncrs, ncks = crs, cks
+        if nx < 0 or nx >= C_cols or ny < 0 or ny >= R_rows or lines[ny][nx] == '#':
+            blk = True
+        elif (nx, ny) in cks:
+            blk = True
+            ncks = tuple(pt for pt in cks if pt != (nx, ny))
+        else:
+            cr_idx = next((idx_c for idx_c, c in enumerate(crs) if c[0] == nx and c[1] == ny), -1)
+            if cr_idx != -1:
+                hv = crs[cr_idx][2]
+                bx, by = nx + dx, ny + dy
+                if (hv and not was) or bx < 0 or bx >= C_cols or by < 0 or by >= R_rows or lines[by][bx] == '#' or any(c[0] == bx and c[1] == by for c in crs) or (bx, by) in cks:
+                    blk = True
+                else:
+                    lst = list(crs)
+                    lst[cr_idx] = (bx, by, hv)
+                    lst.sort()
+                    ncrs = tuple(lst)
+        npx, npy = (cpx, cpy) if blk else (nx, ny)
+        nlmask = lmask ^ bit[k]
+        nrts, nrsts = rts, rsts
+        if not blk:
+            if (npx, npy) in rts:
+                nrts = tuple(pt for pt in rts if pt != (npx, npy))
+                nlmask = rot_map[nlmask]
+            if (npx, npy) in rsts:
+                nrsts = tuple(pt for pt in rsts if pt != (npx, npy))
+                nlmask = 0
+        return (npx, npy, nlmask, ncrs, ncks, nrts, nrsts)
+
     while q:
         st = q.popleft()
         d = dist[st]
         if par is not None and d >= par and len(dist) >= max_full_states:
             continue
-        cpx, cpy, lmask, crs, cks, rts, rsts = st
+        cpx, cpy = st[0], st[1]
         if (cpx, cpy) == goal:
             continue
         for k in rv.ORDER:
-            was = bool(lmask & bit[k])
-            m = rv.OPP[k] if was else k
-            dx, dy = rv.DIRS[m]
-            nx, ny = cpx + dx, cpy + dy
-            blk = False
-            ncrs, ncks = crs, cks
-            if nx < 0 or nx >= C_cols or ny < 0 or ny >= R_rows or lines[ny][nx] == '#':
-                blk = True
-            elif (nx, ny) in cks:
-                blk = True
-                ncks = tuple(pt for pt in cks if pt != (nx, ny))
-            else:
-                cr_idx = next((idx_c for idx_c, c in enumerate(crs) if c[0] == nx and c[1] == ny), -1)
-                if cr_idx != -1:
-                    hv = crs[cr_idx][2]
-                    bx, by = nx + dx, ny + dy
-                    if (hv and not was) or bx < 0 or bx >= C_cols or by < 0 or by >= R_rows or lines[by][bx] == '#' or any(c[0] == bx and c[1] == by for c in crs) or (bx, by) in cks:
-                        blk = True
-                    else:
-                        lst = list(crs)
-                        lst[cr_idx] = (bx, by, hv)
-                        lst.sort()
-                        ncrs = tuple(lst)
-            npx, npy = (cpx, cpy) if blk else (nx, ny)
-            nlmask = lmask ^ bit[k]
-            nrts, nrsts = rts, rsts
-            if not blk:
-                if (npx, npy) in rts:
-                    nrts = tuple(pt for pt in rts if pt != (npx, npy))
-                    nlmask = rot_map[nlmask]
-                if (npx, npy) in rsts:
-                    nrsts = tuple(pt for pt in rsts if pt != (npx, npy))
-                    nlmask = 0
-            nxt = (npx, npy, nlmask, ncrs, ncks, nrts, nrsts)
+            nxt = step(st, k)
+            npx, npy = nxt[0], nxt[1]
             rev_adj[nxt].append(st)
             if nxt not in dist:
                 if par is not None and len(dist) >= max_full_states:
                     continue
                 if len(dist) >= 200000:
-                    return 11.0
+                    return 16.0
                 nd = d + 1
                 dist[nxt] = nd
                 if (npx, npy) == goal:
@@ -704,7 +712,7 @@ def _compute_hazard_bonus(lines: Sequence[str], max_full_states: int = 45000) ->
                         q.append(nxt)
 
     if par is None or not all_goals:
-        return 11.0
+        return 16.0
 
     solvable = set(all_goals)
     bq = deque(all_goals)
@@ -717,7 +725,26 @@ def _compute_hazard_bonus(lines: Sequence[str], max_full_states: int = 45000) ->
     total_states = len(dist)
     solvable_states = max(1, len(solvable))
     dead_ratio = (total_states - solvable_states) / total_states if total_states else 0.0
-    return 0.8 * math.log2(solvable_states) + 4.0 * dead_ratio
+
+    fatal_opt_rate = 0.0
+    if path:
+        opt_checked = 0
+        opt_fatal = 0
+        cur = start_state
+        for k_sol in path:
+            for k_alt in rv.ORDER:
+                if k_alt == k_sol:
+                    continue
+                alt_nxt = step(cur, k_alt)
+                if alt_nxt in dist:
+                    opt_checked += 1
+                    if alt_nxt not in solvable:
+                        opt_fatal += 1
+            cur = step(cur, k_sol)
+        if opt_checked > 0:
+            fatal_opt_rate = opt_fatal / opt_checked
+
+    return 0.8 * math.log2(solvable_states) + 4.0 * dead_ratio + 6.0 * fatal_opt_rate
 
 
 def main() -> None:

@@ -1604,10 +1604,12 @@
           <button class="brush-btn" data-tile="□">상자 □</button>
           <button class="brush-btn" data-tile="■">반동상자 ■</button>
           <button class="brush-btn" data-tile="▣">파쇄상자 ▣</button>
-          <button class="ed-btn" id="fragileDemoBtn" title="Push like a normal crate. It breaks when a wall blocks the push; you stay in place.">파쇄상자 연습</button>
           <button class="brush-btn" data-tile="↻">회전 ↻</button>
           <button class="brush-btn" data-tile="▤">파쇄 ▤</button>
           <button class="brush-btn" data-tile="◇">초기화 ◇</button>
+          <button class="brush-btn" data-tile="◐" title="Step on to invert all 4 key charges (0↔1). One-time use.">반전 ◐</button>
+          <button class="brush-btn" data-tile="◌" title="Stepping onto this tile does not toggle the pressed key's charge. One-time use.">무반전 ◌</button>
+          <button class="brush-btn" data-tile="░" title="Turns into a permanent wall (#) as soon as you leave it.">붕괴 ░</button>
         </div>
         <div class="ed-group">
           <span class="ed-dim" id="dimLabel">7×5</span>
@@ -1745,7 +1747,7 @@ const DIRS = {
 const STAGES = [
   {
     par: 3,
-    score: 3,
+    score: 3.0,
     map: [
       '#####',
       '#@.★#',
@@ -1754,7 +1756,7 @@ const STAGES = [
   },
   {
     par: 6,
-    score: 5,
+    score: 5.0,
     map: [
       '######',
       '##..★#',
@@ -1764,7 +1766,7 @@ const STAGES = [
   },
   {
     par: 9,
-    score: 12,
+    score: 12.0,
     map: [
       '#######',
       '###.###',
@@ -1774,7 +1776,7 @@ const STAGES = [
   },
   {
     par: 8,
-    score: 10,
+    score: 10.5,
     map: [
       '######',
       '##..★#',
@@ -1786,7 +1788,7 @@ const STAGES = [
   },
   {
     par: 10,
-    score: 12.5,
+    score: 13.0,
     map: [
       '#######',
       '#@.#★.#',
@@ -1797,7 +1799,7 @@ const STAGES = [
   },
   {
     par: 10,
-    score: 14,
+    score: 14.5,
     map: [
       '######',
       '#...★#',
@@ -1809,7 +1811,7 @@ const STAGES = [
   },
   {
     par: 12,
-    score: 15.5,
+    score: 16.0,
     map: [
       '#######',
       '#.#...#',
@@ -1821,7 +1823,7 @@ const STAGES = [
   },
   {
     par: 16,
-    score: 20.5,
+    score: 21.0,
     map: [
       '#######',
       '#.....#',
@@ -1834,7 +1836,7 @@ const STAGES = [
   },
   {
     par: 4,
-    score: 8,
+    score: 8.5,
     map: [
       '######',
       '#@□..#',
@@ -1844,7 +1846,7 @@ const STAGES = [
   },
   {
     par: 7,
-    score: 17.5,
+    score: 18.5,
     map: [
       '######',
       '#.□..#',
@@ -1854,7 +1856,7 @@ const STAGES = [
   },
   {
     par: 8,
-    score: 19,
+    score: 20.0,
     map: [
       '######',
       '###★.#',
@@ -1866,7 +1868,7 @@ const STAGES = [
   },
   {
     par: 12,
-    score: 21,
+    score: 22.5,
     map: [
       '######',
       '#★..##',
@@ -1878,7 +1880,7 @@ const STAGES = [
   },
   {
     par: 13,
-    score: 21.5,
+    score: 22.5,
     map: [
       '######',
       '##.#.#',
@@ -1890,7 +1892,7 @@ const STAGES = [
   },
   {
     par: 16,
-    score: 28,
+    score: 29.5,
     map: [
       '#######',
       '#.□.#★#',
@@ -1901,7 +1903,7 @@ const STAGES = [
   },
   {
     par: 14,
-    score: 29,
+    score: 30.5,
     map: [
       '#######',
       '##....#',
@@ -1913,7 +1915,7 @@ const STAGES = [
   },
   {
     par: 17,
-    score: 32,
+    score: 33.5,
     map: [
       '#######',
       '##....#',
@@ -1924,7 +1926,7 @@ const STAGES = [
   },
   {
     par: 5,
-    score: 8,
+    score: 8.5,
     map: [
       '#####',
       '#@▤★#',
@@ -1933,7 +1935,7 @@ const STAGES = [
   },
   {
     par: 9,
-    score: 14.5,
+    score: 15.5,
     map: [
       '#######',
       '#...▤.#',
@@ -1944,7 +1946,7 @@ const STAGES = [
   },
   {
     par: 9,
-    score: 17,
+    score: 18.5,
     map: [
       '#####',
       '##★##',
@@ -1956,7 +1958,7 @@ const STAGES = [
   },
   {
     par: 15,
-    score: 22,
+    score: 23.0,
     map: [
       '#######',
       '#..#▤.#',
@@ -1967,7 +1969,7 @@ const STAGES = [
   },
   {
     par: 16,
-    score: 26.5,
+    score: 28.5,
     map: [
       '######',
       '#★#.@#',
@@ -1979,20 +1981,19 @@ const STAGES = [
     ]
   },
   {
-    par: 20,
-    score: 27.5,
+    par: 16,
+    score: 29.5,
     map: [
       '#######',
-      '#....▤#',
-      '#@▤...#',
-      '#..▤.▤#',
-      '#...#★#',
+      '#...#.#',
+      '#.▤...#',
+      '#@□.#★#',
       '#######'
     ]
   },
   {
     par: 13,
-    score: 28,
+    score: 30.5,
     map: [
       '#######',
       '###@▤##',
@@ -2003,7 +2004,7 @@ const STAGES = [
   },
   {
     par: 20,
-    score: 38.5,
+    score: 40.5,
     map: [
       '######',
       '##...#',
@@ -2015,7 +2016,7 @@ const STAGES = [
   },
   {
     par: 8,
-    score: 12,
+    score: 12.5,
     map: [
       '######',
       '#.★..#',
@@ -2026,7 +2027,7 @@ const STAGES = [
   },
   {
     par: 14,
-    score: 17.5,
+    score: 18.5,
     map: [
       '######',
       '#....#',
@@ -2037,7 +2038,7 @@ const STAGES = [
   },
   {
     par: 18,
-    score: 24,
+    score: 24.5,
     map: [
       '#######',
       '#@....#',
@@ -2049,7 +2050,7 @@ const STAGES = [
   },
   {
     par: 13,
-    score: 28.5,
+    score: 30.5,
     map: [
       '######',
       '#....#',
@@ -2060,7 +2061,7 @@ const STAGES = [
   },
   {
     par: 22,
-    score: 32.5,
+    score: 34.0,
     map: [
       '########',
       '#...↻.★#',
@@ -2071,7 +2072,7 @@ const STAGES = [
   },
   {
     par: 26,
-    score: 33.5,
+    score: 35.0,
     map: [
       '#######',
       '##...★#',
@@ -2083,7 +2084,7 @@ const STAGES = [
   },
   {
     par: 18,
-    score: 34.5,
+    score: 36.5,
     map: [
       '#######',
       '##...★#',
@@ -2095,7 +2096,7 @@ const STAGES = [
   },
   {
     par: 20,
-    score: 39,
+    score: 42.0,
     map: [
       '#######',
       '#.↻...#',
@@ -2107,7 +2108,7 @@ const STAGES = [
   },
   {
     par: 5,
-    score: 8,
+    score: 8.5,
     map: [
       '######',
       '#@.◇.#',
@@ -2117,7 +2118,7 @@ const STAGES = [
   },
   {
     par: 10,
-    score: 14.5,
+    score: 15.5,
     map: [
       '#######',
       '#.###★#',
@@ -2128,7 +2129,7 @@ const STAGES = [
   },
   {
     par: 16,
-    score: 25.5,
+    score: 27.0,
     map: [
       '######',
       '#..#★#',
@@ -2140,7 +2141,7 @@ const STAGES = [
   },
   {
     par: 13,
-    score: 25.5,
+    score: 27.5,
     map: [
       '######',
       '#....#',
@@ -2152,7 +2153,7 @@ const STAGES = [
   },
   {
     par: 16,
-    score: 27,
+    score: 28.5,
     map: [
       '######',
       '#.#↻.#',
@@ -2165,7 +2166,7 @@ const STAGES = [
   },
   {
     par: 16,
-    score: 30.5,
+    score: 32.5,
     map: [
       '#######',
       '##◇..##',
@@ -2177,7 +2178,7 @@ const STAGES = [
   },
   {
     par: 24,
-    score: 33.5,
+    score: 35.0,
     map: [
       '######',
       '###.★#',
@@ -2190,7 +2191,7 @@ const STAGES = [
   },
   {
     par: 28,
-    score: 34,
+    score: 35.5,
     map: [
       '########',
       '#..▤◇#★#',
@@ -2203,7 +2204,7 @@ const STAGES = [
   },
   {
     par: 4,
-    score: 8.5,
+    score: 9.0,
     map: [
       '######',
       '#@.■.#',
@@ -2213,7 +2214,7 @@ const STAGES = [
   },
   {
     par: 10,
-    score: 22.5,
+    score: 23.5,
     map: [
       '#######',
       '#...■@#',
@@ -2224,7 +2225,7 @@ const STAGES = [
   },
   {
     par: 13,
-    score: 26,
+    score: 27.5,
     map: [
       '########',
       '#@...#.#',
@@ -2235,7 +2236,7 @@ const STAGES = [
   },
   {
     par: 16,
-    score: 32,
+    score: 34.5,
     map: [
       '########',
       '###....#',
@@ -2247,7 +2248,7 @@ const STAGES = [
   },
   {
     par: 26,
-    score: 38,
+    score: 40.0,
     map: [
       '######',
       '##.###',
@@ -2261,7 +2262,7 @@ const STAGES = [
   },
   {
     par: 22,
-    score: 39.5,
+    score: 41.5,
     map: [
       '#########',
       '#......##',
@@ -2272,7 +2273,7 @@ const STAGES = [
   },
   {
     par: 26,
-    score: 39.5,
+    score: 42.0,
     map: [
       '########',
       '###▤.■.#',
@@ -2283,7 +2284,7 @@ const STAGES = [
   },
   {
     par: 26,
-    score: 42,
+    score: 44.0,
     map: [
       '########',
       '##..◇..#',
@@ -2296,7 +2297,7 @@ const STAGES = [
   {
     requiresChapterIdx: 0,
     par: 24,
-    score: 29.5,
+    score: 30.0,
     map: [
       '#########',
       '#@..#.#.#',
@@ -2309,7 +2310,7 @@ const STAGES = [
   {
     requiresChapterIdx: 0,
     par: 26,
-    score: 30.5,
+    score: 31.0,
     map: [
       '#########',
       '#★....#.#',
@@ -2322,7 +2323,7 @@ const STAGES = [
   {
     requiresChapterIdx: 0,
     par: 29,
-    score: 33.5,
+    score: 34.5,
     map: [
       '#########',
       '#@..##..#',
@@ -2335,7 +2336,7 @@ const STAGES = [
   {
     requiresChapterIdx: 0,
     par: 30,
-    score: 36,
+    score: 36.5,
     map: [
       '#########',
       '#..#.#@.#',
@@ -2349,7 +2350,7 @@ const STAGES = [
   {
     requiresChapterIdx: 1,
     par: 14,
-    score: 39,
+    score: 40.5,
     map: [
       '######',
       '#...★#',
@@ -2362,7 +2363,7 @@ const STAGES = [
   {
     requiresChapterIdx: 1,
     par: 22,
-    score: 40.5,
+    score: 42.0,
     map: [
       '#######',
       '#..#..#',
@@ -2375,7 +2376,7 @@ const STAGES = [
   {
     requiresChapterIdx: 1,
     par: 20,
-    score: 41,
+    score: 43.5,
     map: [
       '#######',
       '#..□.★#',
@@ -2387,7 +2388,7 @@ const STAGES = [
   {
     requiresChapterIdx: 1,
     par: 21,
-    score: 48,
+    score: 51.5,
     map: [
       '#######',
       '##....#',
@@ -2400,7 +2401,7 @@ const STAGES = [
   {
     requiresChapterIdx: 1,
     par: 24,
-    score: 54,
+    score: 57.5,
     map: [
       '######',
       '###.★#',
@@ -2415,7 +2416,7 @@ const STAGES = [
   {
     requiresChapterIdx: 1,
     par: 24,
-    score: 55,
+    score: 58.0,
     map: [
       '#######',
       '#.#...#',
@@ -2429,7 +2430,7 @@ const STAGES = [
   {
     requiresChapterIdx: 1,
     par: 30,
-    score: 62.5,
+    score: 66.0,
     map: [
       '#########',
       '#★#.....#',
@@ -2441,7 +2442,7 @@ const STAGES = [
   {
     requiresChapterIdx: 1,
     par: 28,
-    score: 67.5,
+    score: 70.5,
     map: [
       '######',
       '#@...#',
@@ -2455,7 +2456,7 @@ const STAGES = [
   {
     requiresChapterIdx: 2,
     par: 32,
-    score: 44.5,
+    score: 46.5,
     map: [
       '########',
       '#.....@#',
@@ -2468,7 +2469,7 @@ const STAGES = [
   {
     requiresChapterIdx: 2,
     par: 28,
-    score: 49,
+    score: 52.0,
     map: [
       '#######',
       '#★#.□.#',
@@ -2481,7 +2482,7 @@ const STAGES = [
   {
     requiresChapterIdx: 2,
     par: 46,
-    score: 52,
+    score: 53.5,
     map: [
       '########',
       '####..##',
@@ -2495,7 +2496,7 @@ const STAGES = [
   {
     requiresChapterIdx: 2,
     par: 30,
-    score: 54,
+    score: 57.5,
     map: [
       '#######',
       '#.....#',
@@ -2508,7 +2509,7 @@ const STAGES = [
   {
     requiresChapterIdx: 2,
     par: 28,
-    score: 55.5,
+    score: 58.5,
     map: [
       '#######',
       '#.□@#★#',
@@ -2521,7 +2522,7 @@ const STAGES = [
   {
     requiresChapterIdx: 2,
     par: 48,
-    score: 64.5,
+    score: 66.5,
     map: [
       '#########',
       '#★#..#..#',
@@ -2534,7 +2535,7 @@ const STAGES = [
   {
     requiresChapterIdx: 2,
     par: 36,
-    score: 65.5,
+    score: 69.0,
     map: [
       '#######',
       '#....★#',
@@ -2548,7 +2549,7 @@ const STAGES = [
   {
     requiresChapterIdx: 2,
     par: 42,
-    score: 72.5,
+    score: 76.5,
     map: [
       '########',
       '#.□.▤.★#',
@@ -2561,7 +2562,7 @@ const STAGES = [
   {
     requiresChapterIdx: 3,
     par: 20,
-    score: 43,
+    score: 45.5,
     map: [
       '########',
       '##.....#',
@@ -2573,7 +2574,7 @@ const STAGES = [
   {
     requiresChapterIdx: 3,
     par: 24,
-    score: 45.5,
+    score: 48.0,
     map: [
       '########',
       '#↻.↻↻.★#',
@@ -2586,7 +2587,7 @@ const STAGES = [
   {
     requiresChapterIdx: 3,
     par: 42,
-    score: 49,
+    score: 50.5,
     map: [
       '#######',
       '#@#...#',
@@ -2600,7 +2601,7 @@ const STAGES = [
   {
     requiresChapterIdx: 3,
     par: 28,
-    score: 57.5,
+    score: 61.5,
     map: [
       '########',
       '#@...#★#',
@@ -2613,7 +2614,7 @@ const STAGES = [
   {
     requiresChapterIdx: 3,
     par: 32,
-    score: 59,
+    score: 62.5,
     map: [
       '########',
       '#@...###',
@@ -2627,7 +2628,7 @@ const STAGES = [
   {
     requiresChapterIdx: 3,
     par: 32,
-    score: 68,
+    score: 73.0,
     map: [
       '#######',
       '#..▤□.#',
@@ -2640,7 +2641,7 @@ const STAGES = [
   {
     requiresChapterIdx: 3,
     par: 46,
-    score: 69,
+    score: 72.0,
     map: [
       '#######',
       '#★#..##',
@@ -2654,7 +2655,7 @@ const STAGES = [
   {
     requiresChapterIdx: 3,
     par: 39,
-    score: 69.5,
+    score: 74.0,
     map: [
       '#######',
       '#...#★#',
@@ -2667,7 +2668,7 @@ const STAGES = [
   {
     requiresChapterIdx: 4,
     par: 22,
-    score: 34.5,
+    score: 35.5,
     map: [
       '#######',
       '##★####',
@@ -2681,7 +2682,7 @@ const STAGES = [
   {
     requiresChapterIdx: 4,
     par: 21,
-    score: 38,
+    score: 41.0,
     map: [
       '########',
       '#..###@#',
@@ -2694,7 +2695,7 @@ const STAGES = [
   {
     requiresChapterIdx: 4,
     par: 30,
-    score: 39.5,
+    score: 41.0,
     map: [
       '########',
       '#.◇..□.#',
@@ -2708,7 +2709,7 @@ const STAGES = [
   {
     requiresChapterIdx: 4,
     par: 36,
-    score: 44,
+    score: 45.5,
     map: [
       '#######',
       '#..####',
@@ -2722,7 +2723,7 @@ const STAGES = [
   {
     requiresChapterIdx: 4,
     par: 22,
-    score: 51.5,
+    score: 54.0,
     map: [
       '########',
       '#....#★#',
@@ -2735,7 +2736,7 @@ const STAGES = [
   {
     requiresChapterIdx: 4,
     par: 28,
-    score: 59,
+    score: 62.5,
     map: [
       '########',
       '##★#...#',
@@ -2749,7 +2750,7 @@ const STAGES = [
   {
     requiresChapterIdx: 4,
     par: 50,
-    score: 60.5,
+    score: 62.5,
     map: [
       '########',
       '#★#◇..##',
@@ -2763,7 +2764,7 @@ const STAGES = [
   {
     requiresChapterIdx: 4,
     par: 49,
-    score: 70,
+    score: 73.0,
     map: [
       '#########',
       '#@#..#..#',
@@ -2776,7 +2777,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 30,
-    score: 47,
+    score: 49.5,
     map: [
       '########',
       '#......#',
@@ -2790,7 +2791,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 34,
-    score: 50.5,
+    score: 53.0,
     map: [
       '#######',
       '#...#★#',
@@ -2804,7 +2805,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 32,
-    score: 53.5,
+    score: 56.0,
     map: [
       '########',
       '##....★#',
@@ -2819,7 +2820,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 32,
-    score: 56,
+    score: 58.5,
     map: [
       '########',
       '#....###',
@@ -2833,7 +2834,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 25,
-    score: 61,
+    score: 64.5,
     map: [
       '########',
       '#....#★#',
@@ -2846,7 +2847,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 36,
-    score: 64,
+    score: 67.5,
     map: [
       '#######',
       '#...###',
@@ -2861,7 +2862,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 42,
-    score: 71.5,
+    score: 78.5,
     map: [
       '#########',
       '###...#★#',
@@ -2875,7 +2876,7 @@ const STAGES = [
   {
     requiresChapterIdx: 5,
     par: 58,
-    score: 82,
+    score: 84.5,
     map: [
       '#########',
       '#@...↻.★#',
@@ -2887,7 +2888,7 @@ const STAGES = [
   },
   {
     par: 40,
-    score: 60,
+    score: 63.0,
     map: [
       '########',
       '####.@##',
@@ -2901,7 +2902,7 @@ const STAGES = [
   },
   {
     par: 51,
-    score: 79.5,
+    score: 83.0,
     map: [
       '########',
       '##.....#',
@@ -2913,7 +2914,7 @@ const STAGES = [
   },
   {
     par: 34,
-    score: 83.5,
+    score: 86.5,
     map: [
       '#########',
       '#★....#.#',
@@ -2925,7 +2926,7 @@ const STAGES = [
   },
   {
     par: 52,
-    score: 85,
+    score: 88.5,
     map: [
       '#########',
       '###.....#',
@@ -2937,7 +2938,7 @@ const STAGES = [
   },
   {
     par: 56,
-    score: 87,
+    score: 92.5,
     map: [
       '#########',
       '###..##★#',
@@ -2950,7 +2951,7 @@ const STAGES = [
   },
   {
     par: 46,
-    score: 90,
+    score: 94.0,
     map: [
       '###########',
       '#.□.■....★#',
@@ -2961,7 +2962,7 @@ const STAGES = [
   },
   {
     par: 52,
-    score: 105,
+    score: 111.0,
     map: [
       '##########',
       '#.@□.....#',
@@ -2973,7 +2974,7 @@ const STAGES = [
   },
   {
     par: 74,
-    score: 106.5,
+    score: 109.0,
     map: [
       '########',
       '##....##',
@@ -2987,7 +2988,7 @@ const STAGES = [
   },
   {
     par: 70,
-    score: 95.5,
+    score: 97.5,
     map: [
       '##########',
       '#........#',
@@ -3001,7 +3002,7 @@ const STAGES = [
   },
   {
     par: 69,
-    score: 98,
+    score: 102.0,
     map: [
       '#########',
       '#....####',
@@ -3014,7 +3015,7 @@ const STAGES = [
   },
   {
     par: 71,
-    score: 99.5,
+    score: 102.0,
     map: [
       '#########',
       '##......#',
@@ -3029,7 +3030,7 @@ const STAGES = [
   },
   {
     par: 100,
-    score: 150.5,
+    score: 152.0,
     map: [
       '#######',
       '#★....#',
@@ -3042,7 +3043,7 @@ const STAGES = [
   },
   {
     par: 122,
-    score: 187.5,
+    score: 189.0,
     map: [
       '########',
       '#★#....#',
@@ -3057,7 +3058,7 @@ const STAGES = [
   {
     requiresAllBefore: true,
     par: 130,
-    score: 187.5,
+    score: 189.0,
     map: [
       '#########',
       '#.....###',
@@ -3071,7 +3072,7 @@ const STAGES = [
   {
     requiresAllBefore: true,
     par: 162,
-    score: 202,
+    score: 200.5,
     map: [
       '#########',
       '##.□...##',
@@ -3086,7 +3087,7 @@ const STAGES = [
   {
     requiresAllBefore: true,
     par: 142,
-    score: 218.5,
+    score: 221.5,
     map: [
       '########',
       '#......#',
@@ -3101,7 +3102,378 @@ const STAGES = [
 ];
 
 // 로컬 환경(file://, localhost, 127.0.0.1)에서만 노출되는 LAB 프로토타입 맵
-const LOCAL_EXTRA_STAGES = [];
+const LOCAL_EXTRA_STAGES = [
+{
+    par: 6,
+    score: 12.0,
+    map: [
+      '######',
+      '#..◐##',
+      '#★..@#',
+      '######'
+    ]
+  },
+{
+    par: 12,
+    score: 17.5,
+    map: [
+      '######',
+      '#.◐.@#',
+      '###..#',
+      '#★...#',
+      '#....#',
+      '######'
+    ]
+  },
+{
+    par: 15,
+    score: 20.5,
+    map: [
+      '######',
+      '#@..##',
+      '#....#',
+      '###..#',
+      '#★◐..#',
+      '######'
+    ]
+  },
+{
+    par: 16,
+    score: 24.0,
+    map: [
+      '#######',
+      '#...@.#',
+      '#★.#..#',
+      '#....↻#',
+      '##.#◐.#',
+      '#######'
+    ]
+  },
+{
+    par: 15,
+    score: 26.0,
+    map: [
+      '#######',
+      '#...###',
+      '#.◐..##',
+      '#..◐..#',
+      '##.@.★#',
+      '#######'
+    ]
+  },
+{
+    par: 18,
+    score: 26.5,
+    map: [
+      '#######',
+      '#.....#',
+      '#▤◐.@.#',
+      '#...###',
+      '#...★.#',
+      '#######'
+    ]
+  },
+{
+    par: 17,
+    score: 39.5,
+    map: [
+      '######',
+      '#.@◐.#',
+      '#.□..#',
+      '#..#.#',
+      '#..#★#',
+      '######'
+    ]
+  },
+{
+    par: 28,
+    score: 51.0,
+    map: [
+      '#######',
+      '###...#',
+      '##....#',
+      '#.....#',
+      '#◐.■###',
+      '#@...★#',
+      '#######'
+    ]
+  },
+{
+    par: 22,
+    score: 32.0,
+    map: [
+      '########',
+      '##.....#',
+      '##.◐...#',
+      '#.....@#',
+      '#★....◐#',
+      '#....###',
+      '########'
+    ]
+  },
+{
+    par: 26,
+    score: 38.0,
+    map: [
+      '########',
+      '#..◐..@#',
+      '##↻..▤.#',
+      '###....#',
+      '#......#',
+      '#....★##',
+      '########'
+    ]
+  },
+{
+    par: 28,
+    score: 43.0,
+    map: [
+      '#######',
+      '##..↻.#',
+      '#↻..#.#',
+      '#.....#',
+      '#◐.@.★#',
+      '#######'
+    ]
+  },
+{
+    par: 28,
+    score: 50.5,
+    map: [
+      '#########',
+      '#.#..★..#',
+      '#.......#',
+      '#.■....◐#',
+      '#.......#',
+      '#@.◐...##',
+      '#########'
+    ]
+  },
+{
+    par: 28,
+    score: 50.5,
+    map: [
+      '#######',
+      '##◇..##',
+      '#..@□★#',
+      '#◐....#',
+      '##....#',
+      '###...#',
+      '#######'
+    ]
+  },
+{
+    par: 36,
+    score: 53.5,
+    map: [
+      '########',
+      '#....◐.#',
+      '#@#....#',
+      '#....■##',
+      '###...★#',
+      '########'
+    ]
+  },
+{
+    par: 34,
+    score: 57.5,
+    map: [
+      '########',
+      '#★.....#',
+      '##..■◐.#',
+      '#......#',
+      '#.@↻..##',
+      '#..#...#',
+      '########'
+    ]
+  },
+{
+    par: 35,
+    score: 62.0,
+    map: [
+      '########',
+      '#.....★#',
+      '#◐#..□.#',
+      '#.□....#',
+      '#@.....#',
+      '########'
+    ]
+  },
+  { // COL-1
+    par: 7,
+    map: [
+      '#######',
+      '#@░..★#',
+      '#######'
+    ]
+  },
+  { // COL-2
+    par: 8,
+    map: [
+      '######',
+      '#.@#★#',
+      '#..#.#',
+      '#.░..#',
+      '#.####',
+      '######'
+    ]
+  },
+  { // COL-3
+    par: 10,
+    map: [
+      '#######',
+      '#..####',
+      '#.★...#',
+      '#....##',
+      '#....##',
+      '#...░@#',
+      '#######'
+    ]
+  },
+  { // COL-4
+    par: 12,
+    map: [
+      '#######',
+      '#.░...#',
+      '#..#.@#',
+      '##.#.##',
+      '#.★####',
+      '#######'
+    ]
+  },
+  { // COL-5
+    par: 14,
+    map: [
+      '######',
+      '#..░.#',
+      '#.##.#',
+      '#★..@#',
+      '#.#..#',
+      '######'
+    ]
+  },
+  { // COL-6
+    par: 16,
+    map: [
+      '######',
+      '#░.@##',
+      '#..#.#',
+      '#.#.★#',
+      '#..#.#',
+      '#.░..#',
+      '######'
+    ]
+  },
+  { // COL-7
+    par: 19,
+    map: [
+      '#######',
+      '#...###',
+      '#.##..#',
+      '#░....#',
+      '#.###.#',
+      '#@.#★.#',
+      '#######'
+    ]
+  },
+  { // COL-8
+    par: 20,
+    map: [
+      '#######',
+      '#..░.★#',
+      '#...#.#',
+      '##...##',
+      '#....@#',
+      '#######'
+    ]
+  },
+  { // COL'-1
+    par: 24,
+    map: [
+      '#######',
+      '##.░.##',
+      '##.□.##',
+      '#@....#',
+      '#...#.#',
+      '#...#.#',
+      '#★..#.#',
+      '#######'
+    ]
+  },
+  { // COL'-2
+    par: 28,
+    map: [
+      '#######',
+      '##░...#',
+      '#.□..##',
+      '#...#.#',
+      '#..@.★#',
+      '#######'
+    ]
+  },
+  { // COL'-3
+    par: 32,
+    map: [
+      '########',
+      '#.★..###',
+      '#...####',
+      '#....#.#',
+      '#....#.#',
+      '#..□░.@#',
+      '##..#..#',
+      '########'
+    ]
+  },
+  { // COL'-4
+    par: 34,
+    map: [
+      '#######',
+      '#@..#.#',
+      '##..□★#',
+      '##....#',
+      '##....#',
+      '#...#.#',
+      '#..░..#',
+      '#######'
+    ]
+  },
+  { // COL'-5
+    par: 41,
+    map: [
+      '########',
+      '##....##',
+      '#★...@##',
+      '#.#..░.#',
+      '#..□...#',
+      '#.#...##',
+      '#.....##',
+      '########'
+    ]
+  },
+
+{
+    par: 12,
+    map: [
+      '######',
+      '###..#',
+      '#....#',
+      '#.@.##',
+      '#..▣★#',
+      '######'
+    ]
+  },
+{
+    par: 16,
+    map: [
+      '#######',
+      '#...#★#',
+      '#....▣#',
+      '##.↻@.#',
+      '###...#',
+      '#######'
+    ]
+  }
+];
 
 const PUBLIC_STAGE_COUNT = STAGES.length;
 
@@ -3538,6 +3910,10 @@ let crates = [];
 let turntables = [];
 let resetTiles = [];
 let crackedBlocks = [];
+let invertTiles = [];
+let phaseTiles = [];
+let collapseTiles = [];
+let hardenedWalls = [];
 let crumbs = [];
 let goal = { x: 0, y: 0 };
 let keyLocked = { U: false, D: false, L: false, R: false };
@@ -3565,11 +3941,27 @@ let isPainting = false;
 const IS_LOCAL = localClearPreview;
 
 let LAB_CHAP_IDX = -1;
+const LAB_SUB_CHAPTERS = [
+  { label: '◐ 반전', count: 8 },
+  { label: "◐' 반전", count: 8 },
+  { label: '░ 붕괴', count: 8 },
+  { label: "░' 붕괴", count: 5 },
+  { label: '▣ 파쇄상자', count: 8 }
+];
 if (IS_LOCAL && LOCAL_EXTRA_STAGES.length > 0) {
-  const labStart = STAGES.length;
+  let curStart = STAGES.length;
   STAGES.push(...LOCAL_EXTRA_STAGES);
   LAB_CHAP_IDX = CHAPTER_DEFS.length;
-  CHAPTER_DEFS.push({ label: 'LAB', start: labStart, end: STAGES.length });
+  for (const sub of LAB_SUB_CHAPTERS) {
+    const end = Math.min(STAGES.length, curStart + sub.count);
+    if (curStart < end) {
+      CHAPTER_DEFS.push({ label: sub.label, start: curStart, end });
+      curStart = end;
+    }
+  }
+  if (curStart < STAGES.length) {
+    CHAPTER_DEFS.push({ label: 'LAB+', start: curStart, end: STAGES.length });
+  }
 }
 
 let currentStaticMap = null;
@@ -4222,6 +4614,16 @@ function renderSelectView() {
       mode.append(button);
     }
     heading.append(mode);
+  } else if (LAB_CHAP_IDX >= 0 && selectChapIdx >= LAB_CHAP_IDX) {
+    const mode = document.createElement('div');
+    mode.className = 'design-mode';
+    mode.setAttribute('aria-label', 'LAB chapters');
+    for (let li = LAB_CHAP_IDX; li < CHAPTER_DEFS.length; li++) {
+      const button = designButton(CHAPTER_DEFS[li].label, li, '');
+      button.setAttribute('aria-pressed', String(selectChapIdx === li));
+      mode.append(button);
+    }
+    heading.append(mode);
   }
   tray.prepend(heading);
 }
@@ -4565,7 +4967,7 @@ function isStepBlocked(ax, ay, bx, by, mDir, preLock, isRebound, sMap = currentS
 // k는 누른 키이며 실제 이동 방향과 다를 수 있다. 막힌 입력도 해당 키의 충전을 반전한다.
 // crs=[x,y,type] (일반 0/false, 반동 1/true, 파쇄 2), cks/rts/rsts는 남은 기믹 좌표다.
 // 변경된 배열만 복사한다. 입력 배열을 직접 수정하면 탐색의 다른 분기와 Undo가 오염된다.
-function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
+function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap, invs = [], cols = [], hwalls = [], phs = []) {
   const wasLocked = locks[k];
   const sign = wasLocked ? -1 : 1;
   const dx = DIRS[k].dx * sign;
@@ -4583,13 +4985,17 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
   let ncks = cks;
   let nrts = rts;
   let nrsts = rsts;
+  let ninvs = invs;
+  let ncols = cols;
+  let nhwalls = hwalls;
+  let nphs = phs;
   let blocked = false;
   let shattered = false;
   let pushedIdx = -1;
   let pushTo = null;
 
   const ckIdx = cks.indexOf(nKey);
-  if (isStepBlocked(px, py, nx, ny, mDir, locks, wasLocked, sMap)) {
+  if (isStepBlocked(px, py, nx, ny, mDir, locks, wasLocked, sMap) || hwalls.includes(nKey)) {
     blocked = true;
   } else if (ckIdx !== -1) {
     blocked = true;
@@ -4606,7 +5012,7 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
       const bKey = `${bx},${by}`;
       // 파쇄상자는 반동 여부가 아니라 뒤쪽 벽에 눌렸을 때 부서진다.
       // 다른 상자·파쇄석은 벽이 아니므로 밀기를 막기만 하고 파괴 조건이 되지 않는다.
-      if (crateType === 2 && isStepBlocked(nx, ny, bx, by, mDir, locks, wasLocked, sMap)) {
+      if (crateType === 2 && (isStepBlocked(nx, ny, bx, by, mDir, locks, wasLocked, sMap) || hwalls.includes(bKey))) {
         blocked = true;
         shattered = true;
         ncrs = crs.filter((_, idx) => idx !== crIdx);
@@ -4614,6 +5020,7 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
         (isHeavy && !wasLocked) ||
         crs.some(c => c[0] === bx && c[1] === by) ||
         cks.includes(bKey) ||
+        hwalls.includes(bKey) ||
         isStepBlocked(nx, ny, bx, by, mDir, locks, wasLocked, sMap)
       ) {
         blocked = true;
@@ -4632,8 +5039,26 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
 
   let rotated = false;
   let resetTriggered = false;
+  let inverted = false;
+  let phased = false;
+  let collapsedPos = null;
   if (!blocked) {
+    const prevKey = `${px},${py}`;
+    const colIdx = cols.indexOf(prevKey);
+    if (colIdx !== -1) {
+      ncols = cols.slice();
+      ncols.splice(colIdx, 1);
+      nhwalls = hwalls.concat([prevKey]).sort();
+      collapsedPos = [px, py];
+    }
     const posKey = `${npx},${npy}`;
+    const phIdx = phs.indexOf(posKey);
+    if (phIdx !== -1) {
+      nphs = phs.slice();
+      nphs.splice(phIdx, 1);
+      nLocks = { ...locks };
+      phased = true;
+    }
     const rtIdx = rts.indexOf(posKey);
     if (rtIdx !== -1) {
       nrts = rts.slice();
@@ -4649,12 +5074,20 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap) {
       nLocks = { U: false, D: false, L: false, R: false };
       resetTriggered = true;
     }
+    const invIdx = invs.indexOf(posKey);
+    if (invIdx !== -1) {
+      ninvs = invs.slice();
+      ninvs.splice(invIdx, 1);
+      nLocks = { U: !nLocks.U, D: !nLocks.D, L: !nLocks.L, R: !nLocks.R };
+      inverted = true;
+    }
   }
 
   return {
-    px: npx, py: npy, crs: ncrs, cks: ncks, rts: nrts, rsts: nrsts, locks: nLocks,
+    px: npx, py: npy, crs: ncrs, cks: ncks, rts: nrts, rsts: nrsts,
+    invs: ninvs, cols: ncols, hwalls: nhwalls, phs: nphs, locks: nLocks,
     dx, dy, wasLocked, blocked, shattered, shatteredPos: shattered ? [nx, ny] : null,
-    pushedIdx, pushTo, rotated, resetTriggered
+    pushedIdx, pushTo, rotated, resetTriggered, inverted, phased, collapsedPos
   };
 }
 
@@ -4667,6 +5100,10 @@ function loadMapData(map, keepHistory = false) {
   turntables = [];
   resetTiles = [];
   crackedBlocks = [];
+  invertTiles = [];
+  phaseTiles = [];
+  collapseTiles = [];
+  hardenedWalls = [];
   crumbs = [];
   keyLocked = { U: false, D: false, L: false, R: false };
   plungerAnim = { U: 0, D: 0, L: 0, R: 0 };
@@ -4693,6 +5130,9 @@ function loadMapData(map, keepHistory = false) {
         if (ch === '↻') turntables.push({ x, y, angle: 0, targetAngle: 0, used: false });
         if (ch === '◇') resetTiles.push({ x, y, used: false });
         if (ch === '▤') crackedBlocks.push({ x, y });
+        if (ch === '◐') invertTiles.push({ x, y, used: false });
+        if (ch === '◌') phaseTiles.push({ x, y, used: false });
+        if (ch === '░') collapseTiles.push({ x, y });
         if (ch === '★') goal = { x, y };
       }
     }
@@ -4731,6 +5171,10 @@ function resetCurrent() {
     turntableAngles: turntables.map(t => t.targetAngle),
     turntableUsed: turntables.map(t => t.used),
     resetUsed: resetTiles.map(r => r.used),
+    invertUsed: invertTiles.map(i => i.used),
+    phaseUsed: phaseTiles.map(p => p.used),
+    collapseTiles: collapseTiles.map(c => ({ x: c.x, y: c.y })),
+    hardenedWalls: hardenedWalls.slice(),
     keyLocked: { ...keyLocked },
     isReset: true
   });
@@ -4781,6 +5225,10 @@ function triggerKey(k) {
     turntableAngles: turntables.map(t => t.targetAngle),
     turntableUsed: turntables.map(t => t.used),
     resetUsed: resetTiles.map(r => r.used),
+    invertUsed: invertTiles.map(i => i.used),
+    phaseUsed: phaseTiles.map(p => p.used),
+    collapseTiles: collapseTiles.map(c => ({ x: c.x, y: c.y })),
+    hardenedWalls: hardenedWalls.slice(),
     keyLocked: { ...keyLocked }
   });
   if (editorOpen) renderSolverMoves();
@@ -4796,10 +5244,14 @@ function triggerKey(k) {
     resetTiles.filter(r => !r.used).map(r => `${r.x},${r.y}`),
     keyLocked,
     k,
-    currentStaticMap
+    currentStaticMap,
+    invertTiles.filter(i => !i.used).map(i => `${i.x},${i.y}`),
+    collapseTiles.map(c => `${c.x},${c.y}`),
+    hardenedWalls,
+    phaseTiles.filter(p => !p.used).map(p => `${p.x},${p.y}`)
   );
 
-  const { dx, dy, wasLocked, blocked, shattered, shatteredPos, pushedIdx, pushTo, rotated, resetTriggered } = res;
+  const { dx, dy, wasLocked, blocked, shattered, shatteredPos, pushedIdx, pushTo, rotated, resetTriggered, inverted, phased, collapsedPos } = res;
   keyLocked = res.locks;
   player.lookX = dx;
   player.lookY = dy;
@@ -4844,6 +5296,26 @@ function triggerKey(k) {
     if (rt) rt.used = true;
   }
 
+  if (inverted) {
+    const it = invertTiles.find(i => i.x === player.x && i.y === player.y);
+    if (it) it.used = true;
+  }
+
+  if (phased) {
+    const pt = phaseTiles.find(p => p.x === player.x && p.y === player.y);
+    if (pt) pt.used = true;
+  }
+
+  if (collapsedPos) {
+    const [cx, cy] = collapsedPos;
+    collapseTiles = collapseTiles.filter(c => c.x !== cx || c.y !== cy);
+    const key = `${cx},${cy}`;
+    if (!hardenedWalls.includes(key)) {
+      hardenedWalls = hardenedWalls.concat([key]).sort();
+    }
+    spawnCrumbs(cx, cy);
+  }
+
   if (blocked) {
     playSwitchSound(shattered ? 'crumble' : 'thud');
     bumpOffset.x = dx * 8;
@@ -4851,7 +5323,7 @@ function triggerKey(k) {
     player.sx = dx !== 0 ? 0.78 : 1.18;
     player.sy = dy !== 0 ? 0.78 : 1.18;
   } else {
-    playSwitchSound(resetTriggered ? 'resetTile' : (rotated ? 'rotate' : (wasLocked ? 'rebound' : 'latch')));
+    playSwitchSound(resetTriggered || inverted ? 'resetTile' : (rotated ? 'rotate' : (wasLocked ? 'rebound' : 'latch')));
     player.sx = dx !== 0 ? 1.2 : 0.85;
     player.sy = dy !== 0 ? 1.2 : 0.85;
   }
@@ -4938,6 +5410,22 @@ function undo() {
     prev.resetUsed.forEach((u, i) => {
       resetTiles[i].used = u;
     });
+  }
+  if (prev.invertUsed) {
+    prev.invertUsed.forEach((u, i) => {
+      invertTiles[i].used = u;
+    });
+  }
+  if (prev.phaseUsed) {
+    prev.phaseUsed.forEach((u, i) => {
+      phaseTiles[i].used = u;
+    });
+  }
+  if (prev.collapseTiles) {
+    collapseTiles = prev.collapseTiles.map(c => ({ x: c.x, y: c.y }));
+  }
+  if (prev.hardenedWalls) {
+    hardenedWalls = prev.hardenedWalls.slice();
   }
   keyLocked = { ...prev.keyLocked };
   playSwitchSound('uiClick', 0.92);
@@ -5150,6 +5638,79 @@ function drawGameBoard() {
     ctx.restore();
   });
 
+  // 1.7) 무반전 발판 (◌, 1회용)
+  phaseTiles.forEach(pt => {
+    const cx = ox + (pt.x + 0.5) * tile;
+    const cy = oy + (pt.y + 0.5) * tile;
+    const r = tile * 0.28;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.globalAlpha = pt.used ? 0.3 : 1.0;
+    ctx.strokeStyle = pt.used ? '#8a8378' : '#4e7d96';
+    ctx.lineWidth = Math.max(1.8, 2.8 * s);
+    ctx.setLineDash([Math.max(3, 5 * s), Math.max(2.5, 4 * s)]);
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = pt.used ? 'rgba(138, 131, 120, 0.14)' : 'rgba(78, 125, 150, 0.16)';
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.65, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // 1.8) 반전 발판 (◐)
+  invertTiles.forEach(it => {
+    const cx = ox + (it.x + 0.5) * tile;
+    const cy = oy + (it.y + 0.5) * tile;
+    const padR = tile * 0.34;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = it.used ? '#d7d1c5' : '#e4ddd0';
+    rrect(-padR, -padR, padR * 2, padR * 2, Math.max(4, 7 * s));
+    ctx.fill();
+    ctx.strokeStyle = it.used ? '#c4bdb1' : '#b8b0a1';
+    ctx.lineWidth = Math.max(1.2, 1.8 * s);
+    ctx.stroke();
+    ctx.globalAlpha = it.used ? 0.3 : 1.0;
+    const ir = tile * 0.19;
+    ctx.fillStyle = it.used ? '#8a8378' : '#2e3138';
+    ctx.beginPath();
+    ctx.arc(0, 0, ir, Math.PI / 2, -Math.PI / 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = it.used ? '#b0a99e' : '#e06d44';
+    ctx.beginPath();
+    ctx.arc(0, 0, ir, -Math.PI / 2, Math.PI / 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = it.used ? '#8a8378' : '#2e3138';
+    ctx.lineWidth = Math.max(1.4, 2.0 * s);
+    ctx.beginPath();
+    ctx.arc(0, 0, ir, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  });
+
+  // 1.9) 붕괴 바닥 (░)
+  collapseTiles.forEach(ct => {
+    const tx = ox + ct.x * tile + floorGap + Math.max(2, 4 * s);
+    const ty = oy + ct.y * tile + floorGap + Math.max(2, 4 * s);
+    const w = tile - (floorGap + Math.max(2, 4 * s)) * 2;
+    const h = tile - (floorGap + Math.max(2, 4 * s)) * 2;
+    ctx.save();
+    ctx.fillStyle = '#c8beaa';
+    rrect(tx, ty, w, h, Math.max(2, 5 * s));
+    ctx.fill();
+    ctx.strokeStyle = '#8b806c';
+    ctx.lineWidth = Math.max(1.3, 2.0 * s);
+    ctx.setLineDash([Math.max(3, 4 * s), Math.max(2.5, 3.5 * s)]);
+    rrect(tx + 1, ty + 1, w - 2, h - 2, Math.max(2, 4 * s));
+    ctx.stroke();
+    ctx.restore();
+  });
+
   // 2) 목표 지점
   if (!cleared) {
     const gx = ox + (goal.x + 0.5) * tile;
@@ -5190,13 +5751,14 @@ function drawGameBoard() {
     ctx.restore();
   }
 
-  // 4) 벽 블록
+  // 4) 벽 블록 (고정 벽 + 붕괴 바닥이 굳은 벽)
   const lip = Math.max(2, Math.round(4 * s));
   const topLift = Math.max(1, Math.round(2 * s));
   const blockR = Math.max(3.5, 8 * s);
+  const hardenedSet = hardenedWalls.length ? new Set(hardenedWalls) : null;
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
-      if (grid[y][x] === '#') {
+      if (grid[y][x] === '#' || (hardenedSet && hardenedSet.has(`${x},${y}`))) {
         const tx = ox + x * tile + floorGap;
         const ty = oy + y * tile + floorGap;
         const w = tile - floorGap * 2;
@@ -5581,13 +6143,6 @@ document.getElementById('titleStagesBtn').onclick = () => {
   openSelectView();
 };
 
-document.getElementById('fragileDemoBtn').onclick = () => {
-  editorMap = ['#######', '#..####', '#@.▣.★#', '#.#..##', '#######'];
-  editorTesting = false;
-  loadMapData(editorMap);
-  syncTestBtn();
-  updateSolverDisplay();
-};
 document.getElementById('titleDailyBtn').onclick = () => {
   playSwitchSound('uiClick');
   enterDailyGame();
@@ -5661,6 +6216,9 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
   const initCracks = [];
   const initTurns = [];
   const initResets = [];
+  const initInvs = [];
+  const initCols = [];
+  const initPhs = [];
   const initCrates = [];
   let pStart = null;
   let gPos = null;
@@ -5673,6 +6231,9 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
       else if (c === '▤') initCracks.push(`${x},${y}`);
       else if (c === '↻') initTurns.push(`${x},${y}`);
       else if (c === '◇') initResets.push(`${x},${y}`);
+      else if (c === '◐') initInvs.push(`${x},${y}`);
+      else if (c === '░') initCols.push(`${x},${y}`);
+      else if (c === '◌') initPhs.push(`${x},${y}`);
       else if (c === '□' || c === '■' || c === '▣') initCrates.push([x, y, c === '▣' ? 2 : c === '■']);
     }
   }
@@ -5682,11 +6243,17 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
   initCracks.sort();
   initTurns.sort();
   initResets.sort();
+  initInvs.sort();
+  initCols.sort();
+  initPhs.sort();
   const order = ['U', 'D', 'L', 'R'];
-  const encode = (px, py, crs, cks, rts, rsts, locks) => {
+  const encode = (px, py, crs, cks, rts, rsts, invs, cols, hwalls, phs, locks) => {
     const crStr = crs.map(c => `${c[0]},${c[1]},${Number(c[2])}`).sort().join(';');
     const lStr = `${locks.U ? 1 : 0}${locks.D ? 1 : 0}${locks.L ? 1 : 0}${locks.R ? 1 : 0}`;
-    return `${px},${py}|${crStr}|${cks.join(';')}|${rts.join(';')}|${rsts.join(';')}|${lStr}`;
+    const ext = (invs.length || cols.length || hwalls.length || phs.length)
+      ? `|${invs.join(';')}|${cols.join(';')}|${hwalls.join(';')}|${phs.join(';')}`
+      : '';
+    return `${px},${py}|${crStr}|${cks.join(';')}|${rts.join(';')}|${rsts.join(';')}|${lStr}${ext}`;
   };
 
   const s0 = {
@@ -5696,11 +6263,15 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
     cks: initialState?.cks ?? initCracks,
     rts: initialState?.rts ?? initTurns,
     rsts: initialState?.rsts ?? initResets,
+    invs: initialState?.invs ?? initInvs,
+    cols: initialState?.cols ?? initCols,
+    hwalls: initialState?.hwalls ?? [],
+    phs: initialState?.phs ?? initPhs,
     locks: { ...initialLocks },
     parent: -1,
     input: null
   };
-  const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.rts, s0.rsts, s0.locks)]);
+  const vis = new Set([encode(s0.px, s0.py, s0.crs, s0.cks, s0.rts, s0.rsts, s0.invs, s0.cols, s0.hwalls, s0.phs, s0.locks)]);
   const queue = [s0];
   let head = 0;
 
@@ -5721,8 +6292,8 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
 
     for (let i = 0; i < 4; i++) {
       const k = order[i];
-      const next = stepState(cur.px, cur.py, cur.crs, cur.cks, cur.rts, cur.rsts, cur.locks, k, sMap);
-      const sig = encode(next.px, next.py, next.crs, next.cks, next.rts, next.rsts, next.locks);
+      const next = stepState(cur.px, cur.py, cur.crs, cur.cks, cur.rts, cur.rsts, cur.locks, k, sMap, cur.invs, cur.cols, cur.hwalls, cur.phs);
+      const sig = encode(next.px, next.py, next.crs, next.cks, next.rts, next.rsts, next.invs, next.cols, next.hwalls, next.phs, next.locks);
       if (!vis.has(sig)) {
         vis.add(sig);
         queue.push({
@@ -5732,6 +6303,10 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
           cks: next.cks,
           rts: next.rts,
           rsts: next.rsts,
+          invs: next.invs,
+          cols: next.cols,
+          hwalls: next.hwalls,
+          phs: next.phs,
           locks: next.locks,
           parent: currentId,
           input: k
@@ -5748,7 +6323,7 @@ function solveStageBFS(lines, maxVis = 2000000, initialLocks = { U: false, D: fa
 function solveLargeStageAStar(lines, maxStates = 500000, initialLocks = { U: false, D: false, L: false, R: false }, initialState = null, heuristicWeight = 1) {
   const map = buildStaticMap(lines);
   let start = null, goal = null;
-  const crates = [], cracks = [], turns = [], resets = [];
+  const crates = [], cracks = [], turns = [], resets = [], invs = [], cols = [], phs = [];
   lines.forEach((row, y) => [...row].forEach((tile, x) => {
     if (tile === '@') start = [x, y];
     if (tile === '★') goal = [x, y];
@@ -5756,20 +6331,23 @@ function solveLargeStageAStar(lines, maxStates = 500000, initialLocks = { U: fal
     if (tile === '▤') cracks.push(x + ',' + y);
     if (tile === '↻') turns.push(x + ',' + y);
     if (tile === '◇') resets.push(x + ',' + y);
+    if (tile === '◐') invs.push(x + ',' + y);
+    if (tile === '░') cols.push(x + ',' + y);
+    if (tile === '◌') phs.push(x + ',' + y);
   }));
   if (!start || !goal) return { status: 'incomplete' };
-  const initial = initialState ?? { px: start[0], py: start[1], crs: crates, cks: cracks.sort(), rts: turns.sort(), rsts: resets.sort() };
+  const initial = initialState ?? { px: start[0], py: start[1], crs: crates, cks: cracks.sort(), rts: turns.sort(), rsts: resets.sort(), invs: invs.sort(), cols: cols.sort(), hwalls: [], phs: phs.sort() };
   const keys = ['U', 'D', 'L', 'R'];
   const widthLimit = lines[0].length * lines.length;
   const compactEncoding = widthLimit <= 21844;
   const encode = s => {
     const mask = keys.reduce((bits, key, i) => bits | (Number(s.locks[key]) << i), 0);
     const boxes = s.crs.map(c => (c[1] * lines[0].length + c[0]) * 3 + Number(c[2])).sort((a,b) => a-b);
-    const positions = values => values.map(value => {
+    const positions = values => (values || []).map(value => {
       const [x,y] = value.split(',').map(Number);
       return y * lines[0].length + x;
     }).sort((a,b) => a-b);
-    const fields = [[s.py * lines[0].length + s.px, mask], boxes, positions(s.cks), positions(s.rts), positions(s.rsts)];
+    const fields = [[s.py * lines[0].length + s.px, mask], boxes, positions(s.cks), positions(s.rts), positions(s.rsts), positions(s.invs), positions(s.cols), positions(s.hwalls), positions(s.phs)];
     if (!compactEncoding) return JSON.stringify(fields);
     return fields.map(values => String.fromCharCode(values.length) +
       values.map(value => String.fromCharCode(value + 1)).join('')).join('');
@@ -5852,12 +6430,12 @@ function solveLargeStageAStar(lines, maxStates = 500000, initialLocks = { U: fal
       return { status: 'solved', moves: path.length, path, visited: best.size };
     }
     for (const key of keys) {
-      const moved = stepState(current.px, current.py, current.crs, current.cks, current.rts, current.rsts, current.locks, key, map);
+      const moved = stepState(current.px, current.py, current.crs, current.cks, current.rts, current.rsts, current.locks, key, map, current.invs, current.cols, current.hwalls, current.phs);
       const signature = encode(moved), cost = current.cost + 1;
       if (cost >= (best.get(signature) ?? Infinity)) continue;
       if (nodes.length >= maxStates) return { status: 'overflow' };
       best.set(signature, cost);
-      nodes.push({ px: moved.px, py: moved.py, crs: moved.crs, cks: moved.cks, rts: moved.rts, rsts: moved.rsts, locks: moved.locks, cost, parent: id, input: key });
+      nodes.push({ px: moved.px, py: moved.py, crs: moved.crs, cks: moved.cks, rts: moved.rts, rsts: moved.rsts, invs: moved.invs, cols: moved.cols, hwalls: moved.hwalls, phs: moved.phs, locks: moved.locks, cost, parent: id, input: key });
       push(nodes.length - 1);
     }
     nodes[id] = { cost: current.cost, parent: current.parent, input: current.input };
@@ -6176,7 +6754,7 @@ if (IS_LOCAL) {
   };
 
   function parseStageCode(raw) {
-    const validChars = new Set(['#', '.', '@', '★', '□', '■', '▣', '↻', '▤', '◇']);
+    const validChars = new Set(['#', '.', '@', '★', '□', '■', '▣', '↻', '▤', '◇', '◐', '◌', '░']);
     const quoted = [...raw.matchAll(/['"`]([^'"`\r\n]+)['"`]/g)].map(m => m[1].trim());
     let rowsCandidate = quoted.length >= 3
       ? quoted
@@ -6340,7 +6918,11 @@ if (IS_LOCAL) {
       crs: crates.map(c => [c.x, c.y, c.fragile ? 2 : !!c.heavy]),
       cks: crackedBlocks.map(b => b.x + ',' + b.y).sort(),
       rts: turntables.filter(t => !t.used).map(t => t.x + ',' + t.y).sort(),
-      rsts: resetTiles.filter(t => !t.used).map(t => t.x + ',' + t.y).sort()
+      rsts: resetTiles.filter(t => !t.used).map(t => t.x + ',' + t.y).sort(),
+      invs: invertTiles.filter(t => !t.used).map(t => t.x + ',' + t.y).sort(),
+      cols: collapseTiles.map(c => c.x + ',' + c.y).sort(),
+      hwalls: hardenedWalls.slice(),
+      phs: phaseTiles.filter(p => !p.used).map(p => p.x + ',' + p.y).sort()
     };
   }
   function localSolverSignature(state) {
