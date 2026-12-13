@@ -1681,7 +1681,7 @@
 <script>
 // Load untracked LAB data only on local development addresses.
 if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
-  document.write('<script src="local-lab.js"><\/script>');
+  document.write('<script src="local-lab.js?v=' + Date.now() + '"><\/script>');
 }
 </script>
 <script src="vendor/opengame.js"></script>
@@ -3104,6 +3104,210 @@ const STAGES = [
       '#.....★#',
       '########'
     ]
+  },
+  {
+    par: 6,
+    score: 12.5,
+    map: [
+      '######',
+      '#..◐##',
+      '#★..@#',
+      '######'
+    ]
+  },
+  {
+    par: 12,
+    score: 18.0,
+    map: [
+      '######',
+      '#.◐.@#',
+      '###..#',
+      '#★...#',
+      '#....#',
+      '######'
+    ]
+  },
+  {
+    par: 16,
+    score: 19.5,
+    map: [
+      '#######',
+      '#...@.#',
+      '#★.#..#',
+      '#....↻#',
+      '##.#◐.#',
+      '#######'
+    ]
+  },
+  {
+    par: 15,
+    score: 21.0,
+    map: [
+      '#######',
+      '#...###',
+      '#.◐..##',
+      '#..◐..#',
+      '##.@.★#',
+      '#######'
+    ]
+  },
+  {
+    par: 15,
+    score: 22.0,
+    map: [
+      '######',
+      '#..#@#',
+      '#.★#.#',
+      '#.#..#',
+      '#..↻◐#',
+      '######'
+    ]
+  },
+  {
+    par: 18,
+    score: 23.5,
+    map: [
+      '#######',
+      '#.....#',
+      '#▤◐.@.#',
+      '#...###',
+      '#...★.#',
+      '#######'
+    ]
+  },
+  {
+    par: 22,
+    score: 28.0,
+    map: [
+      '########',
+      '##.....#',
+      '##.◐...#',
+      '#.....@#',
+      '#★....◐#',
+      '#....###',
+      '########'
+    ]
+  },
+  {
+    par: 26,
+    score: 32.5,
+    map: [
+      '#######',
+      '###...#',
+      '#↻..#.#',
+      '#.....#',
+      '#◐.@.★#',
+      '#######'
+    ]
+  },
+  {
+    requiresChapterIdx: 15,
+    par: 17,
+    score: 38.0,
+    map: [
+      '######',
+      '#.@◐.#',
+      '#.□..#',
+      '#..#.#',
+      '#..#★#',
+      '######'
+    ]
+  },
+  {
+    requiresChapterIdx: 15,
+    par: 26,
+    score: 39.0,
+    map: [
+      '########',
+      '#..◐..@#',
+      '##↻..▤.#',
+      '###....#',
+      '#......#',
+      '#....★##',
+      '########'
+    ]
+  },
+  {
+    requiresChapterIdx: 15,
+    par: 28,
+    score: 40.0,
+    map: [
+      '#########',
+      '#.#..★..#',
+      '#.......#',
+      '#.■....◐#',
+      '#.......#',
+      '#@.◐...##',
+      '#########'
+    ]
+  },
+  {
+    requiresChapterIdx: 15,
+    par: 28,
+    score: 42.5,
+    map: [
+      '#######',
+      '##◇..##',
+      '#..@□★#',
+      '#◐....#',
+      '##....#',
+      '###...#',
+      '#######'
+    ]
+  },
+  {
+    requiresChapterIdx: 15,
+    par: 28,
+    score: 49.0,
+    map: [
+      '#######',
+      '###...#',
+      '##....#',
+      '#.....#',
+      '#◐.■###',
+      '#@...★#',
+      '#######'
+    ]
+  },
+  {
+    requiresChapterIdx: 15,
+    par: 36,
+    score: 53.5,
+    map: [
+      '########',
+      '#....◐.#',
+      '#@#....#',
+      '#....■##',
+      '###...★#',
+      '########'
+    ]
+  },
+  {
+    requiresChapterIdx: 15,
+    par: 34,
+    score: 55.0,
+    map: [
+      '########',
+      '#★.....#',
+      '##..■◐.#',
+      '#......#',
+      '#.@↻..##',
+      '#..#...#',
+      '########'
+    ]
+  },
+  {
+    requiresChapterIdx: 15,
+    par: 35,
+    score: 64.0,
+    map: [
+      '########',
+      '#.....★#',
+      '#◐#..□.#',
+      '#.□....#',
+      '#@.....#',
+      '########'
+    ]
   }
 ];
 
@@ -3246,7 +3450,9 @@ const CHAPTER_DEFS = [
   { label: "VI'", start: 84, end: 92 },
   { label: 'EX-I', start: 92, end: 100 },
   { label: 'EX-II', start: 100, end: 105 },
-  { label: 'CHALLENGE', start: 105, end: 108 }
+  { label: 'CHALLENGE', start: 105, end: 108 },
+  { label: 'VII', start: 108, end: 116 },
+  { label: "VII'", start: 116, end: 124 }
 ];
 
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
@@ -3576,12 +3782,11 @@ let isPainting = false;
 const IS_LOCAL = localClearPreview;
 
 let LAB_CHAP_IDX = -1;
+const INVERT_CHAP_IDX = 15;
 const LAB_SUB_CHAPTERS = [
-  { label: '◐ 반전', count: 8 },
-  { label: "◐' 반전", count: 8 },
-  { label: '░ 붕괴', count: 8 },
-  { label: "░' 붕괴", count: 5 },
-  { label: '▣ 파쇄상자', count: 8 }
+  { label: '붕괴', count: 8 },
+  { label: "붕괴'", count: 8 },
+  { label: '파쇄상자', count: 8 }
 ];
 if (IS_LOCAL && LOCAL_EXTRA_STAGES.length > 0) {
   let curStart = STAGES.length;
@@ -3597,6 +3802,14 @@ if (IS_LOCAL && LOCAL_EXTRA_STAGES.length > 0) {
   if (curStart < STAGES.length) {
     CHAPTER_DEFS.push({ label: 'LAB+', start: curStart, end: STAGES.length });
   }
+}
+
+function mainChapterPair(index) {
+  if (index < 12) { const main = index % 6; return [main, main + 6]; }
+  if (INVERT_CHAP_IDX >= 0 && (index === INVERT_CHAP_IDX || index === INVERT_CHAP_IDX + 1)) {
+    return [INVERT_CHAP_IDX, INVERT_CHAP_IDX + 1];
+  }
+  return null;
 }
 
 let currentStaticMap = null;
@@ -3632,7 +3845,8 @@ function updateChapterTutorial() {
   const el = document.getElementById('chapterTutorial');
   if (!el) return;
   const chapter = CHAPTER_DEFS.slice(0, CHAPTER_TUTORIALS.length).findIndex(ch => ch.start === stageIdx);
-  const tutorial = !dailyMode && !editorOpen && !cleared && chapter >= 0 ? CHAPTER_TUTORIALS[chapter] : null;
+  const localInversionIntro = INVERT_CHAP_IDX >= 0 && stageIdx === CHAPTER_DEFS[INVERT_CHAP_IDX].start;
+  const tutorial = !dailyMode && !editorOpen && !cleared ? (chapter >= 0 ? CHAPTER_TUTORIALS[chapter] : localInversionIntro ? { title: 'INVERSION · ◐', text: 'Step on an inversion tile to flip all four charges once. Charged directions become uncharged, and uncharged directions become charged.' } : null) : null;
   const visibilityChanged = el.hidden !== !tutorial;
   el.hidden = !tutorial;
   if (tutorial) {
@@ -4088,6 +4302,7 @@ function chapterGimmickSVG(idx) {
     case 5: // VI: ■ 반동상자
       return `<svg class="chap-gimmick-svg" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="2" fill="#4a5870"/><path d="M3 3L7 7M7 3L3 7" stroke="#242c3a" stroke-width="1.3" stroke-linecap="round"/></svg>`;
     default:
+      if (idx === INVERT_CHAP_IDX && idx >= 0) return `<svg class="chap-gimmick-svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#383c42"/><path d="M5 1a4 4 0 0 1 0 8Z" fill="#df5a43"/></svg>`;
       return '';
   }
 }
@@ -4140,14 +4355,15 @@ function designButton(label, index, className, includePrime = false) {
   const lockedStage = CHAPTER_DEFS[index].start;
   if (locked) attachUnlockTooltip(b, stageUnlockHint(lockedStage));
   const chapter = CHAPTER_DEFS[index];
-  const chapters = includePrime ? [chapter, CHAPTER_DEFS[index + 6]] : [chapter];
+  const pair = mainChapterPair(index);
+  const chapters = includePrime && pair ? pair.map(i => CHAPTER_DEFS[i]) : [chapter];
   const stageKeys = chapters.flatMap(ch => STAGES.slice(ch.start, ch.end))
     .map(stage => stage.map.join('|'));
   const allCleared = stageKeys.length > 0 && stageKeys.every(key => isStageCleared(key));
   const allPar = stageKeys.length > 0 && stageKeys.every(key => parStages.has(key));
   b.classList.toggle('chapter-cleared', allCleared);
   b.classList.toggle('chapter-par', allPar);
-  const active = !selectDailyMode && (index < 6 ? selectChapIdx === index || selectChapIdx === index + 6 : selectChapIdx === index);
+  const active = !selectDailyMode && (includePrime && pair ? pair.includes(selectChapIdx) : selectChapIdx === index);
   b.setAttribute('aria-pressed', String(active));
   b.setAttribute('aria-label', `Chapter ${CHAPTER_DEFS[index].label}`);
   b.onclick = () => {
@@ -4201,6 +4417,10 @@ function renderSelectView() {
   for (let c = 0; c < 6; c++) {
     list.append(designButton(CHAPTER_DEFS[c].label, c, 'index-key', true));
   }
+  if (INVERT_CHAP_IDX >= 0) {
+    list.append(designButton('VII', INVERT_CHAP_IDX, 'index-key', true));
+    list.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
+  }
   sb.append(list, designExtras());
 
   renderMacropadTray();
@@ -4227,7 +4447,8 @@ function renderSelectView() {
     return;
   }
 
-  const main = selectChapIdx < 12 ? selectChapIdx % 6 : selectChapIdx;
+  const pair = mainChapterPair(selectChapIdx);
+  const main = pair ? pair[0] : selectChapIdx;
   const ch = CHAPTER_DEFS[selectChapIdx];
   const heading = document.createElement('div');
   heading.className = 'design-stage-heading';
@@ -4237,13 +4458,13 @@ function renderSelectView() {
   for (let s = ch.start; s < Math.min(STAGES.length, ch.end); s++) {
     if (isStageUnlocked(s)) count++;
   }
-  title.innerHTML = `${chapterGimmickSVG(main)}<span>${designNames[main] || ch.label}<small>${count} STAGES &middot; ${ch.label}</small></span>`;
+  title.innerHTML = `${chapterGimmickSVG(main)}<span>${main === INVERT_CHAP_IDX ? 'Inversion' : (designNames[main] || ch.label)}<small>${count} STAGES &middot; ${ch.label}</small></span>`;
   heading.append(title);
-  if (main < 6) {
+  if (pair) {
     const mode = document.createElement('div');
     mode.className = 'design-mode';
     mode.setAttribute('aria-label', 'Chapter difficulty');
-    for (const [label, index] of [['STANDARD', main], ['PRIME', main + 6]]) {
+    for (const [label, index] of [['STANDARD', pair[0]], ['PRIME', pair[1]]]) {
       const button = designButton(label, index, '');
       button.setAttribute('aria-pressed', String(selectChapIdx === index));
       mode.append(button);
