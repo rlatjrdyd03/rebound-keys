@@ -5070,6 +5070,11 @@ function triggerKey(k) {
   }
   if (player.x < 0 || goal.x < 0) return;
 
+  // 리셋 직후(0수) 실수 복구용 Undo는 유지하되, 리셋 후 새 수를 두기 시작하면 이전 시도 이력을 확정 폐기한다.
+  if (movesSinceReset() === 0 && history.length > 0) {
+    history = [];
+  }
+
   history.push({
     key: k,
     px: player.x,
@@ -6406,7 +6411,14 @@ let lastSolverPath = null;
 function renderSolverMoves() {
   const movesEl = document.getElementById('solverMoves');
   if (!movesEl || !lastSolverPath) return;
-  const inputs = editorTesting ? history.filter(h => h.key).map(h => h.key) : [];
+  let startIdx = 0;
+  for (let i = history.length - 1; i >= 0; i--) {
+    if (history[i].isReset) {
+      startIdx = i + 1;
+      break;
+    }
+  }
+  const inputs = editorTesting ? history.slice(startIdx).filter(h => h.key).map(h => h.key) : [];
   let matchLen = 0;
   while (matchLen < inputs.length && matchLen < lastSolverPath.length && inputs[matchLen] === lastSolverPath[matchLen]) {
     matchLen++;
@@ -6458,7 +6470,7 @@ function stepSolver(delta) {
   if (onPath && history.length < lastSolverPath.length) {
     triggerKey(lastSolverPath[history.length]);
   } else {
-    const targetIdx = Math.min(lastSolverPath.length - 1, history.length);
+    const targetIdx = Math.min(lastSolverPath.length - 1, movesSinceReset());
     jumpToSolverStep(targetIdx);
   }
 }
