@@ -1716,6 +1716,7 @@ function resizeCanvas() {
       if (typeof drawGameBoard === 'function' && typeof rows !== 'undefined' && rows > 0 && cols > 0) {
         drawGameBoard();
       }
+      if (typeof wakeRender === 'function') wakeRender();
     }
   }
   const slot = document.getElementById('dioramaSlot');
@@ -1733,6 +1734,7 @@ function resizeCanvas() {
       if (typeof renderTitleDiorama === 'function' && typeof currentView !== 'undefined' && currentView === 'title') {
         renderTitleDiorama();
       }
+      if (typeof wakeRender === 'function') wakeRender();
     }
   }
 }
@@ -4071,6 +4073,7 @@ function resetTitleMini() {
   titleMini.cleared = clearedCnt >= PUBLIC_STAGE_COUNT;
   titleMini.allPar = parCnt >= PUBLIC_STAGE_COUNT;
   titleMini.launching = false;
+  wakeRender();
 }
 
 function triggerTitleMiniMove(k) {
@@ -4095,21 +4098,33 @@ function triggerTitleMiniMove(k) {
     titleMini.sx = 1.2;
     titleMini.sy = 0.85;
   }
-
+  wakeRender();
 }
 
 function renderTitleDiorama() {
-  if (currentView !== 'title') return;
+  if (currentView !== 'title') return false;
   const w = titleCanvas.clientWidth || 280;
   const h = titleCanvas.clientHeight || 66;
   tctx.clearRect(0, 0, w, h);
 
+  let active = false;
   titleMini.rx += (titleMini.px - titleMini.rx) * 0.34;
+  if (Math.abs(titleMini.px - titleMini.rx) < 0.002) titleMini.rx = titleMini.px;
+  else active = true;
+
   titleMini.sx += (1 - titleMini.sx) * 0.25;
+  if (Math.abs(1 - titleMini.sx) < 0.002) titleMini.sx = 1;
+  else active = true;
+
   titleMini.sy += (1 - titleMini.sy) * 0.25;
+  if (Math.abs(1 - titleMini.sy) < 0.002) titleMini.sy = 1;
+  else active = true;
+
   ['U', 'D', 'L', 'R'].forEach(k => {
     const target = titleMini.locks[k] ? 1 : 0;
     titleMini.anim[k] += (target - titleMini.anim[k]) * 0.38;
+    if (Math.abs(target - titleMini.anim[k]) < 0.002) titleMini.anim[k] = target;
+    else active = true;
   });
 
   const cCols = 4;
@@ -4204,6 +4219,7 @@ function renderTitleDiorama() {
   tctx.arc(cx - 4 + ex, topCy + ey, 2.1, 0, Math.PI * 2);
   tctx.arc(cx + 4 + ex, topCy + ey, 2.1, 0, Math.PI * 2);
   tctx.fill();
+  return active || titleMini.waves.length > 0;
 }
 
 function buildStatsHTML(clearedCnt, parCnt, denom) {
@@ -4728,11 +4744,13 @@ function switchView(target) {
   if (target === 'title') {
     renderTitleView();
     setTimeout(resizeCanvas, 0);
+    wakeRender();
   } else if (target === 'select') {
     renderSelectView();
   } else if (target === 'game') {
     setTimeout(resizeCanvas, 0);
     updateGameHUD();
+    wakeRender();
   }
 }
 
@@ -4995,6 +5013,7 @@ function loadMapData(map, keepHistory = false) {
     grid.push(r);
   }
   updateGameHUD();
+  wakeRender();
 }
 
 function loadStage(idx) {
@@ -5241,6 +5260,7 @@ function triggerKey(k) {
     }
   }
   updateGameHUD();
+  wakeRender();
 }
 
 // 위치뿐 아니라 상자, 소모된 기믹, 충전을 함께 복원해야 같은 상태로 돌아간다.
@@ -5291,6 +5311,7 @@ function undo() {
   keyLocked = { ...prev.keyLocked };
   playSwitchSound('uiClick', 0.92);
   updateGameHUD();
+  wakeRender();
 }
 
 function rrect(x, y, w, h, r) {
@@ -5353,50 +5374,104 @@ function drawInnerEdgeBar(cx, cy, halfW, halfH, dirKey, s = 1, previewHighlight 
   ctx.restore();
 }
 
+let renderRafId = 0;
+let needsRender = true;
+
+function wakeRender() {
+  needsRender = true;
+  if (window.ReboundOpenGame?.paused || document.hidden) return;
+  if (!renderRafId) {
+    renderRafId = requestAnimationFrame(render);
+  }
+}
+window.ReboundWake = wakeRender;
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) wakeRender();
+});
+
 function render() {
-  if (window.ReboundOpenGame?.paused) {
-    requestAnimationFrame(render);
+  renderRafId = 0;
+  if (window.ReboundOpenGame?.paused || document.hidden) {
+    needsRender = true;
     return;
   }
+  needsRender = false;
   tick++;
 
   if (currentView === 'title') {
-    renderTitleDiorama();
-    requestAnimationFrame(render);
+    if (renderTitleDiorama() || needsRender) {
+      renderRafId = requestAnimationFrame(render);
+    }
     return;
   }
 
   if (currentView !== 'game' || rows === 0 || cols === 0) {
-    requestAnimationFrame(render);
     return;
   }
 
+  let active = false;
   player.rx += (player.x - player.rx) * 0.34;
+  if (Math.abs(player.x - player.rx) < 0.002) player.rx = player.x;
+  else active = true;
+
   player.ry += (player.y - player.ry) * 0.34;
+  if (Math.abs(player.y - player.ry) < 0.002) player.ry = player.y;
+  else active = true;
+
   player.sx += (1 - player.sx) * 0.25;
+  if (Math.abs(1 - player.sx) < 0.002) player.sx = 1;
+  else active = true;
+
   player.sy += (1 - player.sy) * 0.25;
+  if (Math.abs(1 - player.sy) < 0.002) player.sy = 1;
+  else active = true;
+
   player.spinVisual *= 0.72;
+  if (Math.abs(player.spinVisual) < 0.002) player.spinVisual = 0;
+  else active = true;
+
   bumpOffset.x *= 0.68;
+  if (Math.abs(bumpOffset.x) < 0.05) bumpOffset.x = 0;
+  else active = true;
+
   bumpOffset.y *= 0.68;
+  if (Math.abs(bumpOffset.y) < 0.05) bumpOffset.y = 0;
+  else active = true;
 
   turntables.forEach(t => {
     t.angle += (t.targetAngle - t.angle) * 0.28;
+    if (Math.abs(t.targetAngle - t.angle) < 0.002) t.angle = t.targetAngle;
+    else active = true;
   });
 
   ['U', 'D', 'L', 'R'].forEach(k => {
     const target = keyLocked[k] ? 1 : 0;
     plungerAnim[k] += (target - plungerAnim[k]) * 0.38;
+    if (Math.abs(target - plungerAnim[k]) < 0.002) plungerAnim[k] = target;
+    else active = true;
   });
 
   crates.forEach(c => {
     c.rx += (c.x - c.rx) * 0.34;
+    if (Math.abs(c.x - c.rx) < 0.002) c.rx = c.x;
+    else active = true;
+
     c.ry += (c.y - c.ry) * 0.34;
+    if (Math.abs(c.y - c.ry) < 0.002) c.ry = c.y;
+    else active = true;
   });
 
-  if (cleared) clearAnim = Math.min(1, clearAnim + 0.06);
+  if (cleared && clearAnim < 1) {
+    clearAnim = Math.min(1, clearAnim + 0.06);
+    if (clearAnim < 1) active = true;
+  }
 
   drawGameBoard();
-  requestAnimationFrame(render);
+  if (recoilWaves.length > 0 || crumbs.length > 0) active = true;
+
+  if (active || needsRender) {
+    renderRafId = requestAnimationFrame(render);
+  }
 }
 
 function drawGameBoard() {
@@ -6748,7 +6823,7 @@ stageIdx = getResumeStageIdx();
 loadStage(stageIdx);
 renderTitleView();
 resizeCanvas();
-render();
+wakeRender();
 </script>
 <script>
 if (IS_LOCAL) {
