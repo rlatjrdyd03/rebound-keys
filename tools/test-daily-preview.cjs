@@ -1,11 +1,11 @@
-// 로컬 서버(127.0.0.1:8765)가 필요하다. 첫 방문 미리보기의 데일리 기록 격리/복원을 검사한다.
+// 로컬 서버(127.0.0.1:8766)가 필요하다. 첫 방문 미리보기의 데일리 기록 격리/복원을 검사한다.
 const fs=require('fs'),path=require('path'),assert=require('assert/strict');
 const{chromium}=require(process.env.LOCALAPPDATA+'/rebound-video-tools/node_modules/playwright-core');
 (async()=>{const b=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--mute-audio']});try{
  const p=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  const original={bestStreak:7,records:{'2026-11-01':{moves:15,par:15,optimal:true}}};
  await p.addInitScript(data=>localStorage.setItem('rebound_daily_v1',JSON.stringify(data)),original);
- await p.goto('http://127.0.0.1:8765/');
+ await p.goto(process.env.REBOUND_LOCAL_URL || 'http://127.0.0.1:8766/');
  await p.getByRole('button',{name:'첫 방문 미리보기',exact:true}).filter({visible:true}).first().click();
  assert.equal(await p.evaluate(()=>getDailyStats().totalCleared),0);
  await p.locator('#titleDailyBtn').click();
