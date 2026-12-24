@@ -3974,7 +3974,7 @@ function updateChapterTutorial() {
 }
 
 function updateGameHUD() {
-  // 3번 다시 시작한 맵에서만 힌트를 준다. 4수 이하의 첫 맵은 힌트가 곧 정답이라 두지 않는다
+  // HINT_TRIES번 다시 시작한 맵에서 힌트를 준다. 4수 이하의 첫 맵은 힌트가 곧 정답이라 두지 않는다
   document.getElementById('hintBtn').style.display = hintAvailable() ? '' : 'none';
   document.querySelectorAll('.touch-btn').forEach(b => b.classList.toggle('charged', !!keyLocked[b.dataset.dir]));
   updateChapterTutorial();
@@ -6282,8 +6282,8 @@ function pickMoment(from, steps) {
   return best ? { ahead: best, state: steps[best - 1].s } : null;
 }
 
-// 맵마다 이만큼 다시 시작하면 눈 버튼이 나타난다. 한 번 나타나면 계속 보인다.
-const HINT_TRIES = 3;
+// 맵마다 이만큼 다시 시작하면 눈 버튼이 나타난다. 0이면 처음부터 보인다.
+const HINT_TRIES = 0;
 let hintTries = {};
 try { hintTries = JSON.parse(localStorage.getItem('rebound_hint_tries_v1') || '{}') || {}; } catch (_) {}
 let hintAttempt = 0; // 이번 시도에서 둔 수
