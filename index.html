@@ -1444,7 +1444,12 @@
 <style>
 #hintBtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #viewGame .hud-left,#viewGame .hud-counter-slot,#viewGame .hud-right>:not(#hintBtn),#viewGame .touch-pad{transition:opacity .2s}
-#viewGame.hint-view :is(.hud-left,.hud-counter-slot,.hud-right>:not(#hintBtn),.touch-pad){opacity:.25}
+#viewGame.hint-view :is(.hud-left,.hud-counter-slot,.hud-right>:not(#hintBtn),.touch-pad){opacity:.5}
+#hintBtn.calling{box-shadow:0 3px 0 var(--lip-stone),0 0 0 3px var(--charge);animation:hintCall 1.1s ease-in-out 4}
+#hintBtn.calling::after{content:'HINT';position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);padding:4px 7px;border-radius:5px;background:var(--ink);color:var(--bg-board);font-size:11px;font-weight:800;letter-spacing:.6px;line-height:1;pointer-events:none;z-index:5}
+@keyframes hintCall{50%{box-shadow:0 3px 0 var(--lip-stone),0 0 0 3px var(--charge),0 0 0 9px rgba(255,133,82,.35)}}
+@media(prefers-reduced-motion:reduce){#hintBtn.calling{animation:none}}
+#hintBtn[aria-pressed=true]{background:var(--charge);color:#fff}
 #hudStageCode{white-space:nowrap}
 .nudge{animation:nudge .5s linear}
 #hintBtn.busy svg{animation:thinking .7s ease-in-out .25s infinite alternate}
@@ -1585,7 +1590,7 @@
         <button class="util-cap" id="editBtn" aria-label="Stage Editor" style="display:none;">
           <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
         </button>
-        <button class="util-cap" id="hintBtn" aria-label="Hold for hint">
+        <button class="util-cap" id="hintBtn" aria-label="Hint" aria-pressed="false">
           <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
         </button>
         <button class="util-cap" id="undoBtn" aria-label="Undo">
@@ -4833,6 +4838,7 @@ function renderMacropadTray() {
 
 // === 화면 전환 함수 ===
 function switchView(target) {
+  if (hintHeld) closeHint();
   currentView = target;
   document.getElementById('viewTitle').classList.toggle('active', target === 'title');
   document.getElementById('viewSelect').classList.toggle('active', target === 'select');
@@ -5081,7 +5087,7 @@ function loadMapData(map, keepHistory = false) {
   keyLocked = { U: false, D: false, L: false, R: false };
   plungerAnim = { U: 0, D: 0, L: 0, R: 0 };
   recoilWaves = [];
-  if (!keepHistory) { history = []; hintAttempt = 0; }
+  if (!keepHistory) { history = []; hintAttempt = 0; stopHintCall(); }
   cleared = false;
   clearAnim = 0;
   clearParAchieved = false;
@@ -5135,7 +5141,9 @@ function loadStage(idx) {
 }
 
 function resetCurrent() {
-  if (hintHeld || (movesSinceReset() === 0 && !cleared)) return;
+  if (hintHeld) closeHint();
+  if (movesSinceReset() === 0 && !cleared) return;
+  const realTry = !cleared && movesSinceReset() >= 3;
   countHintTry();
   history.push({
     px: player.x,
@@ -5161,6 +5169,7 @@ function resetCurrent() {
   } else {
     loadMapData(getActiveStage().map, true);
   }
+  noteStruggle(realTry ? 'restarts' : null);
 }
 
 function spawnCrumbs(gx, gy) {
@@ -5181,7 +5190,7 @@ function spawnCrumbs(gx, gy) {
 // 실제 플레이의 입력 경계: 규칙 결과를 이력·화면·클리어 기록에 반영한다.
 // 규칙 자체는 stepState에 둔다. 여기만 고치면 탐색기가 다른 게임을 풀게 될 수 있다.
 function triggerKey(k) {
-  if (hintHeld) return;
+  if (hintHeld) closeHint(); // 힌트를 켠 채 움직이면 끄고 원래 자리에서 움직인다
   hintGliding = false;
   if (window.ReboundOpenGame?.paused) return;
   if (cleared) return;
@@ -5374,12 +5383,13 @@ function triggerKey(k) {
     }
   }
   updateGameHUD();
+  noteStruggle();
   wakeRender();
 }
 
 // 위치뿐 아니라 상자, 소모된 기믹, 충전을 함께 복원해야 같은 상태로 돌아간다.
 function undo() {
-  if (hintHeld) return;
+  if (hintHeld) closeHint();
   if (history.length === 0) return;
   cleared = false;
   clearAnim = 0;
@@ -5428,6 +5438,7 @@ function undo() {
   playSwitchSound('uiClick', 0.92);
   if (movesSinceReset() === 0 && hintAttempt >= 3) countHintTry(); // 처음까지 되돌린 것도 다시 시작으로 센다
   updateGameHUD();
+  noteStruggle('undos');
   wakeRender();
 }
 
@@ -6080,7 +6091,7 @@ document.querySelectorAll('.touch-btn').forEach(btn => {
 });
 
 // Undo 버튼 홀드 연속 되감기 + Reset 버튼
-// === 힌트: 누르고 있는 동안, 다음에 꼭 거쳐야 하는 순간의 판 전체를 보여준다 ===
+// === 힌트: 켜 둔 동안, 다음에 꼭 거쳐야 하는 순간의 판 전체를 보여준다 ===
 const HINT_MIN_AHEAD = 3;        // 이보다 가까운 순간은 거의 정답이라 보여주지 않는다
 const HINT_MAX_AHEAD = 14;       // 꼭 지나는 순간이 이보다 멀면, 그 사이의 중요한 순간을 고른다
 const HINT_STATE_LIMIT = 400000; // 이보다 큰 맵은 계산을 멈춘다
@@ -6297,6 +6308,43 @@ function countHintTry() {
 }
 const hintAvailable = () => !editorOpen && (getActiveStage()?.par ?? 99) > 4 && (hintTries[getMapId()] || 0) >= HINT_TRIES;
 
+// 헤매는 게 보이면 눈 버튼이 스스로 눈에 띄어 힌트가 있다는 걸 알린다.
+// 다시 시작 3번, 되돌리기 15번, 또는 최단 수보다 한참 많이 움직인 것이 각각 1이고, 합이 1이 되면 알린다.
+// 그래도 안 누르고 계속 헤매면 한 번만 더 알린다. 힌트를 본 맵과 깬 맵에서는 알리지 않는다.
+const HINT_CALLS = [1, 2.5];
+const struggles = new Map();
+const struggleOf = () => {
+  const id = getMapId();
+  if (!struggles.has(id)) struggles.set(id, { restarts: 0, undos: 0, called: 0, done: false });
+  return struggles.get(id);
+};
+let hintCallTimer = 0;
+function stopHintCall() {
+  clearTimeout(hintCallTimer);
+  document.getElementById('hintBtn').classList.remove('calling');
+}
+async function noteStruggle(what) {
+  if (editorOpen || currentView !== 'game') return;
+  const t = struggleOf();
+  if (cleared) t.done = true;
+  if (t.done) return stopHintCall();
+  if (what) t[what]++;
+  if (!hintAvailable() || hintHeld || t.called >= HINT_CALLS.length) return;
+  const par = getActiveStage().par, over = Math.max(0, movesSinceReset() - par * 1.5);
+  if (t.restarts / 3 + t.undos / 15 + over / Math.max(par, 15) < HINT_CALLS[t.called]) return;
+  t.called++;
+  // 눌러도 보여줄 시점이 없으면 알리지 않는다
+  const job = ++hintJob, keepTarget = hintTarget, id = getMapId();
+  const found = await chooseHint(() => job === hintJob);
+  if (job !== hintJob || id !== getMapId() || cleared) return;
+  hintTarget = keepTarget;
+  if (!found) { t.called--; return; }
+  stopHintCall();
+  void document.getElementById('hintBtn').offsetWidth;
+  document.getElementById('hintBtn').classList.add('calling');
+  hintCallTimer = setTimeout(stopHintCall, 7000);
+}
+
 function nudge(id) {
   const el = document.getElementById(id);
   el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
@@ -6320,6 +6368,7 @@ function showHintBoard(s) {
   crumbs = []; recoilWaves = []; bumpOffset = { x: 0, y: 0 }; pushLean = null;
   hintGliding = true;
   document.getElementById('viewGame').classList.add('hint-view');
+  document.getElementById('hintBtn').setAttribute('aria-pressed', 'true');
   wakeRender();
 }
 
@@ -6340,31 +6389,50 @@ function closeHint(restore = true) {
   }
   hintLive = null;
   document.getElementById('viewGame').classList.remove('hint-view');
+  document.getElementById('hintBtn').setAttribute('aria-pressed', 'false');
   if (restore) wakeRender();
 }
 
 async function openHint() {
   if (hintHeld || cleared || editorOpen || currentView !== 'game' || player.x < 0 || document.getElementById('hintBtn').style.display === 'none') return;
   hintHeld = true;
+  struggleOf().done = true;
+  stopHintCall();
   const job = ++hintJob;
   document.getElementById('hintBtn').classList.add('pressed', 'busy');
   const alive = () => job === hintJob;
   const found = await chooseHint(alive);
   if (job !== hintJob) return;
   document.getElementById('hintBtn').classList.remove('busy');
-  if (found && found.dead) return nudge('undoBtn');
-  if (!found) return nudge('hintBtn');
+  if (!found || found.dead) {
+    closeHint();
+    return nudge(found ? 'undoBtn' : 'hintBtn');
+  }
   showHintBoard(found.state);
 }
 
 {
   const btn = document.getElementById('hintBtn');
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); openHint(); });
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) btn.addEventListener(t, () => closeHint());
+  // 톡 누르면 켜지고 다시 누르면 꺼진다. 길게 누르면 떼는 순간 꺼진다.
+  const HOLD_MS = 350;
+  let pressedAt = 0;
+  const press = () => {
+    if (hintHeld) { pressedAt = 0; closeHint(); return; }
+    pressedAt = performance.now();
+    openHint();
+  };
+  const release = () => {
+    if (pressedAt && performance.now() - pressedAt >= HOLD_MS) closeHint();
+    pressedAt = 0;
+  };
+  btn.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); btn.setPointerCapture(e.pointerId); press(); });
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', () => { pressedAt = 0; closeHint(); });
+  btn.addEventListener('click', e => { if (e.detail === 0) press(); }); // 키보드나 화면 읽기 프로그램으로 누를 때
   btn.addEventListener('contextmenu', e => e.preventDefault());
-  window.addEventListener('blur', () => closeHint());
-  window.addEventListener('keydown', e => { if (e.code === 'KeyH' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) openHint(); });
-  window.addEventListener('keyup', e => { if (e.code === 'KeyH') closeHint(); });
+  window.addEventListener('blur', () => { pressedAt = 0; closeHint(); });
+  window.addEventListener('keydown', e => { if (e.code === 'KeyH' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) press(); });
+  window.addEventListener('keyup', e => { if (e.code === 'KeyH') release(); });
 }
 
 const undoBtnEl = document.getElementById('undoBtn');
