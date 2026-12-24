@@ -2264,17 +2264,6 @@ const STAGES = [
     ]
   },
   {
-    par: 8,
-    score: 21.5,
-    map: [
-      '#######',
-      '#....★#',
-      '#.▤■..#',
-      '#.@...#',
-      '#######'
-    ]
-  },
-  {
     par: 10,
     score: 22,
     map: [
@@ -2294,6 +2283,18 @@ const STAGES = [
       '#...■@#',
       '#★...##',
       '#.##.##',
+      '#######'
+    ]
+  },
+  {
+    par: 14,
+    score: 31,
+    map: [
+      '#######',
+      '#....★#',
+      '#..■▤.#',
+      '#...@.#',
+      '#.#...#',
       '#######'
     ]
   },
@@ -3574,6 +3575,15 @@ const legacyStandardKeys = {
   ],
 };
 
+// 통합 뒤에 바꾼 맵. 예전 맵을 깬 기록은 해금을 유지하는 데만 쓴다(새 맵을 깬 것으로 치지 않는다).
+const replacedStageKeys = {
+  '#######|#....★#|#..■▤.#|#...@.#|#.#...#|#######': '#######|#....★#|#.▤■..#|#.@...#|#######'
+};
+function clearedForUnlock(idx) {
+  const key = stageKey(idx);
+  return isStageCleared(key) || (!firstVisitPreview && completedStages.has(replacedStageKeys[key]));
+}
+
 function isStageUnlocked(idx) {
   const st = STAGES[idx];
   if (!st) return true;
@@ -3581,7 +3591,7 @@ function isStageUnlocked(idx) {
   if (st.requiresStageIdx != null && !isStageCleared(stageKey(st.requiresStageIdx))) return false;
   if (st.requiresAllBefore) {
     for (let s = 0; s < idx; s++) {
-      if (!isStageCleared(stageKey(s))) return false;
+      if (!clearedForUnlock(s)) return false;
     }
   }
   if (st.requiresChapterIdx != null) {
@@ -3590,7 +3600,7 @@ function isStageUnlocked(idx) {
     if (!firstVisitPreview && legacy && legacy.every(key => completedStages.has(key))) return true;
     if (!ch) return false;
     for (let s = ch.start; s < ch.end; s++) {
-      if (!isStageCleared(stageKey(s))) return false;
+      if (!clearedForUnlock(s)) return false;
     }
   }
   return true;
