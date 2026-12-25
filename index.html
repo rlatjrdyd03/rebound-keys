@@ -3192,6 +3192,21 @@ const STAGES = [
   },
   {
     requiresAllBefore: true,
+    par: 138,
+    score: 208.5,
+    map: [
+      '#######',
+      '#★....#',
+      '###..■#',
+      '#.@□..#',
+      '#.....#',
+      '#.□..□#',
+      '#..◐..#',
+      '#######'
+    ]
+  },
+  {
+    requiresAllBefore: true,
     par: 142,
     score: 221.5,
     map: [
@@ -3550,9 +3565,9 @@ const CHAPTER_DEFS = [
   { label: "VI'", start: 85, end: 93 },
   { label: "EX-I", start: 93, end: 101 },
   { label: "EX-II", start: 101, end: 106 },
-  { label: "CHALLENGE", start: 106, end: 109 },
-  { label: "VII", start: 109, end: 117 },
-  { label: "VII'", start: 117, end: 125 }
+  { label: "CHALLENGE", start: 106, end: 110 },
+  { label: "VII", start: 110, end: 118 },
+  { label: "VII'", start: 118, end: 126 }
 ];
 
 const OPP_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
@@ -3638,7 +3653,8 @@ function isStageUnlocked(idx) {
   if (!st) return true;
   if (st.requiresPrevClear && !(idx > 0 && isStageCleared(stageKey(idx - 1)))) return false;
   if (st.requiresStageIdx != null && !isStageCleared(stageKey(st.requiresStageIdx))) return false;
-  if (st.requiresAllBefore) {
+  // 앞에 새 맵이 끼어들어도 이미 깬 맵은 다시 잠그지 않는다
+  if (st.requiresAllBefore && !clearedForUnlock(idx)) {
     for (let s = 0; s < idx; s++) {
       if (!clearedForUnlock(s)) return false;
     }
@@ -3739,7 +3755,7 @@ function saveImported() {
 }
 const saveHash = text => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0; return h; };
 // 코드 안에서 각 맵의 자리. 예전 코드가 계속 통하도록 순서를 바꾸거나 지우지 말고, 새 맵은 맨 뒤에 붙인다.
-const SAVE_ORDER = '181e78 5sxq02 1i4ohiv 1h7f3k3 awlqua yccbb2 vgs7yi 18s7lmj 1d6mv3s hoq2iz 1nv1pyn jymv62 u7vcn3 18uxiyg 14kh34c 1hxuzg6 r7zaq6 1mg97m8 330y4 l3a1e8 1di172r 23kmrg 1clj14b 16fy1k8 ceoank 7bmar 5tejzt 1pvylln 1jn2puo dv3e3w 1kv5zo0 yn79ar 2eijyo 19w1fed u0l69o 1wxl5lp 153h3ys ve8trl 1bqhfh1 br5iqf 9llyn5 12xje26 18av447 1xhm3rg 1qgsze9 yj1l82 3jvwp2 155jeku 1f86vsp 1ah2b8j mst3xx 13komf7 l5umgh 1mscv73 ye7cvm 1hdfwe 1ekq1ep hiosi5 k6rskq k6asmk lyrn1d 1bkrkie 114x6d4 udd10r l7v232 zwg5nd n6yto4 144yxvx h4necd vyqdb4 zpgkuw 12mbxs7 5iq5s3 1luj7d6 ynjy47 26i3xl e87f4j 1gkz8zj 157r55g 5yizkf 1mui9o3 lvqypv gcofsr sgi7h3 mtr15b 1qwy7qj x6v7nd 1t0cghq 1s0bdyp 113xlii 1jl9omc 1ehafcu h30ntk 1n1hn1t vnnlbl 15cldbt htvavo 1y02te7 qog3a0 sun4i7 14zskqo 1yhej0d 164vdqe 1lmrg8x 1b7fdxk 7xiagk vrqmwk 1i2bmyv mh3nug 192flt brw180 a8dsns fgubt0 wp7r08 kjm69y 1xyz4hw eluf0o p1pe79 xq5pfl 3vrnqs md6ztj yubjp5 rh1c4o 18gugq2 1yoe6xb'.split(' ');
+const SAVE_ORDER = '181e78 5sxq02 1i4ohiv 1h7f3k3 awlqua yccbb2 vgs7yi 18s7lmj 1d6mv3s hoq2iz 1nv1pyn jymv62 u7vcn3 18uxiyg 14kh34c 1hxuzg6 r7zaq6 1mg97m8 330y4 l3a1e8 1di172r 23kmrg 1clj14b 16fy1k8 ceoank 7bmar 5tejzt 1pvylln 1jn2puo dv3e3w 1kv5zo0 yn79ar 2eijyo 19w1fed u0l69o 1wxl5lp 153h3ys ve8trl 1bqhfh1 br5iqf 9llyn5 12xje26 18av447 1xhm3rg 1qgsze9 yj1l82 3jvwp2 155jeku 1f86vsp 1ah2b8j mst3xx 13komf7 l5umgh 1mscv73 ye7cvm 1hdfwe 1ekq1ep hiosi5 k6rskq k6asmk lyrn1d 1bkrkie 114x6d4 udd10r l7v232 zwg5nd n6yto4 144yxvx h4necd vyqdb4 zpgkuw 12mbxs7 5iq5s3 1luj7d6 ynjy47 26i3xl e87f4j 1gkz8zj 157r55g 5yizkf 1mui9o3 lvqypv gcofsr sgi7h3 mtr15b 1qwy7qj x6v7nd 1t0cghq 1s0bdyp 113xlii 1jl9omc 1ehafcu h30ntk 1n1hn1t vnnlbl 15cldbt htvavo 1y02te7 qog3a0 sun4i7 14zskqo 1yhej0d 164vdqe 1lmrg8x 1b7fdxk 7xiagk vrqmwk 1i2bmyv mh3nug 192flt brw180 a8dsns fgubt0 wp7r08 kjm69y 1xyz4hw eluf0o p1pe79 xq5pfl 3vrnqs md6ztj yubjp5 rh1c4o 18gugq2 1yoe6xb ua8xat'.split(' ');
 const SAVE_DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const SAVE_MAX = 9999;
 const saveSlots = () => {
