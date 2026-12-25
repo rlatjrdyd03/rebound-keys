@@ -393,7 +393,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
   }
 
   #titleCanvas {
@@ -924,31 +923,26 @@
     max-height: 100%;
   }
 
+  /* 새 규칙 두 줄. 자리를 먼저 차지하고, 남는 공간만큼 판 바로 위로 내려온다(placeTutorial) */
   .chapter-tutorial {
     width: 100%;
-    max-width: 560px;
     box-sizing: border-box;
     flex-shrink: 0;
-    padding: 10px 12px;
-    border-left: 3px solid var(--ink-muted);
-    background: rgba(43, 45, 48, 0.035);
-    border-radius: 0 5px 5px 0;
+    padding: 12px 8px 4px;
+    text-align: center;
+    pointer-events: none;
   }
-  .chapter-tutorial[hidden] { display: none; }
-  .chapter-tutorial strong {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-  }
+  .chapter-tutorial[hidden], .chapter-tutorial strong { display: none; }
+  .chapter-tutorial.done { visibility: hidden; }
   .chapter-tutorial p {
     margin: 0;
     color: var(--ink);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.5;
+    font-size: clamp(15px, 4.8vw, 25px);
+    font-weight: 800;
+    line-height: 1.45;
   }
+  .chapter-tutorial em { font-style: normal; color: #c4501f; }
+  @media (max-height: 520px) { .chapter-tutorial { padding-top: 8px; } .chapter-tutorial p { font-size: 16px; line-height: 1.35; } }
 
   /* 초견 Stage I-01 무언 음각 스텐실 */
   .first-stencil {
@@ -1605,11 +1599,6 @@
       </div>
     </div>
 
-    <aside class="chapter-tutorial" id="chapterTutorial" aria-labelledby="chapterTutorialTitle" hidden>
-      <strong id="chapterTutorialTitle"></strong>
-      <p id="chapterTutorialText"></p>
-    </aside>
-
     <div id="localStepControls" hidden style="text-align:center; padding:8px;">
       <label style="font-size:12px;">탐색 한도
         <select class="ed-btn" id="solverStateLimit">
@@ -1623,6 +1612,11 @@
       <button class="ed-btn" id="localNextStep">다음 최단수</button>
       <span id="localStepStatus" role="status"></span>
     </div>
+    <aside class="chapter-tutorial" id="chapterTutorial" aria-labelledby="chapterTutorialTitle" hidden>
+      <strong id="chapterTutorialTitle"></strong>
+      <p id="chapterTutorialText"></p>
+    </aside>
+
     <div class="stage-area" id="stageArea">
       <canvas id="board" width="720" height="520"></canvas>
     </div>
@@ -1751,6 +1745,7 @@ function resizeCanvas() {
       }
       if (typeof wakeRender === 'function') wakeRender();
     }
+    if (currentView === 'game') placeTutorial();
   }
   const slot = document.getElementById('dioramaSlot');
   if (slot && slot.clientWidth > 0) {
@@ -3955,27 +3950,37 @@ function getTierInfo(score) {
 }
 
 const CHAPTER_TUTORIALS = [
-  { title: 'REBOUND', text: 'Press a direction to move. Press the same direction again to move the opposite way. Even a blocked move toggles its charge.' },
-  { title: 'CRATES · □', text: 'Push a crate into an empty tile. Crates can also block your movement, letting you change a charge without moving.' },
-  { title: 'BREAKABLE TILES · ▤', text: 'Hit a cracked tile to break it. You stay in place, and the pressed direction still changes its charge.' },
-  { title: 'ROTATION · ↻', text: 'Step on a turntable to rotate all four charges clockwise. Each turntable works only once.' },
-  { title: 'RESET · ◇', text: 'Step on a reset tile to clear all four charges once. Moved crates and broken tiles stay changed.' },
-  { title: 'HEAVY CRATES · ■', text: 'Heavy crates move only when pushed by a rebound. Charge a direction, then press it again to push the opposite way.' }
+  { title: 'REBOUND', text: 'Press once to go.<br>Press again to <em>bounce back</em>.' },
+  { title: 'CRATES', text: 'Push crates into empty tiles.<br>Stuck crates <em>act as walls</em>.' },
+  { title: 'BREAKABLE TILES', text: 'Hit a cracked block to <em>break it</em>.<br>You stay where you are.' },
+  { title: 'ROTATION', text: 'Turntables <em>rotate your charges</em>.<br>Each works once.' },
+  { title: 'RESET', text: 'Reset tiles <em>clear your charges</em>.<br>Each works once.' },
+  { title: 'HEAVY CRATES', text: 'Heavy crates only move<br>when you <em>bounce into them</em>.' }
 ];
+const INVERSION_TUTORIAL = { title: 'INVERSION', text: 'Inversion tiles <em>flip your charges</em>.<br>Each works once.' };
 
 function updateChapterTutorial() {
   const el = document.getElementById('chapterTutorial');
   if (!el) return;
   const chapter = CHAPTER_DEFS.slice(0, CHAPTER_TUTORIALS.length).findIndex(ch => ch.start === stageIdx);
   const localInversionIntro = INVERT_CHAP_IDX >= 0 && stageIdx === CHAPTER_DEFS[INVERT_CHAP_IDX].start;
-  const tutorial = !dailyMode && !editorOpen && !cleared ? (chapter >= 0 ? CHAPTER_TUTORIALS[chapter] : localInversionIntro ? { title: 'INVERSION · ◐', text: 'Step on an inversion tile to flip all four charges once. Charged directions become uncharged, and uncharged directions become charged.' } : null) : null;
-  const visibilityChanged = el.hidden !== !tutorial;
+  const tutorial = dailyMode || editorOpen ? null : chapter >= 0 ? CHAPTER_TUTORIALS[chapter] : localInversionIntro ? INVERSION_TUTORIAL : null;
+  const text = document.getElementById('chapterTutorialText');
+  const changed = el.hidden !== !tutorial || (tutorial && el.dataset.title !== tutorial.title);
   el.hidden = !tutorial;
-  if (tutorial) {
-    document.getElementById('chapterTutorialTitle').textContent = tutorial.title;
-    document.getElementById('chapterTutorialText').textContent = tutorial.text;
+  el.classList.toggle('done', cleared); // 깬 뒤에는 자리만 남겨 판이 튀지 않게 한다
+  if (tutorial && changed) {
+    el.dataset.title = document.getElementById('chapterTutorialTitle').textContent = tutorial.title;
+    text.innerHTML = tutorial.text;
   }
-  if (visibilityChanged) requestAnimationFrame(resizeCanvas);
+  if (changed) requestAnimationFrame(resizeCanvas);
+}
+
+function placeTutorial() {
+  const el = document.getElementById('chapterTutorial');
+  if (el.hidden || !rows) return;
+  const boardTop = stageArea.offsetTop + (stageArea.clientHeight - rows * boardTile()) / 2;
+  el.style.transform = `translateY(${Math.max(0, Math.round(boardTop - 22 - el.offsetTop - el.offsetHeight))}px)`;
 }
 
 function updateGameHUD() {
@@ -4199,12 +4204,38 @@ function resetTitleMini() {
   wakeRender();
 }
 
-function triggerTitleMiniMove(k) {
-  if (window.ReboundOpenGame?.paused) return;
+// 타이틀의 작은 판은 보여주기만 한다. → 키가 두 번 눌리며 "가고, 또 누르면 튕겨 온다"를 소리 없이 되풀이한다.
+// 움직임 줄이기에서는 움직이지 않는다.
+const TITLE_DEMO = { FIRST: 1000, REST: 2500, PRESS: [450, 1500], DOWN: 150, END: 2500 };
+let titleDemo = null;      // { t, last, step }
+let titleDemoTimer = 0;
+function armTitleDemo(wait = TITLE_DEMO.FIRST) {
+  stopTitleDemo();
+  titleDemoTimer = setTimeout(() => {
+    if (currentView !== 'title') return;
+    if (hintStill.matches || document.hidden || window.ReboundOpenGame?.paused) return armTitleDemo();
+    titleDemo = { t: 0, last: performance.now(), step: 0 };
+    wakeRender();
+  }, wait);
+}
+function stopTitleDemo() {
+  clearTimeout(titleDemoTimer);
+  titleDemo = null;
+}
+function stepTitleDemo() {
+  if (!titleDemo) return;
+  if (hintStill.matches) { resetTitleMini(); syncTitleFocus(); return armTitleDemo(); }
+  const now = performance.now();
+  titleDemo.t += Math.min(50, now - titleDemo.last); // 창이 가려졌다 돌아와도 건너뛰지 않는다
+  titleDemo.last = now;
+  // 키가 내려간 다음에 움직인다
+  if (titleDemo.step < 2 && titleDemo.t >= TITLE_DEMO.PRESS[titleDemo.step] + 50) { titleDemo.step++; moveTitleMini('R'); }
+  if (titleDemo.t >= TITLE_DEMO.END) { syncTitleFocus(); armTitleDemo(TITLE_DEMO.REST); }
+}
 
-  const sMap = buildStaticMap(titleMini.map);
+function moveTitleMini(k) {
   const prevX = titleMini.px;
-  const res = stepState(titleMini.px, 1, [], [], [], [], titleMini.locks, k, sMap);
+  const res = stepState(titleMini.px, 1, [], [], [], [], titleMini.locks, k, buildStaticMap(titleMini.map));
   titleMini.locks = res.locks;
   titleMini.px = res.px;
   titleMini.lookX = res.dx;
@@ -4212,16 +4243,8 @@ function triggerTitleMiniMove(k) {
   if (res.wasLocked) {
     titleMini.waves.push({ gx: prevX + 0.5 + DIRS[k].dx * 0.42, nx: DIRS[k].dx, life: 1.0 });
   }
-  if (res.blocked) {
-    playSwitchSound('thud');
-    titleMini.sx = 0.8;
-    titleMini.sy = 1.16;
-  } else {
-    playSwitchSound(res.wasLocked ? 'rebound' : 'latch');
-    titleMini.sx = 1.2;
-    titleMini.sy = 0.85;
-  }
-  wakeRender();
+  titleMini.sx = 1.2;
+  titleMini.sy = 0.85;
 }
 
 function renderTitleDiorama() {
@@ -4229,8 +4252,9 @@ function renderTitleDiorama() {
   const w = titleCanvas.clientWidth || 280;
   const h = titleCanvas.clientHeight || 66;
   tctx.clearRect(0, 0, w, h);
+  stepTitleDemo();
 
-  let active = false;
+  let active = !!titleDemo;
   titleMini.rx += (titleMini.px - titleMini.rx) * 0.34;
   if (Math.abs(titleMini.px - titleMini.rx) < 0.002) titleMini.rx = titleMini.px;
   else active = true;
@@ -4321,6 +4345,26 @@ function renderTitleDiorama() {
     tctx.arc(cx + (titleMini.lookX * 2.6 + e * 5.5) * u, cy + (titleMini.lookY * 2.2 - 0.5) * u, 3.4 * u, 0, Math.PI * 2);
     tctx.fill();
   }
+  // 저절로 튕기는 동안만 보이는 → 키
+  if (titleDemo) {
+    const t = titleDemo.t, down = TITLE_DEMO.PRESS.some(p => t >= p && t < p + TITLE_DEMO.DOWN) ? 3 : 0;
+    const kw = 32, room = (w - cCols * tile) / 2, ks = Math.min(1, (room - 4) / kw); // 좁은 폰에서는 벽을 덮지 않게 줄인다
+    const kx = 0, ky = down - 17;
+    tctx.save();
+    tctx.translate(ox + cCols * tile + Math.min(12, room - kw * ks), oy + tile / 2);
+    tctx.scale(ks, ks);
+    tctx.globalAlpha = Math.min(1, t / 160, (TITLE_DEMO.END - t) / 200);
+    tctx.fillStyle = '#c6bba2'; rr(kx, ky + 4 - down, kw, 30, 5); tctx.fill();
+    tctx.fillStyle = '#e9dfca'; rr(kx, ky, kw, 30, 5); tctx.fill();
+    tctx.strokeStyle = '#24272b'; tctx.lineWidth = 2.4; tctx.lineCap = tctx.lineJoin = 'round';
+    tctx.beginPath(); tctx.moveTo(kx + 9, ky + 15); tctx.lineTo(kx + 22, ky + 15); tctx.moveTo(kx + 17, ky + 10); tctx.lineTo(kx + 22, ky + 15); tctx.lineTo(kx + 17, ky + 20); tctx.stroke();
+    if (titleMini.anim.R > 0.05) {
+      const len = 7 * titleMini.anim.R;
+      tctx.strokeStyle = '#ff8552'; tctx.lineWidth = 3;
+      tctx.beginPath(); tctx.moveTo(kx + kw - 3, ky + 15 - len); tctx.lineTo(kx + kw - 3, ky + 15 + len); tctx.stroke();
+    }
+    tctx.restore();
+  }
   return active || titleMini.waves.length > 0;
 }
 
@@ -4385,6 +4429,7 @@ function renderTitleView() {
 
   titleFocusIdx = 0;
   syncTitleFocus();
+  armTitleDemo();
 
   if (IS_LOCAL) {
     titleEditBtn.style.display = 'inline-flex';
@@ -4839,6 +4884,7 @@ function renderMacropadTray() {
 // === 화면 전환 함수 ===
 function switchView(target) {
   if (hintHeld) closeHint();
+  stopTitleDemo();
   currentView = target;
   document.getElementById('viewTitle').classList.toggle('active', target === 'title');
   document.getElementById('viewSelect').classList.toggle('active', target === 'select');
@@ -5141,7 +5187,7 @@ function loadStage(idx) {
 }
 
 function resetCurrent() {
-  if (hintHeld) closeHint();
+  if (dismissHint()) return;
   if (movesSinceReset() === 0 && !cleared) return;
   const realTry = !cleared && movesSinceReset() >= 3;
   countHintTry();
@@ -5190,7 +5236,7 @@ function spawnCrumbs(gx, gy) {
 // 실제 플레이의 입력 경계: 규칙 결과를 이력·화면·클리어 기록에 반영한다.
 // 규칙 자체는 stepState에 둔다. 여기만 고치면 탐색기가 다른 게임을 풀게 될 수 있다.
 function triggerKey(k) {
-  if (hintHeld) closeHint(); // 힌트를 켠 채 움직이면 끄고 원래 자리에서 움직인다
+  if (dismissHint()) return;
   hintGliding = false;
   if (window.ReboundOpenGame?.paused) return;
   if (cleared) return;
@@ -5389,7 +5435,7 @@ function triggerKey(k) {
 
 // 위치뿐 아니라 상자, 소모된 기믹, 충전을 함께 복원해야 같은 상태로 돌아간다.
 function undo() {
-  if (hintHeld) closeHint();
+  if (dismissHint()) return;
   if (history.length === 0) return;
   cleared = false;
   clearAnim = 0;
@@ -5616,6 +5662,20 @@ const WALL_GAP = 1;  // 벽 블록과 칸 경계 사이의 틈(칸을 50으로 �
 let fxActive = false;   // 그린 뒤에도 움직일 것이 남았는지
 let pushLean = null;    // 미는 동안 상자에 붙어 보이게 하는 값
 let blinking = false;
+let goalGlance = null;  // 1수 남았을 때 힌트 대신 골인을 쳐다보는 눈짓
+
+// 두 번 힐끗 보고 돌아온다. 그 사이 움직이거나 되돌리면 바로 멈춘다. 0이면 평소 눈, 1이면 골인 쪽
+const GLANCE_KEYS = [[0, 0], [120, 1], [420, 1], [540, 0.15], [660, 1], [1400, 1], [1560, 0]];
+function glanceAmount() {
+  const g = goalGlance;
+  if (!g) return 0;
+  const t = performance.now() - g.start, i = GLANCE_KEYS.findIndex(k => k[0] > t);
+  if (i < 0 || cleared || g.who !== player || g.at !== history.length) { goalGlance = null; return 0; }
+  fxActive = true;
+  if (hintStill.matches) return 1;
+  const [t0, a] = GLANCE_KEYS[Math.max(0, i - 1)], [t1, b] = GLANCE_KEYS[i], p = Math.min(1, Math.max(0, (t - t0) / (t1 - t0)));
+  return a + (b - a) * p * p * (3 - 2 * p);
+}
 
 function softRect(x, y, w, h, r) {
   r = Math.max(0, Math.min(r, w / 2, h / 2));
@@ -5657,10 +5717,12 @@ function drawBlock(x, y, w, h, side, r, tones) {
   ctx.fill();
 }
 
+const boardTile = () => Math.min(Math.floor((viewW - 16) / cols), Math.floor((viewH - 16) / rows), 82);
+
 function drawGameBoard() {
   ctx.clearRect(0, 0, viewW, viewH);
   fxActive = false;
-  const tile = Math.min(Math.floor((viewW - 16) / cols), Math.floor((viewH - 16) / rows), 82);
+  const tile = boardTile();
   const u = tile / 50;
   const ox = Math.floor((viewW - cols * tile) / 2);
   const oy = Math.floor((viewH - rows * tile) / 2);
@@ -5820,13 +5882,14 @@ function drawGameBoard() {
     ctx.restore();
   }
   const effort = Math.max(Math.abs(player.sx - 1), Math.abs(player.sy - 1));
-  const lx = cx + player.lookX * 2.6, ly = cy + player.lookY * 2.2 - 0.5;
+  const glance = glanceAmount(), toGoal = (look, near, d) => look * near * (1 - glance) + d * 7.5 * glance;
+  const lx = cx + toGoal(player.lookX, 2.6, goal.x - player.x), ly = cy + toGoal(player.lookY, 2.2, goal.y - player.y) - 0.5;
   ctx.fillStyle = ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
   for (const e of [-1, 1]) {
     const x = lx + e * 5.5;
     ctx.beginPath();
     if (cleared) { ctx.moveTo(x - 3.6, ly + 1.4); ctx.quadraticCurveTo(x, ly - 5, x + 3.6, ly + 1.4); ctx.stroke(); }
-    else if (blinking || effort > 0.15) { const q = effort > 0.15 ? e * 0.8 : 0; ctx.moveTo(x - 3.2, ly + q); ctx.lineTo(x + 3.2, ly - q); ctx.stroke(); }
+    else if ((blinking && !glance) || effort > 0.15) { const q = effort > 0.15 ? e * 0.8 : 0; ctx.moveTo(x - 3.2, ly + q); ctx.lineTo(x + 3.2, ly - q); ctx.stroke(); }
     else { ctx.arc(x, ly, 3.4, 0, Math.PI * 2); ctx.fill(); }
   }
   ctx.restore();
@@ -5849,6 +5912,7 @@ let rapidUndoInterval = null;
 
 function startRapidUndo() {
   stopRapidUndo();
+  if (dismissHint()) return; // 누르고 있어도 이어서 되돌리지 않는다
   undo();
   rapidUndoTimeout = setTimeout(() => {
     rapidUndoInterval = setInterval(() => {
@@ -5884,10 +5948,6 @@ window.addEventListener('keydown', e => {
 
   // 1) 시작화면 키보드 조작
   if (currentView === 'title') {
-    if (['ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD'].includes(e.code)) {
-      triggerTitleMiniMove(e.code === 'ArrowLeft' || e.code === 'KeyA' ? 'L' : 'R');
-      return;
-    }
     const { clearedCnt } = getPublicProgress();
     if (e.code === 'KeyS' && clearedCnt === 0) {
       playSwitchSound('uiClick');
@@ -5896,11 +5956,7 @@ window.addEventListener('keydown', e => {
     }
     if (clearedCnt === 0) {
       if (e.code === 'Enter' || e.code === 'Space') {
-        enterGameAtStage(0); // 좌측 장전 반동으로 우측 ★ 골인
-      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
-        triggerTitleMiniMove('R');
-      } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
-        triggerTitleMiniMove('L');
+        enterGameAtStage(0);
       }
     } else {
       if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'ArrowDown' || e.code === 'KeyS') {
@@ -6020,18 +6076,6 @@ document.querySelectorAll('.letter-cap').forEach(cap => {
   };
 });
 
-const dioramaEl = document.getElementById('dioramaSlot');
-let dioPtr = null;
-dioramaEl.addEventListener('pointerdown', e => {
-  dioPtr = { x: e.clientX, y: e.clientY };
-});
-dioramaEl.addEventListener('pointerup', e => {
-  if (!dioPtr) return;
-  const dx = e.clientX - dioPtr.x;
-  dioPtr = null;
-  triggerTitleMiniMove(dx > 16 ? 'R' : 'L');
-});
-
 document.getElementById('continueBtn').onclick = () => {
   playSwitchSound('uiClick');
   enterGameAtStage(getPublicProgress().clearedCnt === 0 ? 0 : getResumeStageIdx());
@@ -6092,7 +6136,7 @@ document.querySelectorAll('.touch-btn').forEach(btn => {
 
 // Undo 버튼 홀드 연속 되감기 + Reset 버튼
 // === 힌트: 켜 둔 동안, 다음에 꼭 거쳐야 하는 순간의 판 전체를 보여준다 ===
-const HINT_MIN_AHEAD = 3;        // 이보다 가까운 순간은 거의 정답이라 보여주지 않는다
+const HINT_MIN_AHEAD = 3;        // 이보다 가까운 순간은 거의 정답이라, 끝이 가까워 다른 게 없을 때만 보여준다
 const HINT_MAX_AHEAD = 14;       // 꼭 지나는 순간이 이보다 멀면, 그 사이의 중요한 순간을 고른다
 const HINT_STATE_LIMIT = 400000; // 이보다 큰 맵은 계산을 멈춘다
 let hintLive = null;             // 힌트를 보는 동안 실제 판을 맡아 두는 곳
@@ -6156,10 +6200,10 @@ async function findHint(from, alive, limit = HINT_STATE_LIMIT, skipMust = false)
   const stack = [from];
   let far = 0;
   const scenes = [];
-  for (let at = 0; at < path.length && !skipMust; at++) {
+  search: for (let at = 0; at < path.length && !skipMust; at++) {
     for (let n = 0; stack.length; n++) {
       if (!(n & 63) && !(await rest())) return undefined;
-      if (visited.size > limit) { hintCache.set(cacheKey, null); return null; }
+      if (visited.size > limit) break search; // 너무 넓으면 여기까지 찾은 것과 최단 풀이로 고른다
       const s = stack.pop();
       for (const k of 'UDLR') {
         const t = hintStep(s, k), tk = atGoal(t) ? 'goal' : hintKey(t);
@@ -6247,7 +6291,6 @@ async function chooseHint(alive) {
   }
   const keep = (state, must, ahead) => { hintTarget = { id, state, must, ahead, sig: hintSig(state), at: history.length }; return { state }; };
   const later = tableNext();
-  if (later && !later.length) return null; // 마지막 순간까지 지났다
   if (later) for (const c of later) {
     const d = await movesTo(now, c.state, alive, 24, 120000);
     if (!alive()) return undefined;
@@ -6259,11 +6302,12 @@ async function chooseHint(alive) {
   if (!found || found.dead) return found;
   const must = found.scenes.find(c => c.ahead >= HINT_MIN_AHEAD);
   if (must && (must.ahead <= HINT_MAX_AHEAD || !found.pick)) return keep(must.state, true, must.ahead);
-  return found.pick ? keep(found.pick.state, false, found.pick.ahead) : null;
+  if (found.pick) return keep(found.pick.state, false, found.pick.ahead);
+  return found.left === 1 ? { lastMove: true } : null;
 }
 
 // 꼭 지나는 순간이 가까이 없을 때: 풀이에서 준비가 막 끝난 순간을 고른다
-function momentScores(from, steps) {
+function momentScores(from, steps, min, max) {
   const all = [from, ...steps.map(c => c.s)];
   const count = s => +s.locks.U + +s.locks.D + +s.locks.L + +s.locks.R;
   const pads = s => s.rts.length + s.rsts.length + s.invs.length + s.phs.length;
@@ -6273,7 +6317,7 @@ function momentScores(from, steps) {
   const spots = s => s.crs.map(c => c.join()).sort().join(';');
   const lastSpots = spots(all[all.length - 1]);
   return all.map((s, i) => {
-    if (i < HINT_MIN_AHEAD || i > all.length - 3) return -1;
+    if (i < min || i > max) return -1;
     const before = all[i - 1], after = all[i + 1];
     let v = 3 * steps[i - 1].share + Math.min(2, count(s)) * 0.6;
     if (pads(after) < pads(s)) v += 3;
@@ -6287,9 +6331,12 @@ function momentScores(from, steps) {
   });
 }
 function pickMoment(from, steps) {
-  const v = momentScores(from, steps);
+  // 클리어 두 수 전까지만 고른다. 4수 이하로 남았으면 더 가까운 순간도 보고, 2수 남았으면 바로 다음 순간을 보여준다.
+  const left = steps.length, min = left > 4 ? HINT_MIN_AHEAD : 1;
+  const max = Math.min(HINT_MAX_AHEAD, left === 2 ? 1 : left - 2);
+  const v = momentScores(from, steps, min, max);
   let best = 0;
-  for (let i = HINT_MIN_AHEAD; i <= Math.min(HINT_MAX_AHEAD, v.length - 1); i++) if (v[i] > (best ? v[best] : 0)) best = i;
+  for (let i = min; i <= max; i++) if (v[i] > (best ? v[best] : 0)) best = i;
   return best ? { ahead: best, state: steps[best - 1].s } : null;
 }
 
@@ -6393,6 +6440,15 @@ function closeHint(restore = true) {
   if (restore) wakeRender();
 }
 
+// 힌트가 보이는 동안 판을 바꾸는 입력(이동, 되돌리기, 다시 시작)은 첫 번째에 힌트만 끈다. 돌아온 자리를 보고 다음 입력부터 실행한다.
+// 아직 계산 중이라 보이는 게 없으면 계산만 멈추고 입력은 그대로 실행한다
+function dismissHint() {
+  if (!hintHeld) return false;
+  const showing = !!hintLive;
+  closeHint();
+  return showing;
+}
+
 async function openHint() {
   if (hintHeld || cleared || editorOpen || currentView !== 'game' || player.x < 0 || document.getElementById('hintBtn').style.display === 'none') return;
   hintHeld = true;
@@ -6407,6 +6463,11 @@ async function openHint() {
   if (!found || found.dead) {
     closeHint();
     return nudge(found ? 'undoBtn' : 'hintBtn');
+  }
+  if (found.lastMove) {
+    closeHint();
+    goalGlance = { who: player, at: history.length, start: performance.now() };
+    return wakeRender();
   }
   showHintBoard(found.state);
 }
