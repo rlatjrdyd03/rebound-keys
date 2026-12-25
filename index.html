@@ -1440,6 +1440,21 @@
 canvas#board{transition:transform .22s cubic-bezier(.2,.7,.3,1)}
 #hintSide{position:absolute;box-sizing:border-box;border:3px solid #d9cdb4;border-radius:12px;background:#fffaf0;overflow:hidden;pointer-events:none;display:flex;align-items:center;justify-content:center;transition:opacity .15s;animation:hintIn .18s ease-out}
 #hintSide[hidden]{display:none}
+.save-code-link{margin-left:auto;padding:8px 4px;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.04em;color:var(--ink-soft);background:none}
+.save-code-link:hover{color:var(--ink)}
+.save-code{--save-mono:ui-monospace,Consolas,monospace;margin:auto;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box;padding:18px;border:0;border-radius:12px;background:#f5ecda;color:var(--ink);box-shadow:0 5px 0 var(--lip-stone)}
+.save-code::backdrop{background:rgba(35,38,45,.45)}
+.save-code-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.save-code h2{margin:0;font-size:18px}
+.save-code label{display:block;margin:0 0 6px;font-size:13px;color:#5a554a}
+.save-code textarea{display:block;width:100%;box-sizing:border-box;resize:none;padding:9px;border:1px solid var(--lip-stone);border-radius:6px;background:#fffaf0;color:var(--ink);font:16px/1.35 var(--save-mono);word-break:break-all}
+.save-code-go{height:36px;padding:0 18px;margin:9px 0 18px;border-radius:6px;background:var(--cap-dark);color:#fffaf0;font:700 12px ui-monospace,Consolas,monospace;letter-spacing:.04em;box-shadow:0 3px 0 var(--lip-dark)}
+.save-code-go:hover:not(:disabled){filter:brightness(1.18)}
+.save-code-go:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--lip-dark)}
+.save-code-go:focus-visible,.save-code textarea:focus-visible,.save-code-link:focus-visible{outline:2px solid var(--charge);outline-offset:2px}
+.save-code-go:disabled{opacity:.4;cursor:default}
+.save-code p{min-height:20px;margin:-6px 0 0;font-size:13px;font-weight:600}
+.save-code p.bad{color:#b83a26}
 #hintSide canvas{flex:none}
 #hintSide.best{border-color:#e0a11b;box-shadow:0 0 0 2px #e0a11b}
 #hintSide.lost{opacity:.35}
@@ -1561,8 +1576,23 @@ canvas#board{transition:transform .22s cubic-bezier(.2,.7,.3,1)}
         <button class="keycap keycap-dark compact-cap" id="selectLabBtn" style="display:none;height:28px;padding:0 10px;font-size:11px;">LAB</button>
         <button class="keycap keycap-dark compact-cap" id="selectEditBtn" style="height:28px;padding:0 10px;font-size:11px;">EDIT</button>
       </div>
+      <button class="save-code-link" id="saveCodeBtn" aria-haspopup="dialog">SAVE CODE</button>
     </div>
   </section>
+
+  <dialog class="save-code" id="saveCodeDialog" aria-labelledby="saveCodeTitle">
+    <div class="save-code-head">
+      <h2 id="saveCodeTitle">Save code</h2>
+      <button class="util-cap" id="saveCodeClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <label for="saveCodeOut">Your progress. Copy it to another device.</label>
+    <textarea id="saveCodeOut" readonly rows="4" spellcheck="false"></textarea>
+    <button class="save-code-go" id="saveCodeCopy">COPY</button>
+    <label for="saveCodeIn">Paste a code to add its progress here.</label>
+    <textarea id="saveCodeIn" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" placeholder="RB1..."></textarea>
+    <button class="save-code-go" id="saveCodeLoad">LOAD</button>
+    <p id="saveCodeStatus" role="status"></p>
+  </dialog>
 
   <!-- ==================== 3. 인게임 (VIEW: GAME) ==================== -->
   <section class="view" id="viewGame" aria-label="Game Board">
@@ -3684,6 +3714,91 @@ function saveProgress() {
   window.ReboundOpenGame?.syncProgress();
 }
 
+// === 기록 코드 ===
+// 깬 기록을 글자로 바꿔 다른 기기로 옮긴다. 순위에는 이 기기에서 직접 깬 것만 올리도록, 코드로 얻은 기록을 따로 적어 둔다.
+let importedClears = new Set(), importedPar = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem('rebound_imported_v1') || '{}') || {};
+  if (Array.isArray(saved.clears)) importedClears = new Set(saved.clears);
+  if (Array.isArray(saved.par)) importedPar = new Set(saved.par);
+} catch (_) {}
+function saveImported() {
+  try { localStorage.setItem('rebound_imported_v1', JSON.stringify({ clears: [...importedClears], par: [...importedPar] })); } catch (_) {}
+}
+const saveHash = text => { let h = 0x811c9dc5; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0; return h; };
+// 코드 안에서 각 맵의 자리. 예전 코드가 계속 통하도록 순서를 바꾸거나 지우지 말고, 새 맵은 맨 뒤에 붙인다.
+const SAVE_ORDER = '181e78 5sxq02 1i4ohiv 1h7f3k3 awlqua yccbb2 vgs7yi 18s7lmj 1d6mv3s hoq2iz 1nv1pyn jymv62 u7vcn3 18uxiyg 14kh34c 1hxuzg6 r7zaq6 1mg97m8 330y4 l3a1e8 1di172r 23kmrg 1clj14b 16fy1k8 ceoank 7bmar 5tejzt 1pvylln 1jn2puo dv3e3w 1kv5zo0 yn79ar 2eijyo 19w1fed u0l69o 1wxl5lp 153h3ys ve8trl 1bqhfh1 br5iqf 9llyn5 12xje26 18av447 1xhm3rg 1qgsze9 yj1l82 3jvwp2 155jeku 1f86vsp 1ah2b8j mst3xx 13komf7 l5umgh 1mscv73 ye7cvm 1hdfwe 1ekq1ep hiosi5 k6rskq k6asmk lyrn1d 1bkrkie 114x6d4 udd10r l7v232 zwg5nd n6yto4 144yxvx h4necd vyqdb4 zpgkuw 12mbxs7 5iq5s3 1luj7d6 ynjy47 26i3xl e87f4j 1gkz8zj 157r55g 5yizkf 1mui9o3 lvqypv gcofsr sgi7h3 mtr15b 1qwy7qj x6v7nd 1t0cghq 1s0bdyp 113xlii 1jl9omc 1ehafcu h30ntk 1n1hn1t vnnlbl 15cldbt htvavo 1y02te7 qog3a0 sun4i7 14zskqo 1yhej0d 164vdqe 1lmrg8x 1b7fdxk 7xiagk vrqmwk 1i2bmyv mh3nug 192flt brw180 a8dsns fgubt0 wp7r08 kjm69y 1xyz4hw eluf0o p1pe79 xq5pfl 3vrnqs md6ztj yubjp5 rh1c4o 18gugq2 1yoe6xb'.split(' ');
+const SAVE_DIGITS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const SAVE_MAX = 9999;
+const saveSlots = () => {
+  const byHash = new Map();
+  for (let i = 0; i < PUBLIC_STAGE_COUNT; i++) byHash.set(saveHash(stageKey(i)).toString(36), i);
+  return SAVE_ORDER.map(hash => byHash.get(hash) ?? -1);
+};
+// 예전 맵을 깨서 열린 해금도 함께 옮긴다
+const legacyGroups = () => [...Object.values(legacyStandardKeys), ...Object.values(replacedStageKeys).map(key => [key])];
+
+function encodeProgress() {
+  const bytes = [];
+  legacyGroups().forEach((keys, i) => { if (keys.every(k => completedStages.has(k))) bytes[0] |= 1 << i; });
+  bytes[0] |= 0;
+  // 맵마다 0: 안 깸, 1: 깼지만 수를 모름, 그 밖에는 최고 기록 + 2. 128부터는 두 바이트로 쓴다
+  const values = saveSlots().map(i => {
+    const key = i < 0 ? '' : stageKey(i);
+    if (!completedStages.has(key)) return 0;
+    return Number.isInteger(bestMoves[key]) ? Math.min(bestMoves[key], SAVE_MAX) + 2 : 1;
+  });
+  while (values.length && !values[values.length - 1]) values.pop();
+  if (!values.length && !bytes[0]) return '';
+  for (const v of values) v < 128 ? bytes.push(v) : bytes.push(128 | v & 127, v >> 7);
+  const sum = saveHash(String.fromCharCode(...bytes));
+  bytes.push(sum & 255, sum >> 8 & 255, sum >> 16 & 255);
+  let n = 1n, text = '';
+  for (const b of bytes) n = n << 8n | BigInt(b);
+  for (; n; n /= 62n) text = SAVE_DIGITS[Number(n % 62n)] + text;
+  return 'RB1' + text;
+}
+// 코드를 읽는다. 조금이라도 이상하면 null이고, 이때는 아무 기록도 바꾸지 않는다
+function decodeProgress(input) {
+  const raw = String(input).slice(0, 4000);
+  for (const text of [raw, raw.replace(/[\s\u200b-\u200d\u2060\ufeff]/g, '')]) {
+    const digits = /RB1([0-9A-Za-z]{4,600})/.exec(text)?.[1];
+    if (!digits) continue;
+    let n = 0n;
+    for (const c of digits) n = n * 62n + BigInt(SAVE_DIGITS.indexOf(c));
+    const bytes = [];
+    for (; n > 1n; n >>= 8n) bytes.unshift(Number(n & 255n));
+    if (n !== 1n || bytes.length < 4) continue;
+    const [a, b, c] = bytes.splice(-3), sum = saveHash(String.fromCharCode(...bytes));
+    if (a !== (sum & 255) || b !== (sum >> 8 & 255) || c !== (sum >> 16 & 255)) continue;
+    const values = [];
+    for (let i = 1; i < bytes.length; i++) values.push(bytes[i] < 128 ? bytes[i] : bytes[i] & 127 | (bytes[++i] ?? 255) << 7);
+    if (values.length > 2000 || values.some(v => v > SAVE_MAX + 2)) continue;
+    return { legacy: bytes[0], values };
+  }
+  return null;
+}
+// 기록을 합친다. 이 기기의 기록은 지우지 않고 더 좋은 쪽만 남긴다
+function mergeProgress(data) {
+  let added = 0, improved = 0;
+  saveSlots().forEach((i, slot) => {
+    const v = data.values[slot];
+    if (i < 0 || !v) return;
+    const key = stageKey(i), par = STAGES[i].par, had = completedStages.has(key);
+    if (!had) { completedStages.add(key); importedClears.add(key); added++; }
+    if (v < 2) return;
+    const best = Number.isInteger(par) ? Math.max(v - 2, par) : v - 2;
+    if (bestMoves[key] != null && bestMoves[key] <= best) return;
+    bestMoves[key] = best;
+    if (had) improved++;
+    if (Number.isInteger(par) && best <= par && !parStages.has(key)) { parStages.add(key); importedPar.add(key); }
+  });
+  legacyGroups().forEach((keys, i) => { if (data.legacy >> i & 1) keys.forEach(k => completedStages.add(k)); });
+  saveImported(); // 순위로 보내기 전에 먼저 적는다
+  saveProgress();
+  return { added, improved };
+}
+
 // 외부 리더보드에 전달할 집계. 표시용 미리보기 수치가 아닌 실제 저장 기록을 사용한다.
 function getPublicProgress() {
   let clearedCnt = 0;
@@ -5413,6 +5528,8 @@ function triggerKey(k) {
         if (bestMoves[key] == null || movesUsed < bestMoves[key]) {
           bestMoves[key] = movesUsed;
         }
+        // 코드로 얻은 기록도 여기서 직접 깨면 순위에 올린다
+        if (importedClears.delete(key) | (par != null && movesUsed <= par && importedPar.delete(key))) saveImported();
         if (par != null && movesUsed <= par) {
           parStages.add(key);
           clearParAchieved = true;
@@ -5937,8 +6054,50 @@ window.addEventListener('keyup', e => {
   if (e.code === 'KeyZ' || e.code === 'Backspace') stopRapidUndo();
 });
 
+{
+  const $ = id => document.getElementById(id), dialog = $('saveCodeDialog');
+  const say = (text, bad = false) => { $('saveCodeStatus').textContent = text; $('saveCodeStatus').classList.toggle('bad', bad); };
+  const refresh = () => {
+    const code = encodeProgress();
+    $('saveCodeOut').value = code || 'Clear a stage first.';
+    $('saveCodeCopy').disabled = !code;
+  };
+  $('saveCodeBtn').onclick = () => {
+    if (firstVisitPreview) return;
+    playSwitchSound('uiClick');
+    $('saveCodeIn').value = '';
+    say(''); refresh();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
+  $('saveCodeClose').onclick = () => dialog.close();
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  $('saveCodeCopy').onclick = async () => {
+    const out = $('saveCodeOut');
+    let ok = false;
+    try { await navigator.clipboard.writeText(out.value); ok = true; } catch (_) {
+      // 다른 사이트 안에 끼워진 화면에서는 위 방법이 막힐 수 있다
+      out.focus(); out.select();
+      try { ok = document.execCommand('copy'); } catch (_) {}
+    }
+    say(ok ? 'Copied.' : 'Select the code and copy it.', !ok);
+  };
+  $('saveCodeLoad').onclick = () => {
+    if (!$('saveCodeIn').value.trim()) return say('Paste a code first.', true);
+    const data = decodeProgress($('saveCodeIn').value);
+    if (!data) return say('That code does not work. Make sure you copied all of it.', true);
+    const { added, improved } = mergeProgress(data), count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const done = [added && `Added ${count(added, 'stage')}.`, improved && `Improved ${count(improved, 'record')}.`].filter(Boolean).join(' ');
+    say(done || 'You already have all of this progress.');
+    $('saveCodeIn').value = '';
+    refresh();
+    renderSelectView();
+  };
+}
+
 window.addEventListener('keydown', e => {
   if (window.ReboundOpenGame?.paused) return;
+  if (document.getElementById('saveCodeDialog').open) return;
   if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) {
     return;
   }
@@ -7579,9 +7738,9 @@ window.ReboundOpenGame?.connect({
     const keys = new Map(STAGES.slice(0, PUBLIC_STAGE_COUNT).map(stage => [stage.map.join('|'), stage.par]));
     let cleared = 0, optimal = 0;
     for (const [key, par] of keys) {
-      if (!completedStages.has(key)) continue;
+      if (!completedStages.has(key) || importedClears.has(key)) continue; // 코드로 얻은 기록은 빼고 센다
       cleared++;
-      if (parStages.has(key) && Number.isInteger(bestMoves[key]) && bestMoves[key] >= 0 && bestMoves[key] <= par) optimal++;
+      if (!importedPar.has(key) && parStages.has(key) && Number.isInteger(bestMoves[key]) && bestMoves[key] >= 0 && bestMoves[key] <= par) optimal++;
     }
     return { cleared, optimal };
   }
