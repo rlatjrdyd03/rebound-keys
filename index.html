@@ -672,21 +672,15 @@
     pointer-events: none;
   }
 
-  /* 좌상단 난이도 5색 안료 바 (파랑 · 다홍 · 보라 · 진홍 · 검정, Par 골드 인셋과 충돌 제로) */
-  .tier-bar {
-    position: absolute;
-    top: 6px;
-    left: 7px;
-    width: 14px;
-    height: 3px;
-    border-radius: 1.5px;
-  }
-  .tier-hard { background: var(--cap-blue); }
-  .tier-boss { background: var(--coral); }
-  .tier-ultra { background: var(--purple); }
-  .tier-mythic { background: var(--crimson); }
-  .tier-abyss { background: #1e2229; }
-  .stage-cap.master-onyx .tier-abyss { background: #6b7280; }
+  /* 좌상단 난이도: 네모 1~5개. 쉬운 맵은 표시하지 않는다 */
+  .tier-pips { position: absolute; top: 7px; left: 7px; display: flex; gap: 2px; }
+  .tier-pips i { width: 5px; height: 5px; border-radius: 1px; background: currentColor; }
+  .tier-hard { color: var(--cap-blue); }
+  .tier-boss { color: #c9432d; }
+  .tier-ultra { color: var(--purple); }
+  .tier-mythic { color: var(--crimson); }
+  .tier-abyss { color: #1e2229; }
+  .stage-cap.master-onyx .tier-abyss { color: #9aa1ad; }
 
   /* 우상단 Par 골드 비드 */
   .par-corner-bead {
@@ -697,6 +691,7 @@
     height: 5px;
     border-radius: 1px;
     background: var(--gold);
+    transform: rotate(45deg);
   }
 
   /* 현재 플레이 위치 @ 두 눈 미니 토큰 */
@@ -4080,12 +4075,22 @@ function movesSinceReset() {
 }
 
 function getTierInfo(score) {
-  if (score >= 185) return { cls: 'tier-abyss', color: '#1e2229' };
-  if (score >= 95) return { cls: 'tier-mythic', color: '#b81858' };
-  if (score >= 75) return { cls: 'tier-ultra', color: '#7350b8' };
-  if (score >= 45) return { cls: 'tier-boss', color: '#df5a43' };
-  if (score >= 31) return { cls: 'tier-hard', color: '#2f6ea6' };
+  if (score >= 185) return { level: 5, cls: 'tier-abyss', color: '#1e2229' };
+  if (score >= 95) return { level: 4, cls: 'tier-mythic', color: '#b81858' };
+  if (score >= 75) return { level: 3, cls: 'tier-ultra', color: '#7350b8' };
+  if (score >= 45) return { level: 2, cls: 'tier-boss', color: '#df5a43' };
+  if (score >= 31) return { level: 1, cls: 'tier-hard', color: '#2f6ea6' };
   return null;
+}
+
+// 난이도는 네모 개수로 읽는다. 색은 거드는 역할만 한다
+function tierPips(tier) {
+  const el = document.createElement('span');
+  el.className = `tier-pips ${tier.cls}`;
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', `Difficulty ${tier.level} of 5`);
+  el.innerHTML = '<i></i>'.repeat(tier.level);
+  return el;
 }
 
 const CHAPTER_TUTORIALS = [
@@ -4853,9 +4858,7 @@ function createStageKeycap(sIdx, localNum, isMasterOnyx = false) {
 
   const tier = getTierInfo(st?.score);
   if (tier) {
-    const tb = document.createElement('span');
-    tb.className = `tier-bar ${tier.cls}`;
-    btn.appendChild(tb);
+    btn.appendChild(tierPips(tier));
   }
 
   if (isPar) {
@@ -4927,9 +4930,7 @@ function renderMacropadTray() {
 
     const tier = getTierInfo(todayPuzzle.score);
     if (tier) {
-      const tb = document.createElement('span');
-      tb.className = `tier-bar ${tier.cls}`;
-      cap.appendChild(tb);
+      cap.appendChild(tierPips(tier));
     }
     if (dStats.todayOptimal) {
       const pb = document.createElement('span');
