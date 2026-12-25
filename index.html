@@ -6375,6 +6375,7 @@ function rewindHint() {
   if (!hintTarget || hintTarget.id !== getMapId()) return hintTarget = null;
   const moves = movesSinceReset();
   while (hintTarget.prev && moves < hintTarget.at) hintTarget = hintTarget.prev;
+  if (!moves && !hintTarget.home) return hintTarget = null; // 시작 자리에서는 언제나 그 맵의 첫 힌트를 보여준다
   hintTarget.at = Math.min(hintTarget.at, moves);
   return hintTarget;
 }
@@ -6415,7 +6416,7 @@ async function chooseHint(alive) {
   const keep = (scene, ahead, rest) => {
     // 지금과 자리가 다른 상자도 또렷하게 보이도록 적어 둔다
     scene.show.also = scene.show.crs.filter(c => !now.crs.some(o => o[0] === c[0] && o[1] === c[1]));
-    hintTarget = { id, ...scene, ahead, rest, at: moves, prev: seenHint };
+    hintTarget = { id, ...scene, ahead, rest, at: moves, home: !moves, prev: seenHint };
     return { state: scene.show };
   };
   if (near) return keep(near.scene, near.left - 1, 1);
