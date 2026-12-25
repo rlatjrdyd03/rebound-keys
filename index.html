@@ -1437,8 +1437,13 @@
 <style>.touch-btn{position:relative}.touch-btn.charged::after{content:'';position:absolute;border-radius:2px;background:#ff8552}.touch-btn.charged[data-dir=U]::after,.touch-btn.charged[data-dir=D]::after{left:28%;right:28%;height:4px}.touch-btn.charged[data-dir=U]::after{top:5px}.touch-btn.charged[data-dir=D]::after{bottom:5px}.touch-btn.charged[data-dir=L]::after,.touch-btn.charged[data-dir=R]::after{top:25%;bottom:25%;width:4px}.touch-btn.charged[data-dir=L]::after{left:5px}.touch-btn.charged[data-dir=R]::after{right:5px}</style>
 <style>
 #hintBtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#viewGame .hud-left,#viewGame .hud-counter-slot,#viewGame .hud-right>:not(#hintBtn),#viewGame .touch-pad{transition:opacity .2s}
-#viewGame.hint-view :is(.hud-left,.hud-counter-slot,.hud-right>:not(#hintBtn),.touch-pad){opacity:.5}
+canvas#board{transition:transform .22s cubic-bezier(.2,.7,.3,1)}
+#hintSide{position:absolute;box-sizing:border-box;border:3px solid #d9cdb4;border-radius:12px;background:#fffaf0;overflow:hidden;pointer-events:none;display:flex;align-items:center;justify-content:center;transition:opacity .15s;animation:hintIn .18s ease-out}
+#hintSide[hidden]{display:none}
+#hintSide canvas{flex:none}
+#hintSide.lost{opacity:.35}
+@keyframes hintIn{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){canvas#board{transition:none}#hintSide{animation:none}}
 #hintBtn.calling{box-shadow:0 3px 0 var(--lip-stone),0 0 0 3px var(--charge);animation:hintCall 1.1s ease-in-out 4}
 #hintBtn.calling::after{content:'HINT';position:absolute;top:calc(100% + 9px);left:50%;transform:translateX(-50%);padding:4px 7px;border-radius:5px;background:var(--ink);color:var(--bg-board);font-size:11px;font-weight:800;letter-spacing:.6px;line-height:1;pointer-events:none;z-index:5}
 @keyframes hintCall{50%{box-shadow:0 3px 0 var(--lip-stone),0 0 0 3px var(--charge),0 0 0 9px rgba(255,133,82,.35)}}
@@ -1619,6 +1624,7 @@
 
     <div class="stage-area" id="stageArea">
       <canvas id="board" width="720" height="520"></canvas>
+      <div id="hintSide" aria-hidden="true" hidden><canvas></canvas></div>
     </div>
 
     <div class="editor-panel" id="editorPanel">
@@ -1716,7 +1722,7 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
 <script src="daily-puzzles.js"></script>
 <script>
 const canvas = document.getElementById('board');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d'); // 옆에 힌트 판을 그릴 때만 잠깐 바뀐다(placeHint)
 const titleCanvas = document.getElementById('titleCanvas');
 const tctx = titleCanvas.getContext('2d');
 const stageArea = document.getElementById('stageArea');
@@ -1745,7 +1751,7 @@ function resizeCanvas() {
       }
       if (typeof wakeRender === 'function') wakeRender();
     }
-    if (currentView === 'game') placeTutorial();
+    if (currentView === 'game') { placeHint(); placeTutorial(); }
   }
   const slot = document.getElementById('dioramaSlot');
   if (slot && slot.clientWidth > 0) {
@@ -3979,12 +3985,15 @@ function updateChapterTutorial() {
 function placeTutorial() {
   const el = document.getElementById('chapterTutorial');
   if (el.hidden || !rows) return;
-  const boardTop = stageArea.offsetTop + (stageArea.clientHeight - rows * boardTile()) / 2;
-  el.style.transform = `translateY(${Math.max(0, Math.round(boardTop - 22 - el.offsetTop - el.offsetHeight))}px)`;
+  // 힌트 판이 위에 나오면 설명은 맨 위에 두고, 옆에 나오면 내 판을 따라 비킨다
+  const lay = hintLayout, tile = lay ? lay.tile : boardTile();
+  const boardTop = stageArea.offsetTop + (stageArea.clientHeight - rows * tile) / 2;
+  const down = lay && !lay.side ? 0 : Math.max(0, Math.round(boardTop - 22 - el.offsetTop - el.offsetHeight));
+  el.style.transform = `translate(${lay && lay.side ? -lay.move : 0}px, ${down}px)`;
 }
 
 function updateGameHUD() {
-  // HINT_TRIES번 다시 시작한 맵에서 힌트를 준다. 4수 이하의 첫 맵은 힌트가 곧 정답이라 두지 않는다
+  // HINT_TRIES번 다시 시작한 맵에서 힌트를 준다
   document.getElementById('hintBtn').style.display = hintAvailable() ? '' : 'none';
   document.querySelectorAll('.touch-btn').forEach(b => b.classList.toggle('charged', !!keyLocked[b.dataset.dir]));
   updateChapterTutorial();
@@ -4884,6 +4893,8 @@ function renderMacropadTray() {
 // === 화면 전환 함수 ===
 function switchView(target) {
   if (hintHeld) closeHint();
+  stopNudges();
+  stopHintCall();
   stopTitleDemo();
   currentView = target;
   document.getElementById('viewTitle').classList.toggle('active', target === 'title');
@@ -5115,8 +5126,7 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap, invs = [], cols 
 }
 
 function loadMapData(map, keepHistory = false) {
-  if (hintHeld) closeHint(false);
-  hintGliding = false;
+  if (hintHeld && !(keepHistory && hintLive)) closeHint(); // 다시 시작은 같은 맵이라 힌트를 남긴다
   currentStaticMap = buildStaticMap(map);
   rows = map.length;
   cols = map[0].length;
@@ -5187,7 +5197,6 @@ function loadStage(idx) {
 }
 
 function resetCurrent() {
-  if (dismissHint()) return;
   if (movesSinceReset() === 0 && !cleared) return;
   const realTry = !cleared && movesSinceReset() >= 3;
   countHintTry();
@@ -5216,6 +5225,7 @@ function resetCurrent() {
     loadMapData(getActiveStage().map, true);
   }
   noteStruggle(realTry ? 'restarts' : null);
+  followHint();
 }
 
 function spawnCrumbs(gx, gy) {
@@ -5236,8 +5246,7 @@ function spawnCrumbs(gx, gy) {
 // 실제 플레이의 입력 경계: 규칙 결과를 이력·화면·클리어 기록에 반영한다.
 // 규칙 자체는 stepState에 둔다. 여기만 고치면 탐색기가 다른 게임을 풀게 될 수 있다.
 function triggerKey(k) {
-  if (dismissHint()) return;
-  hintGliding = false;
+  if (hintHeld && !hintLive) closeHint(); // 아직 계산 중이면 계산만 멈춘다
   if (window.ReboundOpenGame?.paused) return;
   if (cleared) return;
   if (editorOpen && !editorTesting) {
@@ -5430,12 +5439,13 @@ function triggerKey(k) {
   }
   updateGameHUD();
   noteStruggle();
+  followHint();
   wakeRender();
 }
 
 // 위치뿐 아니라 상자, 소모된 기믹, 충전을 함께 복원해야 같은 상태로 돌아간다.
 function undo() {
-  if (dismissHint()) return;
+  if (hintHeld && !hintLive) closeHint();
   if (history.length === 0) return;
   cleared = false;
   clearAnim = 0;
@@ -5485,6 +5495,7 @@ function undo() {
   if (movesSinceReset() === 0 && hintAttempt >= 3) countHintTry(); // 처음까지 되돌린 것도 다시 시작으로 센다
   updateGameHUD();
   noteStruggle('undos');
+  followHint();
   wakeRender();
 }
 
@@ -5585,7 +5596,7 @@ function render() {
   }
 
   let active = false;
-  const moveRate = pushLean ? pushLean.rate : hintGliding ? 0.2 : 0.34;
+  const moveRate = pushLean ? pushLean.rate : 0.34;
   player.rx += (player.x - player.rx) * moveRate;
   if (Math.abs(player.x - player.rx) < 0.002) player.rx = player.x;
   else active = true;
@@ -5662,6 +5673,7 @@ const WALL_GAP = 1;  // 벽 블록과 칸 경계 사이의 틈(칸을 50으로 �
 let fxActive = false;   // 그린 뒤에도 움직일 것이 남았는지
 let pushLean = null;    // 미는 동안 상자에 붙어 보이게 하는 값
 let blinking = false;
+let chargePen = 3;      // 충전 표시 굵기. 작은 힌트 판에서는 굵게 그린다
 let goalGlance = null;  // 1수 남았을 때 힌트 대신 골인을 쳐다보는 눈짓
 
 // 두 번 힐끗 보고 돌아온다. 그 사이 움직이거나 되돌리면 바로 멈춘다. 0이면 평소 눈, 1이면 골인 쪽
@@ -5793,13 +5805,7 @@ function drawGameBoard() {
 
   // 5) 파쇄벽과 파편
   crackedBlocks.forEach(b => {
-    // 힌트를 볼 때 깨져 있을 벽은 서서히 사라졌다가 돌아온다
-    const want = b.gone ? 0 : 1, now = b.alpha ?? want;
-    b.alpha = Math.abs(want - now) < 0.03 ? want : now + (want - now) * 0.25;
-    if (b.alpha !== want) fxActive = true;
-    if (b.alpha === 0) return;
     ctx.save();
-    ctx.globalAlpha = b.alpha;
     ctx.translate(ox + b.x * tile, oy + b.y * tile);
     ctx.scale(u, u);
     drawBlock(1, 1, 48, 48, 7, 6, ART.crack);
@@ -5871,7 +5877,7 @@ function drawGameBoard() {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(player.spinVisual);
-    ctx.strokeStyle = ART.charge; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.strokeStyle = ART.charge; ctx.lineWidth = chargePen; ctx.lineCap = 'round';
     for (const [k, dx, dy] of [['U', 0, -1], ['D', 0, 1], ['L', -1, 0], ['R', 1, 0]]) {
       const a = plungerAnim[k];
       if (a < 0.03) continue;
@@ -5912,7 +5918,6 @@ let rapidUndoInterval = null;
 
 function startRapidUndo() {
   stopRapidUndo();
-  if (dismissHint()) return; // 누르고 있어도 이어서 되돌리지 않는다
   undo();
   rapidUndoTimeout = setTimeout(() => {
     rapidUndoInterval = setInterval(() => {
@@ -6137,11 +6142,14 @@ document.querySelectorAll('.touch-btn').forEach(btn => {
 // Undo 버튼 홀드 연속 되감기 + Reset 버튼
 // === 힌트: 켜 둔 동안, 다음에 꼭 거쳐야 하는 순간의 판 전체를 보여준다 ===
 const HINT_MIN_AHEAD = 3;        // 이보다 가까운 순간은 거의 정답이라, 끝이 가까워 다른 게 없을 때만 보여준다
-const HINT_MAX_AHEAD = 14;       // 꼭 지나는 순간이 이보다 멀면, 그 사이의 중요한 순간을 고른다
+const HINT_SOON = 10;            // 꼭 거치는 장면을 이 안에서 찾는다. 없으면 이 안에서 가장 많은 풀이가 지나는 장면을 고른다
+const HINT_CHANGE_MAX = 14;      // 다음에 바뀔 것이 이보다 멀면, 그 전에 충전을 준비하는 장면을 보여준다
+const HINT_NEAR = 4;             // 이만큼 이하로 남으면 골인 바로 앞 장면만 보여준다
 const HINT_STATE_LIMIT = 400000; // 이보다 큰 맵은 계산을 멈춘다
-let hintLive = null;             // 힌트를 보는 동안 실제 판을 맡아 두는 곳
+var hintLive = null;             // 옆에 보여주는 목표 상태. 창 크기를 맞추는 코드가 먼저 돌 수 있어 var로 둔다
 let hintHeld = false;
-let hintGliding = false;
+var hintLayout = null;           // 힌트 판을 놓은 자리
+let hintFollow = 0;
 let hintJob = 0;
 const hintCache = new Map();
 const getMapId = () => dailyMode && currentDaily ? 'd' + currentDaily.effectiveDate : stageKey(stageIdx);
@@ -6162,11 +6170,71 @@ function hintStep(s, k) {
   return { px: r.px, py: r.py, crs: r.crs, cks: r.cks, rts: r.rts, rsts: r.rsts, invs: r.invs, cols: r.cols, hw: r.hwalls, phs: r.phs, locks: r.locks };
 }
 
-// 결과: { dead } 더는 못 깸, { scenes: [{ ahead, state }] } 어떻게 풀어도 지나는 순간들, null 은 너무 커서 모름
-async function findHint(from, alive, limit = HINT_STATE_LIMIT, skipMust = false) {
+const atGoal = s => s.px === goal.x && s.py === goal.y;
+
+// 판에서 다음에 바뀔 것(상자, 밟는 판, 파쇄벽)을 최단 풀이들 속에서 찾는다.
+// 바뀌기 직전의 순간을 준다. 붕괴 칸은 지나가기만 해도 바뀌므로 세지 않는다
+const boardPart = key => { const a = key.split('|'); a[0] = a[6] = ''; return a.join('|'); };
+const PAD_LISTS = ['rts', 'rsts', 'invs', 'phs', 'cks'];
+function boardDiff(a, b) {
+  const moves = a.crs.length === b.crs.length ? a.crs.flatMap((c, i) => c[0] !== b.crs[i][0] || c[1] !== b.crs[i][1] ? [[c[0], c[1], b.crs[i][0], b.crs[i][1]]] : []) : [];
+  const pads = PAD_LISTS.flatMap(k => a[k].filter(v => !b[k].includes(v))).map(v => v.split(',').map(Number));
+  return { moves, pads };
+}
+// 풀이 중의 한 순간을 그대로 보여준다. 자리, 충전, 판이 모두 똑같아지면 도착이다. focus는 또렷하게 남길 칸
+const sceneOf = (state, focus = []) => ({ state, accept: new Set([hintKey(state)]), show: { ...state, focus } });
+function nextChange(seen, startKey, last) {
+  const base = boardPart(startKey), outs = new Map();
+  let flow = new Map([[startKey, 1]]), quiet = 0;
+  while (flow.size) {
+    const next = new Map();
+    for (const [key, w] of flow) {
+      const n = seen.get(key);
+      for (const k of LOCK_KEYS) {
+        const t = hintStep(n.s, k);
+        if (atGoal(t)) { if (n.d + 1 === last) quiet += w; continue; }
+        const h = hintKey(t), e = seen.get(h);
+        if (!e || !e.b || e.d !== n.d + 1 || e.d >= last) continue;
+        const board = boardPart(h);
+        if (board === base) { next.set(h, (next.get(h) || 0) + w); continue; }
+        const o = outs.get(board) || { w: 0, spots: new Map() };
+        outs.set(board, o); o.w += w * e.b;
+        const p = o.spots.get(key) || { w: 0, key, h, after: t };
+        o.spots.set(key, p); p.w += w * e.b;
+      }
+    }
+    flow = next;
+  }
+  const most = list => list.reduce((a, b) => !a || b.w > a.w ? b : a, null);
+  const out = most([...outs.values()]);
+  return out && out.w >= quiet ? most([...out.spots.values()]) : null;
+}
+function findChange(seen, startKey, last, all) {
+  for (let at = startKey; ;) {
+    const c = nextChange(seen, at, last);
+    if (!c) return null;
+    const before = seen.get(c.key), { moves, pads } = boardDiff(before.s, c.after);
+    let end = c.h;
+    // 같은 상자를 같은 쪽으로 이어 밀면 한 장면으로 묶는다
+    while (moves.length === 1 && !pads.length) {
+      const n = nextChange(seen, end, last);
+      if (!n || n.key !== end) break;
+      const d = boardDiff(seen.get(end).s, n.after), [a, m] = [moves[0], d.moves[0]];
+      if (d.moves.length !== 1 || m[0] !== a[2] || m[1] !== a[3] || Math.sign(a[2] - a[0]) !== m[2] - m[0] || Math.sign(a[3] - a[1]) !== m[3] - m[1]) break;
+      moves[0] = [a[0], a[1], m[2], m[3]]; pads.push(...d.pads); end = n.h;
+    }
+    // 코앞의 순간은 답을 알려주는 셈이라 그다음에 바뀔 것을 본다
+    if (all || before.d >= HINT_MIN_AHEAD) {
+      const focus = moves.map(m => [m[0], m[1]]).concat(pads);
+      return { ahead: before.d, end: seen.get(end), focus, scene: sceneOf(before.s, focus) };
+    }
+    at = end;
+  }
+}
+
+async function findHint(from, alive, limit = HINT_STATE_LIMIT, all = false) {
   const startKey = hintKey(from), cacheKey = getMapId() + '#' + startKey;
   if (hintCache.has(cacheKey)) return hintCache.get(cacheKey);
-  const atGoal = s => s.px === goal.x && s.py === goal.y;
   let turn = performance.now();
   const rest = async () => {
     if (performance.now() - turn < 12) return true;
@@ -6194,73 +6262,94 @@ async function findHint(from, alive, limit = HINT_STATE_LIMIT, skipMust = false)
   if (last === Infinity) { const r = { dead: true }; hintCache.set(cacheKey, r); return r; }
   const path = [];
   for (let k = 'goal'; seen.get(k).prev !== null; k = seen.get(k).prev) path.unshift([k, seen.get(k).s]);
-  // 2) 풀이의 각 순간을 건너뛰고 더 뒤로 갈 길이 하나도 없으면, 그 순간은 꼭 지나야 한다
-  const order = new Map([[startKey, 0], ...path.map(([k], i) => [k, i + 1])]);
-  const visited = new Set([startKey]);
-  const stack = [from];
-  let far = 0;
-  const scenes = [];
-  search: for (let at = 0; at < path.length && !skipMust; at++) {
-    for (let n = 0; stack.length; n++) {
-      if (!(n & 63) && !(await rest())) return undefined;
-      if (visited.size > limit) break search; // 너무 넓으면 여기까지 찾은 것과 최단 풀이로 고른다
-      const s = stack.pop();
-      for (const k of 'UDLR') {
-        const t = hintStep(s, k), tk = atGoal(t) ? 'goal' : hintKey(t);
-        const o = order.get(tk);
-        if (o !== undefined) { if (o > far) far = o; continue; }
-        if (!visited.has(tk)) { visited.add(tk); stack.push(t); }
-      }
+  const r = { left: last };
+  // 2) 뒤에서부터 세어, 각 순간을 지나는 가장 짧은 풀이의 비율을 구한다
+  seen.get('goal').b = 1;
+  for (let i = queue.length - 1; i >= 0; i--) {
+    if (!(i & 63) && !(await rest())) return undefined;
+    const node = seen.get(queue[i]);
+    if (node.d >= last) continue;
+    for (const k of 'UDLR') {
+      const t = hintStep(node.s, k), next = seen.get(atGoal(t) ? 'goal' : hintKey(t));
+      if (next && next.d === node.d + 1) node.b += next.b;
     }
-    if (far === at + 1 && at + 1 < path.length) scenes.push({ ahead: at + 1, state: path[at][1] });
-    stack.push(path[at][1]);
   }
-  const r = { scenes, left: last };
-  if (!scenes.some(c => c.ahead >= HINT_MIN_AHEAD && c.ahead <= HINT_MAX_AHEAD)) {
-    // 3) 뒤에서부터 세어, 각 순간을 지나는 가장 짧은 풀이의 비율을 구한다
-    seen.get('goal').b = 1;
-    for (let i = queue.length - 1; i >= 0; i--) {
-      if (!(i & 63) && !(await rest())) return undefined;
-      const node = seen.get(queue[i]);
-      if (node.d >= last) continue;
-      for (const k of 'UDLR') {
-        const t = hintStep(node.s, k), next = seen.get(atGoal(t) ? 'goal' : hintKey(t));
-        if (next && next.d === node.d + 1) node.b += next.b;
-      }
-    }
-    const total = seen.get('goal').f;
-    r.pick = pickMoment(from, path.map(([k, s]) => ({ s, share: seen.get(k).f * seen.get(k).b / total })));
+  const total = seen.get('goal').f;
+  const change = findChange(seen, startKey, last, all);
+  if (change && change.ahead <= HINT_CHANGE_MAX) { r.pick = change; hintCache.set(cacheKey, r); return r; }
+  // 3) 더 바뀔 것이 없거나 너무 멀면, 충전을 준비하는 장면을 고른다
+  // 자리와 상자가 같으면 충전이 달라도 한 장면으로 묶어, 가장 짧은 풀이 중 몇이 지나는지(share) 모은다
+  const boards = new Map(), boardOf = (d, s) => d + '#' + hintKey(withLocks(s, 0));
+  for (const k of queue) {
+    const node = seen.get(k);
+    if (node.d < HINT_MIN_AHEAD || node.d > HINT_SOON || node.d >= last || !node.b) continue;
+    const id = boardOf(node.d, node.s), e = boards.get(id) || { w: 0 };
+    e.w += node.f * node.b;
+    boards.set(id, e);
   }
+  r.pick = pickMoment(from, path.map(([k, s], i) => {
+    const e = boards.get(boardOf(i + 1, s));
+    return { s, share: e ? e.w / total : 0 };
+  }));
   hintCache.set(cacheKey, r);
   return r;
 }
 
 // 계산이 오래 걸리는 맵은 시작부터 보여줄 순간들을 차례로 미리 구해 두었다.
-// [꼭 지나는 순간이면 1, x, y, 충전, 상자, 파쇄벽, 회전, 초기화, 반전]
-const HINT_TABLE = {"#########|###...#★#|##....#.#|#..@..□.#|#.■.■.□.#|##......#|#########":[[0,4,5,"DR",[[6,3,false],[3,4,true],[4,4,true],[6,4,false]],[],[],[],[]],[0,5,3,"UL",[[6,3,false],[3,4,true],[4,3,true],[6,4,false]],[],[],[],[]],[0,5,2,"UL",[[5,1,false],[3,4,true],[4,3,true],[6,5,false]],[],[],[],[]],[0,4,2,"UDL",[[5,1,false],[3,4,true],[4,3,true],[6,5,false]],[],[],[],[]],[0,5,3,"DL",[[5,1,false],[3,4,true],[4,3,true],[6,5,false]],[],[],[],[]]],"#########|#@...↻.★#|#.■..####|#...■..##|#......##|#########":[[1,3,2,"U",[[2,2,true],[4,3,true]],[],["5,1"],[],[]],[1,3,4,"DL",[[2,2,true],[4,3,true]],[],["5,1"],[],[]],[0,5,3,"UDR",[[2,2,true],[4,3,true]],[],["5,1"],[],[]],[0,2,1,"UL",[[2,2,true],[3,3,true]],[],["5,1"],[],[]],[0,2,2,"UDL",[[2,3,true],[3,3,true]],[],["5,1"],[],[]],[0,3,4,"DLR",[[2,4,true],[3,3,true]],[],["5,1"],[],[]],[1,2,3,"DL",[[2,4,true],[3,2,true]],[],["5,1"],[],[]],[1,3,1,"L",[[2,4,true],[3,2,true]],[],["5,1"],[],[]],[1,5,1,"DL",[[2,4,true],[3,2,true]],[],[],[],[]]],"#########|#★....#.#|###.□□@.#|##...□□.#|###...□.#|#########":[[0,6,4,"DLR",[[4,2,false],[5,2,false],[5,3,false],[6,3,false],[5,4,false]],[],[],[],[]],[0,3,1,"UL",[[3,2,false],[5,1,false],[4,3,false],[7,2,false],[4,4,false]],[],[],[],[]],[1,5,2,"UR",[[3,3,false],[5,1,false],[4,3,false],[7,2,false],[4,4,false]],[],[],[],[]],[0,4,2,"ULR",[[3,3,false],[5,1,false],[4,1,false],[7,2,false],[3,4,false]],[],[],[],[]],[0,3,1,"UL",[[3,3,false],[5,1,false],[4,1,false],[7,2,false],[3,4,false]],[],[],[],[]]],"#########|###..##★#|##....#.#|#..@..□.#|#.■.■.□.#|##......#|#########":[[0,1,3,"UL",[[6,3,false],[2,4,true],[4,4,true],[6,4,false]],[],[],[],[]],[0,4,3,"UR",[[6,3,false],[3,4,true],[4,4,true],[6,4,false]],[],[],[],[]],[0,2,5,"DL",[[6,3,false],[3,4,true],[4,5,true],[6,4,false]],[],[],[],[]],[0,4,3,"ULR",[[6,3,false],[3,3,true],[4,5,true],[6,4,false]],[],[],[],[]],[0,5,5,"DLR",[[6,3,false],[3,3,true],[4,5,true],[6,4,false]],[],[],[],[]],[0,5,3,"UDL",[[4,3,false],[3,3,true],[4,5,true],[6,5,false]],[],[],[],[]],[0,5,2,"UR",[[4,3,false],[3,3,true],[4,5,true],[6,5,false]],[],[],[],[]],[0,3,2,"UDL",[[4,3,false],[3,3,true],[4,5,true],[6,5,false]],[],[],[],[]],[0,5,3,"DR",[[4,3,false],[3,3,true],[4,5,true],[6,5,false]],[],[],[],[]],[0,7,3,"DR",[[4,3,false],[3,3,true],[4,5,true],[6,5,false]],[],[],[],[]]],"########|##....##|#...■■.#|#......#|#.■....#|#★....##|#..#.@##|########":[[1,6,4,"UR",[[4,2,true],[5,2,true],[2,4,true]],[],[],[],[]],[1,4,3,"UDL",[[4,2,true],[5,2,true],[2,4,true]],[],[],[],[]],[1,4,2,"U",[[4,1,true],[5,2,true],[2,4,true]],[],[],[],[]],[1,2,3,"L",[[4,1,true],[5,2,true],[2,4,true]],[],[],[],[]],[1,3,1,"U",[[4,1,true],[5,2,true],[2,4,true]],[],[],[],[]],[1,1,2,"UL",[[4,1,true],[5,2,true],[2,4,true]],[],[],[],[]],[1,3,3,"R",[[4,1,true],[5,2,true],[3,4,true]],[],[],[],[]],[1,2,1,"UL",[[4,1,true],[5,2,true],[3,4,true]],[],[],[],[]],[1,4,2,"UR",[[4,1,true],[5,2,true],[3,4,true]],[],[],[],[]],[1,4,4,"DLR",[[4,1,true],[5,2,true],[3,4,true]],[],[],[],[]],[0,6,2,"UR",[[4,1,true],[5,2,true],[3,4,true]],[],[],[],[]],[0,4,3,"UL",[[4,1,true],[4,2,true],[3,4,true]],[],[],[],[]],[1,5,5,"DR",[[4,1,true],[4,2,true],[3,4,true]],[],[],[],[]],[1,3,3,"UL",[[4,1,true],[4,2,true],[3,4,true]],[],[],[],[]],[0,3,3,"ULR",[[4,1,true],[4,2,true],[3,4,true]],[],[],[],[]],[0,2,5,"DL",[[4,1,true],[4,2,true],[3,5,true]],[],[],[],[]]],"##########|#.@□.....#|#...□....#|###..□...#|###...□.★#|##########":[[0,3,2,"UDL",[[4,1,false],[4,2,false],[5,3,false],[6,4,false]],[],[],[],[]],[0,4,3,"UDLR",[[5,1,false],[3,3,false],[5,2,false],[6,4,false]],[],[],[],[]],[1,6,3,"DR",[[5,1,false],[3,4,false],[5,2,false],[6,4,false]],[],[],[],[]],[0,4,2,"UL",[[4,1,false],[3,4,false],[4,3,false],[6,4,false]],[],[],[],[]],[1,5,4,"DL",[[4,1,false],[3,4,false],[4,4,false],[6,4,false]],[],[],[],[]],[1,7,4,"DR",[[4,1,false],[3,4,false],[4,4,false],[6,4,false]],[],[],[],[]]],"##########|#........#|#..#.....#|##■#.#□..#|#...@....#|#...#..#.#|#.......★#|##########":[[0,6,2,"UR",[[2,3,true],[6,1,false]],[],[],[],[]],[0,2,2,"UDL",[[2,3,true],[6,1,false]],[],[],[],[]],[0,5,2,"ULR",[[2,4,true],[6,1,false]],[],[],[],[]],[0,1,4,"UDL",[[2,4,true],[6,1,false]],[],[],[],[]],[0,2,3,"UL",[[3,4,true],[6,1,false]],[],[],[],[]],[0,3,4,"LR",[[4,4,true],[6,1,false]],[],[],[],[]],[0,4,3,"ULR",[[5,4,true],[6,1,false]],[],[],[],[]],[0,5,5,"DL",[[6,4,true],[6,1,false]],[],[],[],[]],[0,7,3,"ULR",[[6,3,true],[6,1,false]],[],[],[],[]],[0,6,4,"UL",[[6,3,true],[6,1,false]],[],[],[],[]]],"#########|##......#|#....#★.#|#.....#.#|#.■.....#|#.......#|#.@.■...#|##.....##|#########":[[0,4,7,"DR",[[2,4,true],[4,6,true]],[],[],[],[]],[0,3,5,"UDLR",[[2,4,true],[4,5,true]],[],[],[],[]],[0,5,5,"DR",[[2,3,true],[4,5,true]],[],[],[],[]],[0,3,3,"UDL",[[2,3,true],[3,5,true]],[],[],[],[]],[1,4,2,"UR",[[2,3,true],[3,5,true]],[],[],[],[]],[1,2,4,"DL",[[2,3,true],[3,5,true]],[],[],[],[]],[0,2,5,"DLR",[[2,3,true],[3,5,true]],[],[],[],[]],[0,2,1,"UL",[[3,3,true],[3,5,true]],[],[],[],[]],[1,4,3,"DR",[[3,3,true],[3,5,true]],[],[],[],[]],[0,4,2,"UDL",[[3,3,true],[3,5,true]],[],[],[],[]]],"#######|#★....#|###.□.#|#▤....#|#..@□.#|#...■▤#|#######":[[0,3,2,"UL",[[4,2,false],[4,4,false],[4,5,true]],["1,3","5,5"],[],[],[]],[0,5,4,"DR",[[5,2,false],[4,4,false],[4,5,true]],["1,3","5,5"],[],[],[]],[0,4,2,"UR",[[5,2,false],[3,4,false],[4,5,true]],["1,3","5,5"],[],[],[]],[1,3,3,"UL",[[5,2,false],[2,3,false],[4,5,true]],["1,3","5,5"],[],[],[]],[1,5,4,"DR",[[5,2,false],[2,3,false],[4,5,true]],["1,3"],[],[],[]],[1,4,2,"UR",[[5,2,false],[2,3,false],[4,5,true]],["1,3"],[],[],[]],[1,2,4,"DL",[[5,2,false],[2,3,false],[4,5,true]],["1,3"],[],[],[]],[1,3,3,"UL",[[5,2,false],[2,3,false],[4,5,true]],["1,3"],[],[],[]],[1,5,5,"DR",[[5,2,false],[2,3,false],[4,5,true]],["1,3"],[],[],[]],[1,3,4,"DL",[[5,2,false],[2,3,false],[3,5,true]],["1,3"],[],[],[]],[1,4,2,"UR",[[5,2,false],[2,3,false],[3,5,true]],["1,3"],[],[],[]],[1,2,4,"DL",[[5,2,false],[2,3,false],[3,5,true]],["1,3"],[],[],[]],[0,1,4,"UDL",[[5,2,false],[2,3,false],[3,5,true]],[],[],[],[]],[1,3,2,"UR",[[5,2,false],[4,3,false],[3,5,true]],[],[],[],[]],[0,3,3,"LR",[[5,2,false],[3,4,false],[3,5,true]],[],[],[],[]],[0,2,4,"UDLR",[[5,2,false],[3,4,false],[3,5,true]],[],[],[],[]],[0,3,3,"DR",[[5,2,false],[3,4,false],[3,5,true]],[],[],[],[]]],"########|#★#....#|#.#□...#|#.■.□.■#|#......#|#....#.#|#....#@#|########":[[0,4,2,"ULR",[[3,2,false],[2,3,true],[4,3,false],[6,2,true]],[],[],[],[]],[0,4,1,"ULR",[[3,2,false],[2,3,true],[5,4,false],[6,2,true]],[],[],[],[]],[1,4,3,"DL",[[3,3,false],[2,3,true],[5,4,false],[6,2,true]],[],[],[],[]],[1,6,3,"UDR",[[3,3,false],[2,3,true],[5,4,false],[6,2,true]],[],[],[],[]],[1,5,2,"UR",[[3,3,false],[2,3,true],[4,4,false],[6,2,true]],[],[],[],[]],[1,5,4,"DR",[[3,4,false],[2,3,true],[4,4,false],[6,2,true]],[],[],[],[]],[1,4,5,"DL",[[3,4,false],[2,3,true],[4,6,false],[6,2,true]],[],[],[],[]],[0,2,4,"UL",[[2,5,false],[2,3,true],[4,6,false],[6,2,true]],[],[],[],[]],[0,1,3,"UL",[[2,6,false],[2,3,true],[4,6,false],[6,2,true]],[],[],[],[]],[1,2,6,"DL",[[1,6,false],[3,3,true],[4,6,false],[6,2,true]],[],[],[],[]],[1,4,5,"DR",[[1,6,false],[3,3,true],[4,6,false],[6,2,true]],[],[],[],[]],[1,4,3,"ULR",[[1,6,false],[3,3,true],[4,6,false],[6,2,true]],[],[],[],[]],[1,3,2,"UL",[[1,6,false],[3,3,true],[4,6,false],[6,2,true]],[],[],[],[]],[1,4,4,"D",[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[]],[1,6,3,"R",[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[]],[1,4,5,"DL",[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[]],[0,2,4,"DLR",[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[]],[0,3,3,"DR",[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[]]],"#########|#.....###|#@□.■.#★#|#.....#.#|#.□.□.□.#|#.......#|#########":[[1,2,3,"DL",[[1,3,false],[4,2,true],[2,4,false],[4,4,false],[6,4,false]],[],[],[],[]],[1,4,3,"UDR",[[1,3,false],[4,2,true],[2,4,false],[4,4,false],[6,4,false]],[],[],[],[]],[0,3,3,"UL",[[1,3,false],[4,2,true],[2,3,false],[4,5,false],[6,4,false]],[],[],[],[]],[1,3,4,"DL",[[1,3,false],[4,2,true],[2,3,false],[3,5,false],[6,4,false]],[],[],[],[]],[1,3,2,"ULR",[[1,3,false],[4,2,true],[2,3,false],[3,5,false],[6,4,false]],[],[],[],[]],[0,4,3,"UR",[[1,3,false],[4,2,true],[2,3,false],[3,5,false],[6,4,false]],[],[],[],[]],[0,2,4,"DL",[[1,3,false],[4,2,true],[2,3,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,3,2,"U",[[1,3,false],[4,2,true],[2,3,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,3,4,"DR",[[1,3,false],[4,2,true],[2,3,false],[2,5,false],[6,4,false]],[],[],[],[]],[0,4,1,"UR",[[1,1,false],[4,2,true],[2,4,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,3,3,"D",[[1,1,false],[4,3,true],[2,4,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,1,2,"UL",[[1,1,false],[4,3,true],[2,4,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,3,4,"DR",[[1,1,false],[4,3,true],[2,4,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,4,4,"DR",[[1,1,false],[4,3,true],[1,4,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,3,3,"U",[[1,1,false],[4,3,true],[1,4,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,1,3,"UL",[[1,1,false],[4,3,true],[1,4,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,3,5,"DR",[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,5,3,"UR",[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,5,3,"U",[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,5,5,"DL",[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[6,4,false]],[],[],[],[]],[1,5,3,"UL",[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[4,4,false]],[],[],[],[]],[0,4,4,"UDLR",[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[3,4,false]],[],[],[],[]],[0,5,2,"ULR",[[1,1,false],[4,2,true],[1,5,false],[2,5,false],[3,5,false]],[],[],[],[]],[1,5,2,"U",[[1,1,false],[4,2,true],[1,5,false],[2,5,false],[3,5,false]],[],[],[],[]],[1,5,4,"DL",[[1,1,false],[4,2,true],[1,5,false],[2,5,false],[3,5,false]],[],[],[],[]]],"#########|##.□...##|#.....□.#|#.......#|#◇.@.□..#|#□.#.#..#|#..#★#..#|#########":[[1,4,5,"DL",[[3,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],["1,4"],[]],[1,6,3,"UR",[[3,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],["1,4"],[]],[1,4,5,"DL",[[3,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],["1,4"],[]],[1,4,3,"UR",[[3,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],["1,4"],[]],[1,2,5,"DL",[[3,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],["1,4"],[]],[1,3,3,"UR",[[3,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],["1,4"],[]],[1,3,1,"UR",[[4,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],["1,4"],[]],[1,1,2,"UL",[[4,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],["1,4"],[]],[1,4,5,"DR",[[4,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],[],[]],[1,4,3,"UL",[[4,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],[],[]],[1,6,5,"DR",[[4,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],[],[]],[1,5,3,"UL",[[4,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],[],[]],[0,7,3,"DR",[[4,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],[],[]],[0,6,1,"UR",[[4,1,false],[5,2,false],[5,4,false],[1,5,false]],[],[],[],[]],[0,4,3,"DL",[[4,1,false],[4,2,false],[5,4,false],[1,5,false]],[],[],[],[]],[0,6,3,"UR",[[4,1,false],[4,2,false],[5,4,false],[1,5,false]],[],[],[],[]],[0,4,5,"DL",[[4,1,false],[4,2,false],[3,4,false],[1,5,false]],[],[],[],[]],[0,4,1,"ULR",[[3,1,false],[4,2,false],[3,4,false],[1,5,false]],[],[],[],[]],[1,3,3,"UL",[[3,1,false],[3,2,false],[3,4,false],[1,5,false]],[],[],[],[]],[1,4,5,"DR",[[3,1,false],[3,2,false],[3,4,false],[1,5,false]],[],[],[],[]],[0,3,3,"ULR",[[3,1,false],[3,2,false],[3,4,false],[1,5,false]],[],[],[],[]],[0,1,5,"DL",[[3,1,false],[3,2,false],[3,4,false],[1,6,false]],[],[],[],[]],[1,3,3,"UR",[[3,1,false],[3,2,false],[3,4,false],[1,6,false]],[],[],[],[]],[0,3,1,"ULR",[[2,1,false],[3,2,false],[3,4,false],[1,6,false]],[],[],[],[]],[1,2,5,"DL",[[2,1,false],[2,2,false],[1,4,false],[1,6,false]],[],[],[],[]],[0,1,4,"UL",[[2,1,false],[1,2,false],[1,3,false],[1,6,false]],[],[],[],[]],[1,2,6,"DL",[[2,1,false],[1,2,false],[1,3,false],[1,6,false]],[],[],[],[]],[1,4,4,"UR",[[2,1,false],[1,2,false],[1,3,false],[1,6,false]],[],[],[],[]]],"########|#......#|#↻■□...#|#......#|#.□□..@#|#....###|#.....★#|########":[[1,4,5,"DL",[[2,2,true],[3,2,false],[2,4,false],[3,4,false]],[],["1,2"],[],[]],[1,2,3,"UL",[[2,2,true],[3,2,false],[2,4,false],[2,5,false]],[],["1,2"],[],[]],[1,4,3,"DR",[[2,2,true],[3,2,false],[2,4,false],[2,5,false]],[],["1,2"],[],[]],[1,2,3,"DL",[[2,2,true],[3,4,false],[2,4,false],[2,5,false]],[],["1,2"],[],[]],[1,2,3,"L",[[2,2,true],[3,4,false],[2,4,false],[2,5,false]],[],["1,2"],[],[]],[1,4,3,"UR",[[2,2,true],[3,4,false],[2,4,false],[2,5,false]],[],["1,2"],[],[]],[1,2,5,"DL",[[2,2,true],[3,4,false],[2,4,false],[1,5,false]],[],["1,2"],[],[]],[1,2,5,"DL",[[2,2,true],[3,5,false],[1,4,false],[1,5,false]],[],["1,2"],[],[]],[1,1,3,"UL",[[2,2,true],[4,5,false],[1,4,false],[1,5,false]],[],["1,2"],[],[]],[1,3,3,"DR",[[2,2,true],[4,5,false],[1,4,false],[1,5,false]],[],["1,2"],[],[]],[0,1,2,"UL",[[2,3,true],[4,5,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,3,4,"L",[[3,3,true],[4,5,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,3,6,"DL",[[3,3,true],[4,5,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,5,4,"UR",[[3,3,true],[4,3,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,4,5,"DR",[[3,3,true],[4,3,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,2,3,"UL",[[3,3,true],[4,3,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,2,4,"DL",[[3,3,true],[4,3,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,4,2,"UR",[[3,3,true],[4,3,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,2,2,"UL",[[3,3,true],[4,4,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,4,3,"U",[[3,3,true],[5,4,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,6,3,"UR",[[3,3,true],[5,4,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,4,5,"DL",[[3,3,true],[3,4,false],[1,4,false],[1,5,false]],[],[],[],[]],[1,2,5,"DL",[[3,3,true],[3,4,false],[1,4,false],[1,5,false]],[],[],[],[]],[0,5,3,"ULR",[[4,3,true],[2,5,false],[1,4,false],[1,5,false]],[],[],[],[]],[0,4,4,"UL",[[4,3,true],[2,5,false],[1,4,false],[1,5,false]],[],[],[],[]]]};
-const hintSig = s => hintKey(s);
+// [x, y, 충전, 상자, 파쇄벽, 회전, 초기화, 반전, 또렷하게 남길 칸, 골인까지 남는 수]
+const HINT_TABLE = {"#########|###...#★#|##....#.#|#..@..□.#|#.■.■.□.#|##......#|#########":[[1,4,4,[[6,3,false],[2,4,true],[4,4,true],[6,4,false]],[],[],[],[],[[2,4]],35],[4,5,10,[[6,3,false],[3,4,true],[4,4,true],[6,4,false]],[],[],[],[],[[4,4]],30],[7,3,9,[[6,3,false],[3,4,true],[4,3,true],[6,4,false]],[],[],[],[],[[6,3]],16],[6,3,13,[[5,3,false],[3,4,true],[4,3,true],[6,4,false]],[],[],[],[],[[6,4]],15],[5,4,6,[[5,3,false],[3,4,true],[4,3,true],[6,5,false]],[],[],[],[],[[5,3]],12],[4,2,7,[[5,1,false],[3,4,true],[4,3,true],[6,5,false]],[],[],[],[],[],7],[5,3,6,[[5,1,false],[3,4,true],[4,3,true],[6,5,false]],[],[],[],[],[],4]],"#########|#@...↻.★#|#.■..####|#...■..##|#......##|#########":[[3,3,11,[[2,2,true],[4,3,true]],[],["5,1"],[],[],[],51],[5,3,11,[[2,2,true],[4,3,true]],[],["5,1"],[],[],[[4,3]],41],[2,1,5,[[2,2,true],[3,3,true]],[],["5,1"],[],[],[[2,2]],34],[2,2,7,[[2,3,true],[3,3,true]],[],["5,1"],[],[],[[2,3]],31],[3,4,14,[[2,4,true],[3,3,true]],[],["5,1"],[],[],[[3,3]],17],[4,1,2,[[2,4,true],[3,2,true]],[],["5,1"],[],[],[[5,1]],3]],"#########|#★....#.#|###.□□@.#|##...□□.#|###...□.#|#########":[[7,4,10,[[4,2,false],[5,2,false],[5,3,false],[6,3,false],[6,4,false]],[],[],[],[],[[6,4]],30],[6,4,2,[[4,2,false],[5,2,false],[5,3,false],[6,3,false],[4,4,false]],[],[],[],[],[[6,3]],27],[6,3,3,[[4,2,false],[5,2,false],[5,3,false],[6,2,false],[4,4,false]],[],[],[],[],[[5,3]],26],[5,3,7,[[4,2,false],[5,2,false],[4,3,false],[6,2,false],[4,4,false]],[],[],[],[],[[5,2]],25],[5,2,5,[[4,2,false],[5,1,false],[4,3,false],[6,2,false],[4,4,false]],[],[],[],[],[[6,2]],24],[5,2,13,[[4,2,false],[5,1,false],[4,3,false],[7,2,false],[4,4,false]],[],[],[],[],[[4,2]],21],[3,1,5,[[3,2,false],[5,1,false],[4,3,false],[7,2,false],[4,4,false]],[],[],[],[],[[3,2]],16],[5,4,10,[[3,3,false],[5,1,false],[4,3,false],[7,2,false],[4,4,false]],[],[],[],[],[[4,4]],10],[4,4,14,[[3,3,false],[5,1,false],[4,3,false],[7,2,false],[3,4,false]],[],[],[],[],[[4,3]],9],[3,1,5,[[3,3,false],[5,1,false],[4,1,false],[7,2,false],[3,4,false]],[],[],[],[],[],4]],"#########|###..##★#|##....#.#|#..@..□.#|#.■.■.□.#|##......#|#########":[[2,3,1,[[6,3,false],[2,4,true],[4,4,true],[6,4,false]],[],[],[],[],[[2,4]],49],[4,3,5,[[6,3,false],[2,5,true],[4,4,true],[6,4,false]],[],[],[],[],[[4,4]],38],[7,3,9,[[6,3,false],[2,5,true],[4,5,true],[6,4,false]],[],[],[],[],[[6,3]],30],[6,3,13,[[5,3,false],[2,5,true],[4,5,true],[6,4,false]],[],[],[],[],[[6,4]],29],[5,5,6,[[5,3,false],[2,5,true],[4,5,true],[6,5,false]],[],[],[],[],[[6,5]],26],[5,2,1,[[5,3,false],[2,5,true],[4,5,true],[7,5,false]],[],[],[],[],[[5,3]],17],[4,4,4,[[5,4,false],[2,5,true],[4,5,true],[7,5,false]],[],[],[],[],[[5,4]],11],[5,4,7,[[6,4,false],[2,5,true],[4,5,true],[7,5,false]],[],[],[],[],[[6,4]],7],[7,3,8,[[7,4,false],[2,5,true],[4,5,true],[7,5,false]],[],[],[],[],[],3]],"########|##....##|#...■■.#|#......#|#.■....#|#★....##|#..#.@##|########":[[4,3,7,[[4,2,true],[5,2,true],[2,4,true]],[],[],[],[],[[4,2]],65],[4,2,1,[[4,1,true],[5,2,true],[2,4,true]],[],[],[],[],[],61],[2,3,4,[[4,1,true],[5,2,true],[2,4,true]],[],[],[],[],[],57],[1,4,6,[[4,1,true],[5,2,true],[2,4,true]],[],[],[],[],[[2,4]],46],[2,1,5,[[4,1,true],[5,2,true],[3,4,true]],[],[],[],[],[],38],[6,2,9,[[4,1,true],[5,2,true],[3,4,true]],[],[],[],[],[[5,2]],24],[4,3,5,[[4,1,true],[4,2,true],[3,4,true]],[],[],[],[],[],20],[5,5,2,[[4,1,true],[4,2,true],[3,4,true]],[],[],[],[],[],17],[3,2,13,[[4,1,true],[4,2,true],[3,4,true]],[],[],[],[],[],9],[3,3,13,[[4,1,true],[4,2,true],[3,4,true]],[],[],[],[],[],5],[2,5,6,[[4,1,true],[4,2,true],[3,5,true]],[],[],[],[],[],2]],"##########|#.@□.....#|#...□....#|###..□...#|###...□.★#|##########":[[2,1,0,[[3,1,false],[4,2,false],[5,3,false],[6,4,false]],[],[],[],[],[[3,1]],52],[3,1,5,[[4,1,false],[4,2,false],[5,3,false],[6,4,false]],[],[],[],[],[[4,1]],44],[4,1,1,[[5,1,false],[4,2,false],[5,3,false],[6,4,false]],[],[],[],[],[[4,2]],43],[5,4,10,[[5,1,false],[4,3,false],[5,3,false],[6,4,false]],[],[],[],[],[[5,3]],34],[5,3,11,[[5,1,false],[4,3,false],[5,2,false],[6,4,false]],[],[],[],[],[[4,3]],33],[3,2,5,[[5,1,false],[3,3,false],[5,2,false],[6,4,false]],[],[],[],[],[[3,3]],30],[6,1,9,[[5,1,false],[3,4,false],[5,2,false],[6,4,false]],[],[],[],[],[[5,1]],20],[5,1,13,[[4,1,false],[3,4,false],[5,2,false],[6,4,false]],[],[],[],[],[[5,2]],19],[6,3,10,[[4,1,false],[3,4,false],[5,3,false],[6,4,false]],[],[],[],[],[[5,3]],16],[4,2,5,[[4,1,false],[3,4,false],[4,3,false],[6,4,false]],[],[],[],[],[[4,3]],12],[7,4,10,[[4,1,false],[3,4,false],[4,4,false],[6,4,false]],[],[],[],[],[[6,4]],4]],"##########|#........#|#..#.....#|##■#.#□..#|#...@....#|#...#..#.#|#.......★#|##########":[[6,4,10,[[2,3,true],[6,3,false]],[],[],[],[],[[6,3]],64],[2,2,7,[[2,3,true],[6,1,false]],[],[],[],[],[[2,3]],51],[3,1,1,[[2,4,true],[6,1,false]],[],[],[],[],[],47],[5,2,13,[[2,4,true],[6,1,false]],[],[],[],[],[],39],[1,4,7,[[2,4,true],[6,1,false]],[],[],[],[],[[2,4]],27],[2,4,4,[[3,4,true],[6,1,false]],[],[],[],[],[[3,4]],23],[3,4,12,[[4,4,true],[6,1,false]],[],[],[],[],[[4,4]],20],[4,4,12,[[5,4,true],[6,1,false]],[],[],[],[],[],16],[5,5,6,[[6,4,true],[6,1,false]],[],[],[],[],[],12],[6,5,2,[[6,4,true],[6,1,false]],[],[],[],[],[[6,4]],11],[7,3,13,[[6,3,true],[6,1,false]],[],[],[],[],[],7],[6,4,5,[[6,3,true],[6,1,false]],[],[],[],[],[],4]],"#########|##......#|#....#★.#|#.....#.#|#.■.....#|#.......#|#.@.■...#|##.....##|#########":[[4,7,10,[[2,4,true],[4,6,true]],[],[],[],[],[[4,6]],67],[2,5,7,[[2,4,true],[4,5,true]],[],[],[],[],[[2,4]],52],[5,5,10,[[2,3,true],[4,5,true]],[],[],[],[],[[4,5]],41],[3,4,6,[[2,3,true],[3,5,true]],[],[],[],[],[],37],[4,2,1,[[2,3,true],[3,5,true]],[],[],[],[],[],34],[1,3,7,[[2,3,true],[3,5,true]],[],[],[],[],[[2,3]],20],[2,1,5,[[3,3,true],[3,5,true]],[],[],[],[],[],13],[4,3,14,[[3,3,true],[3,5,true]],[],[],[],[],[],8],[4,2,7,[[3,3,true],[3,5,true]],[],[],[],[],[],4]],"#######|#★....#|###.□.#|#▤....#|#..@□.#|#...■▤#|#######":[[3,2,5,[[4,2,false],[4,4,false],[4,5,true]],["1,3","5,5"],[],[],[],[[4,2]],94],[5,4,10,[[5,2,false],[4,4,false],[4,5,true]],["1,3","5,5"],[],[],[],[[4,4]],90],[3,5,2,[[5,2,false],[3,4,false],[4,5,true]],["1,3","5,5"],[],[],[],[[3,4]],79],[4,3,9,[[5,2,false],[3,3,false],[4,5,true]],["1,3","5,5"],[],[],[],[[3,3]],76],[5,4,8,[[5,2,false],[2,3,false],[4,5,true]],["1,3","5,5"],[],[],[],[[5,5]],71],[2,4,7,[[5,2,false],[2,3,false],[4,5,true]],["1,3"],[],[],[],[],61],[5,5,10,[[5,2,false],[2,3,false],[4,5,true]],["1,3"],[],[],[],[[4,5]],54],[3,4,6,[[5,2,false],[2,3,false],[3,5,true]],["1,3"],[],[],[],[],50],[1,4,7,[[5,2,false],[2,3,false],[3,5,true]],["1,3"],[],[],[],[[1,3]],37],[1,3,5,[[5,2,false],[2,3,false],[3,5,true]],[],[],[],[],[[2,3]],32],[4,2,1,[[5,2,false],[4,3,false],[3,5,true]],[],[],[],[],[[4,3]],23],[5,4,10,[[5,2,false],[4,4,false],[3,5,true]],[],[],[],[],[[4,4]],20],[4,2,9,[[5,2,false],[3,4,false],[3,5,true]],[],[],[],[],[],16],[2,4,15,[[5,2,false],[3,4,false],[3,5,true]],[],[],[],[],[],8],[3,3,8,[[5,2,false],[3,4,false],[3,5,true]],[],[],[],[],[],5],[3,1,9,[[5,2,false],[3,4,false],[3,5,true]],[],[],[],[],[],2]],"########|#★#....#|#.#□...#|#.■.□.■#|#......#|#....#.#|#....#@#|########":[[6,4,10,[[3,2,false],[2,3,true],[4,3,false],[6,3,true]],[],[],[],[],[[6,3]],114],[4,2,13,[[3,2,false],[2,3,true],[4,3,false],[6,2,true]],[],[],[],[],[[4,3]],109],[3,4,6,[[3,2,false],[2,3,true],[4,4,false],[6,2,true]],[],[],[],[],[[4,4]],106],[3,1,5,[[3,2,false],[2,3,true],[5,4,false],[6,2,true]],[],[],[],[],[[3,2]],98],[6,4,10,[[3,3,false],[2,3,true],[5,4,false],[6,2,true]],[],[],[],[],[[5,4]],90],[3,2,5,[[3,3,false],[2,3,true],[4,4,false],[6,2,true]],[],[],[],[],[[3,3]],84],[4,3,5,[[3,4,false],[2,3,true],[4,4,false],[6,2,true]],[],[],[],[],[[4,4]],74],[3,3,5,[[3,4,false],[2,3,true],[4,6,false],[6,2,true]],[],[],[],[],[[3,4]],68],[4,5,10,[[3,5,false],[2,3,true],[4,6,false],[6,2,true]],[],[],[],[],[[3,5]],64],[2,4,5,[[2,5,false],[2,3,true],[4,6,false],[6,2,true]],[],[],[],[],[[2,5]],60],[3,6,10,[[2,6,false],[2,3,true],[4,6,false],[6,2,true]],[],[],[],[],[[2,6]],56],[1,3,5,[[1,6,false],[2,3,true],[4,6,false],[6,2,true]],[],[],[],[],[[2,3]],50],[3,4,9,[[1,6,false],[3,3,true],[4,6,false],[6,2,true]],[],[],[],[],[],46],[2,6,14,[[1,6,false],[3,3,true],[4,6,false],[6,2,true]],[],[],[],[],[],43],[4,3,13,[[1,6,false],[3,3,true],[4,6,false],[6,2,true]],[],[],[],[],[],35],[3,2,5,[[1,6,false],[3,3,true],[4,6,false],[6,2,true]],[],[],[],[],[[3,3]],28],[4,4,6,[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[],[],24],[6,3,8,[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[],[],21],[4,4,4,[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[],[],17],[4,5,10,[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[],[],14],[2,3,7,[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[],[],9],[2,3,12,[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[],[],6],[2,3,14,[[1,6,false],[3,4,true],[4,6,false],[6,2,true]],[],[],[],[],[],3]],"#########|#.....###|#@□.■.#★#|#.....#.#|#.□.□.□.#|#.......#|#########":[[2,1,1,[[2,2,false],[4,2,true],[2,4,false],[4,4,false],[6,4,false]],[],[],[],[],[[2,2]],127],[3,3,10,[[2,3,false],[4,2,true],[2,4,false],[4,4,false],[6,4,false]],[],[],[],[],[[2,3]],124],[4,3,11,[[1,3,false],[4,2,true],[2,4,false],[4,4,false],[6,4,false]],[],[],[],[],[[4,4]],119],[2,5,6,[[1,3,false],[4,2,true],[2,4,false],[4,5,false],[6,4,false]],[],[],[],[],[[2,4]],112],[5,5,10,[[1,3,false],[4,2,true],[2,3,false],[4,5,false],[6,4,false]],[],[],[],[],[[4,5]],104],[4,5,10,[[1,3,false],[4,2,true],[2,3,false],[3,5,false],[6,4,false]],[],[],[],[],[[3,5]],92],[1,4,6,[[1,3,false],[4,2,true],[2,3,false],[2,5,false],[6,4,false]],[],[],[],[],[[1,3]],80],[2,2,1,[[1,1,false],[4,2,true],[2,3,false],[2,5,false],[6,4,false]],[],[],[],[],[[2,3]],77],[4,1,9,[[1,1,false],[4,2,true],[2,4,false],[2,5,false],[6,4,false]],[],[],[],[],[[4,2]],70],[3,4,10,[[1,1,false],[4,3,true],[2,4,false],[2,5,false],[6,4,false]],[],[],[],[],[[2,4]],58],[1,3,5,[[1,1,false],[4,3,true],[1,4,false],[2,5,false],[6,4,false]],[],[],[],[],[[1,4]],48],[5,3,13,[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[6,4,false]],[],[],[],[],[],37],[7,4,11,[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[6,4,false]],[],[],[],[],[[6,4]],27],[5,4,11,[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[4,4,false]],[],[],[],[],[[4,4]],21],[4,4,15,[[1,1,false],[4,3,true],[1,5,false],[2,5,false],[3,4,false]],[],[],[],[],[[4,3]],20],[3,3,5,[[1,1,false],[4,2,true],[1,5,false],[2,5,false],[3,4,false]],[],[],[],[],[[3,4]],18],[5,2,13,[[1,1,false],[4,2,true],[1,5,false],[2,5,false],[3,5,false]],[],[],[],[],[],11],[5,3,0,[[1,1,false],[4,2,true],[1,5,false],[2,5,false],[3,5,false]],[],[],[],[],[],8],[5,3,4,[[1,1,false],[4,2,true],[1,5,false],[2,5,false],[3,5,false]],[],[],[],[],[],5],[7,4,10,[[1,1,false],[4,2,true],[1,5,false],[2,5,false],[3,5,false]],[],[],[],[],[],2]],"#########|##.□...##|#.....□.#|#.......#|#◇.@.□..#|#□.#.#..#|#..#★#..#|#########":[[6,4,8,[[3,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],["1,4"],[],[[5,4]],153],[3,3,13,[[3,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],["1,4"],[],[],145],[2,1,13,[[3,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],["1,4"],[],[[3,1]],133],[1,3,4,[[4,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],["1,4"],[],[[1,4]],127],[2,4,7,[[4,1,false],[6,2,false],[3,4,false],[1,5,false]],[],[],[],[],[[3,4]],121],[4,4,7,[[4,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],[],[],[],115],[7,2,11,[[4,1,false],[6,2,false],[5,4,false],[1,5,false]],[],[],[],[],[[6,2]],101],[6,2,8,[[4,1,false],[5,2,false],[5,4,false],[1,5,false]],[],[],[],[],[[5,2]],97],[6,4,8,[[4,1,false],[4,2,false],[5,4,false],[1,5,false]],[],[],[],[],[[5,4]],89],[5,2,11,[[4,1,false],[4,2,false],[3,4,false],[1,5,false]],[],[],[],[],[[4,2]],77],[5,1,9,[[4,1,false],[3,2,false],[3,4,false],[1,5,false]],[],[],[],[],[[4,1]],74],[3,3,5,[[3,1,false],[3,2,false],[3,4,false],[1,5,false]],[],[],[],[],[],68],[1,4,7,[[3,1,false],[3,2,false],[3,4,false],[1,5,false]],[],[],[],[],[[1,5]],55],[2,3,1,[[3,1,false],[3,2,false],[3,4,false],[1,6,false]],[],[],[],[],[],51],[4,2,11,[[3,1,false],[3,2,false],[3,4,false],[1,6,false]],[],[],[],[],[[3,2]],39],[4,1,9,[[3,1,false],[2,2,false],[3,4,false],[1,6,false]],[],[],[],[],[[3,1]],36],[4,4,8,[[2,1,false],[2,2,false],[3,4,false],[1,6,false]],[],[],[],[],[[3,4]],27],[1,5,6,[[2,1,false],[2,2,false],[1,4,false],[1,6,false]],[],[],[],[],[[1,4]],22],[3,2,9,[[2,1,false],[2,2,false],[1,3,false],[1,6,false]],[],[],[],[],[[2,2]],16],[1,4,5,[[2,1,false],[1,2,false],[1,3,false],[1,6,false]],[],[],[],[],[],10],[2,5,7,[[2,1,false],[1,2,false],[1,3,false],[1,6,false]],[],[],[],[],[],5],[4,4,9,[[2,1,false],[1,2,false],[1,3,false],[1,6,false]],[],[],[],[],[],2]],"########|#......#|#↻■□...#|#......#|#.□□..@#|#....###|#.....★#|########":[[3,3,5,[[2,2,true],[3,2,false],[2,4,false],[3,4,false]],[],["1,2"],[],[],[[3,4]],134],[4,5,10,[[2,2,true],[3,2,false],[2,4,false],[3,5,false]],[],["1,2"],[],[],[[3,5]],130],[3,1,13,[[2,2,true],[3,2,false],[2,4,false],[2,5,false]],[],["1,2"],[],[],[[3,2]],119],[3,5,14,[[2,2,true],[3,4,false],[2,4,false],[2,5,false]],[],["1,2"],[],[],[[2,5]],105],[3,3,13,[[2,2,true],[3,4,false],[2,4,false],[1,5,false]],[],["1,2"],[],[],[[3,4]],99],[3,4,12,[[2,2,true],[3,5,false],[2,4,false],[1,5,false]],[],["1,2"],[],[],[[2,4]],98],[2,5,6,[[2,2,true],[3,5,false],[1,4,false],[1,5,false]],[],["1,2"],[],[],[[3,5]],96],[2,1,13,[[2,2,true],[4,5,false],[1,4,false],[1,5,false]],[],["1,2"],[],[],[[2,2]],83],[2,2,12,[[2,3,true],[4,5,false],[1,4,false],[1,5,false]],[],["1,2"],[],[],[[1,2]],82],[1,3,4,[[2,3,true],[4,5,false],[1,4,false],[1,5,false]],[],[],[],[],[[2,3]],79],[4,6,2,[[3,3,true],[4,5,false],[1,4,false],[1,5,false]],[],[],[],[],[[4,5]],65],[4,4,12,[[3,3,true],[4,3,false],[1,4,false],[1,5,false]],[],[],[],[],[],60],[2,4,7,[[3,3,true],[4,3,false],[1,4,false],[1,5,false]],[],[],[],[],[],55],[4,2,9,[[3,3,true],[4,3,false],[1,4,false],[1,5,false]],[],[],[],[],[[4,3]],44],[3,4,3,[[3,3,true],[4,4,false],[1,4,false],[1,5,false]],[],[],[],[],[[4,4]],36],[6,4,8,[[3,3,true],[5,4,false],[1,4,false],[1,5,false]],[],[],[],[],[[5,4]],27],[2,3,5,[[3,3,true],[3,4,false],[1,4,false],[1,5,false]],[],[],[],[],[[3,3]],18],[3,3,1,[[4,3,true],[3,4,false],[1,4,false],[1,5,false]],[],[],[],[],[[3,4]],17],[4,5,10,[[4,3,true],[3,5,false],[1,4,false],[1,5,false]],[],[],[],[],[[3,5]],14],[5,3,13,[[4,3,true],[2,5,false],[1,4,false],[1,5,false]],[],[],[],[],[],7],[4,4,5,[[4,3,true],[2,5,false],[1,4,false],[1,5,false]],[],[],[],[],[],4]]};
 const pastSig = h => {
   const left = (list, used) => list.filter((t, i) => !(used && used[i])).map(t => `${t.x},${t.y}`);
   return hintKey({ px: h.px, py: h.py, locks: h.keyLocked, crs: h.crates.map(c => [c.x, c.y, c.fragile ? 2 : !!c.heavy]), cks: h.crackedBlocks.map(b => `${b.x},${b.y}`),
     rts: left(turntables, h.turntableUsed), rsts: left(resetTiles, h.resetUsed), invs: left(invertTiles, h.invertUsed), cols: h.collapseTiles.map(t => `${t.x},${t.y}`), phs: left(phaseTiles, h.phaseUsed) });
 };
 
-// 지금 상태에서 목표까지 몇 수인지. 못 가면 -1, 너무 넓어서 모르면 null
-async function movesTo(now, target, alive, maxDepth = 24, limit = 60000) {
-  const want = hintSig(target);
-  if (hintSig(now) === want) return 0;
+// 힌트에는 꼭 필요한 충전만 보여준다. 남은 풀이(keys)를 그대로 눌렀을 때 골인하는 충전 조합을 모두 찾아,
+// 그중 어느 것으로 와도 도착한 것으로 치고(accept), 보여줄 때는 원래 충전에서 뺄 수 있는 것을 모두 뺀다(show)
+const LOCK_KEYS = ['U', 'D', 'L', 'R'];
+const withLocks = (s, m) => ({ ...s, locks: { U: !!(m & 1), D: !!(m & 2), L: !!(m & 4), R: !!(m & 8) } });
+const lockBits = s => LOCK_KEYS.reduce((m, k, i) => m | (s.locks[k] ? 1 << i : 0), 0);
+const bitCount = m => (m & 1) + (m >> 1 & 1) + (m >> 2 & 1) + (m >> 3 & 1);
+
+// 골인까지 4수 이하인지 보고, 그렇다면 골인 바로 앞 장면을 함께 준다. 충전이 가장 적게 남는 길을 고른다
+function nearGoal(now) {
+  let layer = [now];
+  const seen = new Set([hintKey(now)]);
+  for (let left = 1; left <= HINT_NEAR; left++) {
+    const next = [];
+    let last = null;
+    for (const s of layer) for (const k of LOCK_KEYS) {
+      const t = hintStep(s, k), tk = hintKey(t);
+      if (atGoal(t)) { if (!last || bitCount(lockBits(s)) < bitCount(lockBits(last))) last = s; continue; }
+      if (!seen.has(tk)) { seen.add(tk); next.push(t); }
+    }
+    if (last) {
+      return { left, scene: sceneOf(last, [[goal.x, goal.y]]) };
+    }
+    layer = next;
+  }
+  return null;
+}
+
+// 지금 상태에서 목표까지 몇 수인지. 못 가면 -1, 골인이 더 가까우면 -2, 너무 넓어서 모르면 null
+async function movesTo(now, accept, alive, maxDepth = 24, limit = 60000) {
+  if (accept.has(hintKey(now))) return 0;
   const seen = new Set([hintKey(now)]);
   let layer = [now], turn = performance.now();
   for (let depth = 1; layer.length; depth++) {
     if (depth > maxDepth) return null;
     const more = [];
+    let hit = false, goalFirst = false;
     for (const s of layer) for (const k of 'UDLR') {
       if (performance.now() - turn > 12) { await new Promise(r => setTimeout(r)); turn = performance.now(); if (!alive()) return null; }
       const t = hintStep(s, k), tk = hintKey(t);
       if (seen.has(tk)) continue;
-      if (hintSig(t) === want) return depth;
+      if (atGoal(t)) { goalFirst = true; continue; }
+      if (accept.has(tk)) hit = true;
       seen.add(tk); more.push(t);
     }
+    if (goalFirst) return -2;
+    if (hit) return depth;
     if (seen.size > limit) return null;
     layer = more;
   }
@@ -6270,43 +6359,83 @@ async function movesTo(now, target, alive, maxDepth = 24, limit = 60000) {
 function tableNext() {
   const table = !dailyMode && HINT_TABLE[stageKey(stageIdx)];
   if (!table) return null;
-  const list = table.map(([must, px, py, l, crs, cks, rts, rsts, invs]) => ({ must: !!must, state: { px, py, crs, cks, rts, rsts, invs, cols: [], hw: [], phs: [], locks: Object.fromEntries('UDLR'.split('').map(k => [k, l.includes(k)])) } }));
+  const list = table.map(([px, py, bits, crs, cks, rts, rsts, invs, focus, rest]) =>
+    ({ ...sceneOf(withLocks({ px, py, crs, cks, rts, rsts, invs, cols: [], hw: [], phs: [] }, bits), focus), rest }));
   const moves = movesSinceReset();
-  const visited = new Set((moves ? history.slice(-moves).map(pastSig) : []).concat(hintSig(hintState())));
+  const visited = new Set((moves ? history.slice(-moves).map(pastSig) : []).concat(hintKey(hintState())));
   let next = 0;
-  list.forEach((c, i) => { if (visited.has(hintSig(c.state))) next = i + 1; });
+  list.forEach((c, i) => { if ([...visited].some(k => c.accept.has(k))) next = i + 1; });
   return list.slice(next);
 }
 
-// 한 번 본 힌트는 그 순간에 도착할 때까지 그대로 둔다
+// 보던 힌트. prev는 그 전에 보던 힌트, at은 힌트를 본 때의 수
 let hintTarget = null;
-async function chooseHint(alive) {
-  const now = hintState(), id = getMapId(), moves = movesSinceReset();
-  if (hintTarget && hintTarget.id === id) {
-    const passed = (moves ? history.slice(-Math.min(moves, Math.max(0, history.length - hintTarget.at))) : []).some(h => pastSig(h) === hintTarget.sig);
-    const d = passed ? 0 : await movesTo(now, hintTarget.state, alive, hintTarget.ahead + 6);
-    if (!alive()) return undefined;
-    if (d > 0) return { state: hintTarget.state };
-    hintTarget = null;
+// 힌트를 본 때보다 앞으로 되돌리거나 다시 시작하면, 그때 보던 힌트로 함께 돌아간다
+function rewindHint() {
+  if (!hintTarget || hintTarget.id !== getMapId()) return hintTarget = null;
+  const moves = movesSinceReset();
+  while (hintTarget.prev && moves < hintTarget.at) hintTarget = hintTarget.prev;
+  hintTarget.at = Math.min(hintTarget.at, moves);
+  return hintTarget;
+}
+// 보던 힌트의 모습을 아직 만들 수 있는지. 상자나 판이 달라져 못 만들 때만 거짓이고, 너무 넓어서 모르면 그대로 둔다
+async function canReach(now, t, near, alive) {
+  if ([...PAD_LISTS, 'cols'].some(k => t.state[k].some(v => !now[k].includes(v)))) return false;
+  const d = near ? await layersTo(now, t.accept, alive, near.left) : await layersTo(now, t.accept, alive);
+  return near ? d > 0 : d !== -1; // 골인이 코앞인데 힌트가 더 멀면 이미 지나친 것이다
+}
+async function layersTo(now, accept, alive, maxDepth = 999) {
+  const seen = new Set([hintKey(now)]);
+  let layer = [now], turn = performance.now();
+  for (let depth = 1; layer.length; depth++) {
+    if (depth > maxDepth || seen.size > HINT_STATE_LIMIT) return null;
+    const next = [];
+    for (const s of layer) for (const k of LOCK_KEYS) {
+      if (performance.now() - turn > 12) { await new Promise(r => setTimeout(r)); turn = performance.now(); if (!alive()) return null; }
+      const t = hintStep(s, k), tk = hintKey(t);
+      if (seen.has(tk) || atGoal(t)) continue;
+      if (accept.has(tk)) return depth;
+      seen.add(tk); next.push(t);
+    }
+    layer = next;
   }
-  const keep = (state, must, ahead) => { hintTarget = { id, state, must, ahead, sig: hintSig(state), at: history.length }; return { state }; };
+  return -1;
+}
+async function chooseHint(alive) {
+  const now = hintState(), id = getMapId(), moves = movesSinceReset(), near = nearGoal(now), seenHint = rewindHint();
+  if (near && near.left === 1) return { lastMove: true };
+  if (seenHint) {
+    const since = moves - seenHint.at;
+    const arrived = seenHint.accept.has(hintKey(now)) || (since ? history.slice(-since) : []).some(h => seenHint.accept.has(pastSig(h)));
+    const stay = !arrived && await canReach(now, seenHint, near, alive);
+    if (!alive()) return undefined;
+    if (stay) return { state: seenHint.show };
+  }
+  // rest: 그 장면에서 골인까지 남는 수
+  const keep = (scene, ahead, rest) => {
+    // 지금과 자리가 다른 상자도 또렷하게 보이도록 적어 둔다
+    scene.show.also = scene.show.crs.filter(c => !now.crs.some(o => o[0] === c[0] && o[1] === c[1]));
+    hintTarget = { id, ...scene, ahead, rest, at: moves, prev: seenHint };
+    return { state: scene.show };
+  };
+  if (near) return keep(near.scene, near.left - 1, 1);
   const later = tableNext();
+  let spare = null; // 표의 순간까지 얼마나 먼지 모를 때, 새로 찾기도 너무 크면 이것을 보여준다
   if (later) for (const c of later) {
-    const d = await movesTo(now, c.state, alive, 24, 120000);
+    const d = await movesTo(now, c.accept, alive, 999, 120000);
     if (!alive()) return undefined;
     if (d !== null && d >= 0 && d < HINT_MIN_AHEAD) continue;
-    if (d === -1) break; // 다른 길로 왔으니 지금 상태에서 새로 찾는다
-    return keep(c.state, c.must, d || 18);
+    if (d === null) spare = c;
+    if (d === null || d < 0 || d > HINT_CHANGE_MAX + HINT_NEAR) break; // 다른 길로 왔으니 지금 상태에서 새로 찾는다
+    return keep(c, d, c.rest);
   }
   const found = await findHint(now, alive);
+  if (found === null && spare) return keep(spare, HINT_CHANGE_MAX, spare.rest);
   if (!found || found.dead) return found;
-  const must = found.scenes.find(c => c.ahead >= HINT_MIN_AHEAD);
-  if (must && (must.ahead <= HINT_MAX_AHEAD || !found.pick)) return keep(must.state, true, must.ahead);
-  if (found.pick) return keep(found.pick.state, false, found.pick.ahead);
-  return found.left === 1 ? { lastMove: true } : null;
+  return found.pick ? keep(found.pick.scene, found.pick.ahead, found.left - found.pick.ahead) : null;
 }
 
-// 꼭 지나는 순간이 가까이 없을 때: 풀이에서 준비가 막 끝난 순간을 고른다
+// 풀이의 각 순간이 얼마나 중요한지: 준비가 막 끝난 순간이면 key가 참이다
 function momentScores(from, steps, min, max) {
   const all = [from, ...steps.map(c => c.s)];
   const count = s => +s.locks.U + +s.locks.D + +s.locks.L + +s.locks.R;
@@ -6317,9 +6446,9 @@ function momentScores(from, steps, min, max) {
   const spots = s => s.crs.map(c => c.join()).sort().join(';');
   const lastSpots = spots(all[all.length - 1]);
   return all.map((s, i) => {
-    if (i < min || i > max) return -1;
+    if (i < min || i > max) return { key: false };
     const before = all[i - 1], after = all[i + 1];
-    let v = 3 * steps[i - 1].share + Math.min(2, count(s)) * 0.6;
+    let v = 0;
     if (pads(after) < pads(s)) v += 3;
     if (after.cks.length < s.cks.length) v += 2.5;
     if (spots(after) !== spots(s) && s.crs.some(c => c[2] === true && !after.crs.some(d => d.join() === c.join()))) v += 3;
@@ -6327,17 +6456,22 @@ function momentScores(from, steps, min, max) {
     let run = 0;
     while (rebound(i + 1 + run)) run++;
     if (run >= 2 && !rebound(i)) v += 1.5 + Math.min(run, 4) * 0.5;
-    return v;
+    return { key: v >= 2.5 };
   });
 }
 function pickMoment(from, steps) {
-  // 클리어 두 수 전까지만 고른다. 4수 이하로 남았으면 더 가까운 순간도 보고, 2수 남았으면 바로 다음 순간을 보여준다.
-  const left = steps.length, min = left > 4 ? HINT_MIN_AHEAD : 1;
-  const max = Math.min(HINT_MAX_AHEAD, left === 2 ? 1 : left - 2);
+  // 어느 최단 풀이로 가든 거치는 중요한 장면 중 가장 가까운 것. 없으면 가장 많은 풀이가 지나는 장면을 고른다
+  const min = HINT_MIN_AHEAD, max = Math.min(HINT_SOON, steps.length - 2);
   const v = momentScores(from, steps, min, max);
-  let best = 0;
-  for (let i = min; i <= max; i++) if (v[i] > (best ? v[best] : 0)) best = i;
-  return best ? { ahead: best, state: steps[best - 1].s } : null;
+  let best = Math.max(0, v.findIndex((m, i) => m.key && steps[i - 1].share > 0.999));
+  if (!best) {
+    let top = -1;
+    for (let i = min; i <= max; i++) {
+      const worth = steps[i - 1].share + (v[i].key ? 0.2 : 0);
+      if (worth > top + 1e-9) { top = worth; best = i; }
+    }
+  }
+  return best ? { ahead: best, scene: sceneOf(steps[best - 1].s) } : null;
 }
 
 // 맵마다 이만큼 다시 시작하면 눈 버튼이 나타난다. 0이면 처음부터 보인다.
@@ -6353,7 +6487,7 @@ function countHintTry() {
   try { localStorage.setItem('rebound_hint_tries_v1', JSON.stringify(hintTries)); } catch (_) {}
   if (hintTries[id] === HINT_TRIES) { updateGameHUD(); nudge('hintBtn'); }
 }
-const hintAvailable = () => !editorOpen && (getActiveStage()?.par ?? 99) > 4 && (hintTries[getMapId()] || 0) >= HINT_TRIES;
+const hintAvailable = () => !editorOpen && (hintTries[getMapId()] || 0) >= HINT_TRIES;
 
 // 헤매는 게 보이면 눈 버튼이 스스로 눈에 띄어 힌트가 있다는 걸 알린다.
 // 다시 시작 3번, 되돌리기 15번, 또는 최단 수보다 한참 많이 움직인 것이 각각 1이고, 합이 1이 되면 알린다.
@@ -6392,61 +6526,120 @@ async function noteStruggle(what) {
   hintCallTimer = setTimeout(stopHintCall, 7000);
 }
 
+const nudgeTimers = {};
 function nudge(id) {
   const el = document.getElementById(id);
   el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge');
+  clearTimeout(nudgeTimers[id]);
+  nudgeTimers[id] = setTimeout(() => el.classList.remove('nudge'), 1700);
 }
+// 표시를 남겨 두면 화면을 옮겨 버튼이 다시 나타날 때 또 반짝인다
+function stopNudges() { for (const id of ['undoBtn', 'hintBtn']) document.getElementById(id).classList.remove('nudge'); }
 
-// 판은 그대로 두고, 캐릭터와 상자가 그 순간의 자리로 갔다가 손을 떼면 돌아온다
+// 내 판은 그대로 두고, 목표 순간의 판을 옆에 작게 보여준다. 켜 둔 채로 움직일 수 있다
 const hintStill = matchMedia('(prefers-reduced-motion: reduce)');
-function showHintBoard(s) {
-  hintLive = { player, crates, crackedBlocks, turntables, resetTiles, invertTiles, phaseTiles, collapseTiles, hardenedWalls, keyLocked, plungerAnim, crumbs, recoilWaves, bumpOffset, pushLean };
-  const cell = t => { const [x, y] = t.split(',').map(Number); return { x, y }; };
+
+// 잠깐 목표 상태로 바꿔 작은 판에 그리고 곧바로 되돌린다. 같은 그리기 코드를 써서 두 판의 모양이 늘 같다
+function drawHintBoard(target, w, h) {
+  const keep = { ctx, viewW, viewH, chargePen, player, crates, crackedBlocks, turntables, resetTiles, invertTiles, phaseTiles, collapseTiles, hardenedWalls, keyLocked, plungerAnim, crumbs, recoilWaves, bumpOffset, pushLean, goalGlance, blinking, fxActive };
+  const s = hintLive, cell = t => { const [x, y] = t.split(',').map(Number); return { x, y }; };
   const pads = (list, left) => list.map(t => ({ ...t, used: !left.includes(`${t.x},${t.y}`), popped: true, pop: 0 }));
-  const from = (now, x, y) => now && !hintStill.matches ? { rx: now.rx, ry: now.ry } : { rx: x, ry: y };
-  const old = crates;
-  player = { ...player, x: s.px, y: s.py, ...from(player, s.px, s.py), sx: 1, sy: 1, spinVisual: 0 };
-  crates = s.crs.map(([x, y, kind], i) => ({ x, y, ...from(old.length === s.crs.length ? old[i] : null, x, y), heavy: kind === true, fragile: kind === 2 }));
-  crackedBlocks = crackedBlocks.map(b => ({ ...b, gone: !s.cks.includes(`${b.x},${b.y}`) }));
-  turntables = pads(turntables, s.rts); resetTiles = pads(resetTiles, s.rsts); invertTiles = pads(invertTiles, s.invs); phaseTiles = pads(phaseTiles, s.phs);
-  collapseTiles = s.cols.map(cell); hardenedWalls = s.hw.slice();
-  keyLocked = { ...s.locks };
-  plungerAnim = { ...plungerAnim };
-  crumbs = []; recoilWaves = []; bumpOffset = { x: 0, y: 0 }; pushLean = null;
-  hintGliding = true;
-  document.getElementById('viewGame').classList.add('hint-view');
-  document.getElementById('hintBtn').setAttribute('aria-pressed', 'true');
-  wakeRender();
+  try {
+    ctx = target; viewW = w; viewH = h; chargePen = boardTile() < 28 ? 7.5 : 5.5;
+    player = { ...player, x: s.px, y: s.py, rx: s.px, ry: s.py, lookX: 0, lookY: 0, sx: 1, sy: 1, spinVisual: 0 };
+    crates = s.crs.map(([x, y, kind]) => ({ x, y, rx: x, ry: y, heavy: kind === true, fragile: kind === 2 }));
+    crackedBlocks = s.cks.map(cell);
+    turntables = pads(turntables, s.rts); resetTiles = pads(resetTiles, s.rsts); invertTiles = pads(invertTiles, s.invs); phaseTiles = pads(phaseTiles, s.phs);
+    collapseTiles = s.cols.map(cell); hardenedWalls = s.hw.slice();
+    keyLocked = { ...s.locks };
+    plungerAnim = { U: +s.locks.U, D: +s.locks.D, L: +s.locks.L, R: +s.locks.R };
+    crumbs = []; recoilWaves = []; bumpOffset = { x: 0, y: 0 }; pushLean = null; goalGlance = null; blinking = false;
+    drawGameBoard();
+  } finally {
+    ({ ctx, viewW, viewH, chargePen, player, crates, crackedBlocks, turntables, resetTiles, invertTiles, phaseTiles, collapseTiles, hardenedWalls, keyLocked, plungerAnim, crumbs, recoilWaves, bumpOffset, pushLean, goalGlance, blinking, fxActive } = keep);
+  }
 }
 
-function closeHint(restore = true) {
+// 캐릭터와 이번 순간에 중요한 칸만 또렷하게 두고 나머지는 흐리게 한다
+function markHint(c, tile) {
+  const { px, py, focus, also } = hintLive;
+  const keep = new Set([[px, py], ...focus, ...(also || []).map(q => [q[0], q[1]])].map(String));
+  c.fillStyle = 'rgba(255,250,240,.68)';
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (!keep.has(`${x},${y}`)) c.fillRect(8 + x * tile, 8 + y * tile, tile, tile);
+}
+
+// 오른쪽과 위 중 내 판을 더 크게 둘 수 있는 쪽에 놓는다. 자리가 모자란 만큼만 내 판이 비키거나 작아진다
+function placeHint() {
+  const box = document.getElementById('hintSide');
+  if (!hintLive) { hintLayout = null; canvas.style.transform = ''; box.hidden = true; return; }
+  const PAD = 10, GAP = 18, EDGE = 8, RATIO = 0.62, spare = GAP + 2 * EDGE + 2 * PAD;
+  // 판은 760px까지만 쓰므로 넓은 창에서는 그 바깥 빈 곳도 쓴다
+  const full = boardTile(), AH = stageArea.clientHeight, AW = Math.min(window.innerWidth, 1200);
+  const beside = Math.min(full, (AW - spare) / (cols * (1 + RATIO))), above = Math.min(full, (AH - spare) / (rows * (1 + RATIO)));
+  const side = beside >= above, tile = side ? beside : above, small = Math.floor(tile * RATIO);
+  const W = cols * tile, H = rows * tile, w = cols * small + 2 * PAD, h = rows * small + 2 * PAD;
+  const free = side ? (AW - W) / 2 : (AH - H) / 2, need = (side ? w : h) + GAP + EDGE;
+  const move = Math.round(Math.max(0, Math.min(free - EDGE, need - free)));
+  hintLayout = { side, move, tile, small };
+  canvas.style.transform = `${side ? `translateX(${-move}px)` : `translateY(${move}px)`} scale(${tile / full})`;
+  box.style.left = (stageArea.clientWidth - AW) / 2 + (side ? (AW + W) / 2 - move + GAP : (AW - w) / 2) + 'px';
+  box.style.top = (side ? (AH - h) / 2 : (AH - H) / 2 + move - GAP - h) + 'px';
+  box.style.width = w + 'px'; box.style.height = h + 'px';
+  // drawGameBoard는 둘레에 16을 비우므로 그만큼 크게 그린다
+  const mini = box.firstElementChild, dpr = Math.min(window.devicePixelRatio || 1, 2), mw = cols * small + 16, mh = rows * small + 16;
+  mini.width = Math.round(mw * dpr); mini.height = Math.round(mh * dpr);
+  mini.style.width = mw + 'px'; mini.style.height = mh + 'px';
+  const target = mini.getContext('2d');
+  target.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawHintBoard(target, mw, mh);
+  markHint(target, small);
+  box.hidden = false;
+}
+
+function showHintBoard(s) {
+  hintLive = s;
+  document.getElementById('hintSide').classList.remove('lost');
+  document.getElementById('hintBtn').setAttribute('aria-pressed', 'true');
+  placeHint(); placeTutorial();
+}
+
+function closeHint() {
   hintHeld = false;
-  hintJob++;
+  hintJob++; hintFollow++;
   document.getElementById('hintBtn').classList.remove('pressed', 'busy');
   if (!hintLive) return;
-  const seen = { player, crates, crackedBlocks, plungerAnim };
-  if (restore) {
-    ({ player, crates, crackedBlocks, turntables, resetTiles, invertTiles, phaseTiles, collapseTiles, hardenedWalls, keyLocked, plungerAnim, crumbs, recoilWaves, bumpOffset, pushLean } = hintLive);
-    if (!hintStill.matches) {
-      player.rx = seen.player.rx; player.ry = seen.player.ry;
-      if (crates.length === seen.crates.length) crates.forEach((c, i) => { c.rx = seen.crates[i].rx; c.ry = seen.crates[i].ry; });
-      crackedBlocks.forEach((b, i) => { b.alpha = seen.crackedBlocks[i].alpha; });
-      plungerAnim = seen.plungerAnim;
-    }
-  }
   hintLive = null;
-  document.getElementById('viewGame').classList.remove('hint-view');
   document.getElementById('hintBtn').setAttribute('aria-pressed', 'false');
-  if (restore) wakeRender();
+  placeHint(); placeTutorial();
 }
 
-// 힌트가 보이는 동안 판을 바꾸는 입력(이동, 되돌리기, 다시 시작)은 첫 번째에 힌트만 끈다. 돌아온 자리를 보고 다음 입력부터 실행한다.
-// 아직 계산 중이라 보이는 게 없으면 계산만 멈추고 입력은 그대로 실행한다
-function dismissHint() {
-  if (!hintHeld) return false;
-  const showing = !!hintLive;
+// 힌트를 켠 채 움직였을 때: 그 순간과 똑같아지면 끈다. 조금 헤매는 동안에는 그대로 둔다.
+// 그 모습을 만들 수 없게 됐을 때만 지금 자리에서 다시 고르고, 정말 막혔을 때만 되돌리기를 가리킨다
+async function followHint() {
+  const target = rewindHint();
+  if (!hintLive) return;
+  const now = hintState(), job = ++hintFollow, alive = () => job === hintFollow;
+  if (cleared) return closeHint();
+  const near = nearGoal(now);
+  if (near && near.left === 1) { closeHint(); return glanceAtGoal(); }
+  if (target?.accept.has(hintKey(now))) return closeHint();
+  if (target && hintLive !== target.show) showHintBoard(target.show); // 되돌려서 앞의 힌트로 돌아왔다
+  const box = document.getElementById('hintSide');
+  const found = await chooseHint(alive);
+  if (!alive()) return;
+  if (found?.state) return found.state === hintLive ? box.classList.remove('lost') : showHintBoard(found.state);
+  if (found?.dead) {
+    if (!box.classList.contains('lost')) nudge('undoBtn');
+    return box.classList.add('lost');
+  }
+  if (!found) return; // 계산이 너무 크면 보던 것을 그대로 둔다
   closeHint();
-  return showing;
+  glanceAtGoal();
+}
+
+function glanceAtGoal() {
+  goalGlance = { who: player, at: history.length, start: performance.now() };
+  wakeRender();
 }
 
 async function openHint() {
@@ -6466,8 +6659,7 @@ async function openHint() {
   }
   if (found.lastMove) {
     closeHint();
-    goalGlance = { who: player, at: history.length, start: performance.now() };
-    return wakeRender();
+    return glanceAtGoal();
   }
   showHintBoard(found.state);
 }
@@ -6491,7 +6683,7 @@ async function openHint() {
   btn.addEventListener('pointercancel', () => { pressedAt = 0; closeHint(); });
   btn.addEventListener('click', e => { if (e.detail === 0) press(); }); // 키보드나 화면 읽기 프로그램으로 누를 때
   btn.addEventListener('contextmenu', e => e.preventDefault());
-  window.addEventListener('blur', () => { pressedAt = 0; closeHint(); });
+  window.addEventListener('blur', () => { if (pressedAt) closeHint(); pressedAt = 0; }); // 누르고 있던 것만 끈다
   window.addEventListener('keydown', e => { if (e.code === 'KeyH' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) press(); });
   window.addEventListener('keyup', e => { if (e.code === 'KeyH') release(); });
 }
