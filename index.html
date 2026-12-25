@@ -6379,6 +6379,15 @@ function rewindHint() {
   hintTarget.at = Math.min(hintTarget.at, moves);
   return hintTarget;
 }
+// 힌트에 도착했는지. 충전이 달라도 같은 자리, 같은 판에서 골인까지 남은 수가 힌트보다 많지 않으면 똑같이 잘 온 것이다
+const spotOf = key => key.replace(/,[01]{4}(?=\|)/, '');
+async function arrivedAt(key, t, alive) {
+  if (t.accept.has(key)) return true;
+  if (spotOf(key) !== spotOf(hintKey(t.state))) return false;
+  const locks = key.split('|')[0].split(',')[2];
+  const found = await findHint(withLocks(t.state, LOCK_KEYS.reduce((m, _, i) => m | (+locks[i] << i), 0)), alive);
+  return !!found && found.left <= t.rest;
+}
 // 보던 힌트의 모습을 아직 만들 수 있는지. 상자나 판이 달라져 못 만들 때만 거짓이고, 너무 넓어서 모르면 그대로 둔다
 async function canReach(now, t, near, alive) {
   if ([...PAD_LISTS, 'cols'].some(k => t.state[k].some(v => !now[k].includes(v)))) return false;
@@ -6405,9 +6414,14 @@ async function layersTo(now, accept, alive, maxDepth = 999) {
 async function chooseHint(alive) {
   const now = hintState(), id = getMapId(), moves = movesSinceReset(), near = nearGoal(now), seenHint = rewindHint();
   if (near && near.left === 1) return { lastMove: true };
+  let arrived = false;
   if (seenHint) {
     const since = moves - seenHint.at;
-    const arrived = seenHint.accept.has(hintKey(now)) || (since ? history.slice(-since) : []).some(h => seenHint.accept.has(pastSig(h)));
+    for (const key of new Set([hintKey(now), ...(since ? history.slice(-since).map(pastSig) : [])])) {
+      arrived = await arrivedAt(key, seenHint, alive);
+      if (!alive()) return undefined;
+      if (arrived) break;
+    }
     const stay = !arrived && await canReach(now, seenHint, near, alive);
     if (!alive()) return undefined;
     if (stay) return { state: seenHint.show };
@@ -6423,6 +6437,7 @@ async function chooseHint(alive) {
   const later = tableNext();
   let spare = null; // 표의 순간까지 얼마나 먼지 모를 때, 새로 찾기도 너무 크면 이것을 보여준다
   if (later) for (const c of later) {
+    if (arrived && c.rest >= seenHint.rest) continue;
     const d = await movesTo(now, c.accept, alive, 999, 120000);
     if (!alive()) return undefined;
     if (d !== null && d >= 0 && d < HINT_MIN_AHEAD) continue;
@@ -6623,7 +6638,9 @@ async function followHint() {
   if (cleared) return closeHint();
   const near = nearGoal(now);
   if (near && near.left === 1) { closeHint(); return glanceAtGoal(); }
-  if (target?.accept.has(hintKey(now))) return closeHint();
+  const arrived = target && await arrivedAt(hintKey(now), target, alive);
+  if (!alive()) return;
+  if (arrived) return closeHint();
   if (target && hintLive !== target.show) showHintBoard(target.show); // 되돌려서 앞의 힌트로 돌아왔다
   const box = document.getElementById('hintSide');
   const found = await chooseHint(alive);
