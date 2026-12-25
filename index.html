@@ -1256,20 +1256,36 @@
 .design-mode button:disabled { opacity:.35; }
 .design-extra { display:flex; gap:10px; align-items:center; }
 .design-extra button { min-height:40px; padding:0 8px; color:var(--ink-muted); font-size:10px; }
-.design-extra button[aria-pressed=true] { color:var(--cap-blue); font-weight:800; }
 .design-extra button:disabled { opacity:.4; }
 #switchboard button:focus-visible, .design-mode button:focus-visible { outline:2px solid var(--cap-blue); outline-offset:3px; }
 @media(max-height:650px) { .design-stage-heading {top:10px;} .macropad-tray {padding-top:65px;} }
 
 
 #viewSelect {gap:0;}
-.switchboard {width:100%;display:flex;flex-direction:column;padding:26px 0 0;border:0;gap:0;background:none;box-shadow:none;border-radius:0;flex-shrink:0;}
-.chapter-index {display:flex;justify-content:space-between;border-bottom:1px solid var(--lip-stone);}
+.switchboard {width:100%;display:flex;flex-direction:row;flex-wrap:nowrap;padding:26px 0 0;border:0;gap:0;background:none;box-shadow:none;border-radius:0;flex-shrink:0;}
+.chapter-index {flex:1 1 auto;display:flex;justify-content:space-between;border-bottom:1px solid var(--lip-stone);}
 .index-key {color:#59564f;font-size:15px;font-weight:700;min-height:44px;min-width:38px;position:relative;}
 .index-key[aria-pressed=true] {color:var(--ink);font-weight:800;}
 .index-key[aria-pressed=true]::after {content:'';position:absolute;bottom:-1px;left:10px;right:10px;height:3px;background:var(--ink);}
-.design-extra {padding:8px 0 0;justify-content:flex-end;gap:10px;}
-.design-extra button {min-height:36px;font-size:12px;font-weight:700;color:#59564f;padding:0 4px;}
+.design-extra {padding:0;gap:4px;border-bottom:1px solid var(--lip-stone);}
+.design-extra::before {content:'';width:1px;height:18px;margin:0 6px 0 10px;background:var(--lip-stone);}
+.design-extra .index-key {min-height:44px;min-width:0;padding:0 7px;font-size:12px;color:#59564f;white-space:nowrap;}
+.design-extra .index-key[aria-pressed=true] {color:var(--ink);}
+.design-extra .index-key[aria-pressed=true]::after {left:7px;right:7px;}
+.daily-link {display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 4px;font-size:12px;font-weight:700;color:#59564f;white-space:nowrap;}
+.daily-link svg {width:16px;height:16px;}
+.daily-link[aria-pressed=true] {color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;}
+.daily-link.chapter-cleared {color:var(--green);}
+.daily-link.chapter-par {color:var(--gold-lip);}
+.daily-link:focus-visible {outline:2px solid var(--cap-blue);outline-offset:2px;}
+@media(max-width:540px) {
+  .switchboard {flex-wrap:wrap;}
+  .chapter-index, .design-extra {flex:1 0 100%;}
+  .design-extra {justify-content:space-around;}
+  .design-extra::before {display:none;}
+  .design-extra .index-key {font-size:13px;padding:0 12px;}
+  .design-extra .index-key[aria-pressed=true]::after {left:12px;right:12px;}
+}
 .macropad-tray {background:none;box-shadow:none;padding:100px 0 40px;overflow:visible;}
 .design-stage-heading {top:28px;left:0;right:0;}
 .design-stage-name {font-size:22px;font-weight:800;letter-spacing:-.6px;gap:14px;}
@@ -1285,10 +1301,10 @@
 
 
 .chapter-index button.chapter-cleared,
-.design-extra button.chapter-cleared,
+.design-extra .index-key.chapter-cleared,
 .design-mode button.chapter-cleared { color: var(--green); }
 .chapter-index button.chapter-par,
-.design-extra button.chapter-par,
+.design-extra .index-key.chapter-par,
 .design-mode button.chapter-par { color: var(--gold-lip); }
 .index-key.chapter-cleared[aria-pressed=true]::after { background: var(--green); }
 .index-key.chapter-par[aria-pressed=true]::after { background: var(--gold-lip); }
@@ -1572,6 +1588,7 @@ canvas#board{transition:transform .22s cubic-bezier(.2,.7,.3,1)}
     </div>
 
     <div class="select-footer">
+      <div id="selectDailySlot"></div>
       <div class="local-footer-group" id="selectLocalGroup" style="display:none;">
         <button class="keycap keycap-dark compact-cap" id="selectLabBtn" style="display:none;height:28px;padding:0 10px;font-size:11px;">LAB</button>
         <button class="keycap keycap-dark compact-cap" id="selectEditBtn" style="height:28px;padding:0 10px;font-size:11px;">EDIT</button>
@@ -4664,7 +4681,8 @@ function dailySwitchButton() {
   b.type = 'button';
   b.id = 'dailyTabBtn';
   const dStats = getDailyStats();
-  b.innerHTML = dStats.currentStreak > 0 ? `DAILY &#128293;${dStats.currentStreak}` : 'DAILY';
+  b.className = 'daily-link';
+  b.innerHTML = '<svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="2" width="8" height="7" rx="1.6" fill="#df5a43"/><rect x="2.2" y="4.2" width="5.6" height="3.6" rx="0.7" fill="#faf7f2"/></svg>DAILY' + (dStats.currentStreak > 0 ? ` &#128293;${dStats.currentStreak}` : '');
   b.classList.toggle('chapter-cleared', dStats.todayDone);
   b.classList.toggle('chapter-par', dStats.todayOptimal);
   b.setAttribute('aria-pressed', String(selectDailyMode));
@@ -4679,8 +4697,7 @@ function dailySwitchButton() {
 }
 function designExtras() {
   const group = document.createElement('nav');group.className='design-extra';group.setAttribute('aria-label','Extra chapters');
-  if (getDailyPuzzleForDate()) group.append(dailySwitchButton());
-  for (const i of [12,13,14]) group.append(designButton(CHAPTER_DEFS[i].label,i,''));
+  for (const i of [12,13,14]) group.append(designButton(CHAPTER_DEFS[i].label,i,'index-key'));
   return group;
 }
 
@@ -4710,6 +4727,8 @@ function renderSelectView() {
     list.style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
   }
   sb.append(list, designExtras());
+  // 데일리는 챕터와 상관없이 날마다 들르는 곳이라 아래에 따로 둔다
+  document.getElementById('selectDailySlot').replaceChildren(...(getDailyPuzzleForDate() ? [dailySwitchButton()] : []));
 
   renderMacropadTray();
   const tray = document.getElementById('stageTray');
@@ -5242,6 +5261,12 @@ function stepState(px, py, crs, cks, rts, rsts, locks, k, sMap, invs = [], cols 
 }
 
 function loadMapData(map, keepHistory = false) {
+  if (!keepHistory && hintParked) {
+    hintParked = null;
+    canvas.style.transition = 'none'; canvas.style.transform = '';
+    void canvas.offsetWidth;
+    canvas.style.transition = '';
+  }
   if (hintHeld && !(keepHistory && hintLive)) closeHint(); // 다시 시작은 같은 맵이라 힌트를 남긴다
   currentStaticMap = buildStaticMap(map);
   rows = map.length;
@@ -6605,16 +6630,20 @@ async function retune(now, t, alive) {
 async function chooseHint(alive) {
   const now = hintState(), id = getMapId(), moves = movesSinceReset(), near = nearGoal(now), seenHint = rewindHint();
   if (near && near.left === 1) return { lastMove: true };
-  // 지금까지 둔 수, 힌트까지, 거기서 골인까지를 더해 이 맵의 최단 수와 같은지
+  let arrived = false;
+  // 지금까지 둔 수, 힌트까지, 거기서 골인까지를 더해 이 맵의 최단 수와 같은지. 힌트를 고를 때 한 번만 정한다.
+  // 움직일 때마다 바꾸면 어느 수가 틀렸는지 바로 알려주게 된다
   const isBest = (ahead, rest) => ahead !== null && moves + ahead + rest === getActiveStage().par;
   // rest: 그 장면에서 골인까지 남는 수
   const keep = (scene, ahead, rest) => {
+    // 도착하기 전에 같은 자리의 힌트로 다시 골랐으면 처음 색을 이어받는다
+    const same = seenHint && !arrived && spotOf(hintKey(scene.state)) === spotOf(hintKey(seenHint.state));
+    const best = same ? seenHint.best : isBest(ahead, rest);
     // 지금과 자리가 다른 상자도 또렷하게 보이도록 적어 둔다
     scene.show.also = scene.show.crs.filter(c => !now.crs.some(o => o[0] === c[0] && o[1] === c[1]));
-    hintTarget = { id, ...scene, ahead, rest, at: moves, home: !moves, prev: seenHint };
-    return { state: scene.show, best: isBest(ahead, rest) };
+    hintTarget = { id, ...scene, ahead, rest, at: moves, home: !moves, best, prev: seenHint };
+    return { state: scene.show, best };
   };
-  let arrived = false;
   if (seenHint) {
     const since = moves - seenHint.at;
     for (const key of new Set([hintKey(now), ...(since ? history.slice(-since).map(pastSig) : [])])) {
@@ -6627,7 +6656,7 @@ async function chooseHint(alive) {
     if (far !== -1) {
       const tuned = await retune(now, seenHint, alive);
       if (!alive()) return undefined;
-      return tuned ? keep(tuned.scene, tuned.ahead, tuned.rest) : { state: seenHint.show, best: isBest(far, seenHint.rest) };
+      return tuned ? keep(tuned.scene, tuned.ahead, tuned.rest) : { state: seenHint.show, best: seenHint.best };
     }
   }
   if (near) return keep(near.scene, near.left - 1, 1);
@@ -6781,20 +6810,32 @@ function markHint(c, tile) {
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (!keep.has(`${x},${y}`)) c.fillRect(8 + x * tile, 8 + y * tile, tile, tile);
 }
 
-// 오른쪽과 위 중 내 판을 더 크게 둘 수 있는 쪽에 놓는다. 자리가 모자란 만큼만 내 판이 비키거나 작아진다
+// 내 판은 그대로 두고 오른쪽이나 위의 빈 곳에 힌트 판을 맞춰 넣는다. 폰처럼 빈 곳이 모자랄 때만 내 판이 한 번 비키고,
+// 껐다 켤 때마다 흔들리지 않도록 그 맵을 나갈 때까지 비킨 자리에 머문다
+let hintParked = null;
+const HINT_TILE_MIN = 16;
 function placeHint() {
   const box = document.getElementById('hintSide');
-  if (!hintLive) { hintLayout = null; canvas.style.transform = ''; box.hidden = true; return; }
+  if (!hintLive) box.hidden = true;
+  if (editorOpen || !hintLive && hintParked !== getMapId()) { hintParked = hintLayout = null; canvas.style.transform = ''; return; }
   const PAD = 10, GAP = 18, EDGE = 8, RATIO = 0.62, spare = GAP + 2 * EDGE + 2 * PAD;
   // 판은 760px까지만 쓰므로 넓은 창에서는 그 바깥 빈 곳도 쓴다
-  const full = boardTile(), AH = stageArea.clientHeight, AW = Math.min(window.innerWidth, 1200);
-  const beside = Math.min(full, (AW - spare) / (cols * (1 + RATIO))), above = Math.min(full, (AH - spare) / (rows * (1 + RATIO)));
-  const side = beside >= above, tile = side ? beside : above, small = Math.floor(tile * RATIO);
+  const full = boardTile(), AH = stageArea.clientHeight, AW = Math.min(window.innerWidth, 1600);
+  const fit = (w, h) => Math.floor(Math.min(full * RATIO, (w - 2 * PAD) / cols, (h - 2 * PAD) / rows));
+  const right = fit((AW - cols * full) / 2 - GAP - EDGE, AH), top = fit(AW - 2 * EDGE, (AH - rows * full) / 2 - GAP);
+  let side = right >= top, tile = full, small = Math.max(right, top);
+  const still = small >= HINT_TILE_MIN;
+  if (!still) {
+    const beside = Math.min(full, (AW - spare) / (cols * (1 + RATIO))), above = Math.min(full, (AH - spare) / (rows * (1 + RATIO)));
+    side = beside >= above; tile = side ? beside : above; small = Math.floor(tile * RATIO);
+  }
   const W = cols * tile, H = rows * tile, w = cols * small + 2 * PAD, h = rows * small + 2 * PAD;
   const free = side ? (AW - W) / 2 : (AH - H) / 2, need = (side ? w : h) + GAP + EDGE;
-  const move = Math.round(Math.max(0, Math.min(free - EDGE, need - free)));
+  const move = still ? 0 : Math.round(Math.max(0, Math.min(free - EDGE, need - free)));
+  hintParked = still ? null : getMapId();
   hintLayout = { side, move, tile, small };
-  canvas.style.transform = `${side ? `translateX(${-move}px)` : `translateY(${move}px)`} scale(${tile / full})`;
+  canvas.style.transform = still ? '' : `${side ? `translateX(${-move}px)` : `translateY(${move}px)`} scale(${tile / full})`;
+  if (!hintLive) return;
   box.style.left = (stageArea.clientWidth - AW) / 2 + (side ? (AW + W) / 2 - move + GAP : (AW - w) / 2) + 'px';
   box.style.top = (side ? (AH - h) / 2 : (AH - H) / 2 + move - GAP - h) + 'px';
   box.style.width = w + 'px'; box.style.height = h + 'px';
@@ -6840,7 +6881,7 @@ async function followHint() {
   const arrived = target && await arrivedAt(hintKey(now), target, alive);
   if (!alive()) return;
   if (arrived) return closeHint();
-  if (target && hintLive !== target.show) showHintBoard(target.show); // 되돌려서 앞의 힌트로 돌아왔다
+  if (target && hintLive !== target.show) showHintBoard(target.show, target.best); // 되돌려서 앞의 힌트로 돌아왔다
   const box = document.getElementById('hintSide');
   const found = await chooseHint(alive);
   if (!alive()) return;
