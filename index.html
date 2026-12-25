@@ -1441,6 +1441,7 @@ canvas#board{transition:transform .22s cubic-bezier(.2,.7,.3,1)}
 #hintSide{position:absolute;box-sizing:border-box;border:3px solid #d9cdb4;border-radius:12px;background:#fffaf0;overflow:hidden;pointer-events:none;display:flex;align-items:center;justify-content:center;transition:opacity .15s;animation:hintIn .18s ease-out}
 #hintSide[hidden]{display:none}
 #hintSide canvas{flex:none}
+#hintSide.best{border-color:#e0a11b;box-shadow:0 0 0 2px #e0a11b}
 #hintSide.lost{opacity:.35}
 @keyframes hintIn{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){canvas#board{transition:none}#hintSide{animation:none}}
@@ -6388,11 +6389,11 @@ async function arrivedAt(key, t, alive) {
   const found = await findHint(withLocks(t.state, LOCK_KEYS.reduce((m, _, i) => m | (+locks[i] << i), 0)), alive);
   return !!found && found.left <= t.rest;
 }
-// 보던 힌트의 모습을 아직 만들 수 있는지. 상자나 판이 달라져 못 만들 때만 거짓이고, 너무 넓어서 모르면 그대로 둔다
+// 보던 힌트의 모습까지 몇 수인지. 상자나 판이 달라져 못 만들면 -1, 너무 넓어서 모르면 null
 async function canReach(now, t, near, alive) {
-  if ([...PAD_LISTS, 'cols'].some(k => t.state[k].some(v => !now[k].includes(v)))) return false;
+  if ([...PAD_LISTS, 'cols'].some(k => t.state[k].some(v => !now[k].includes(v)))) return -1;
   const d = near ? await layersTo(now, t.accept, alive, near.left) : await layersTo(now, t.accept, alive);
-  return near ? d > 0 : d !== -1; // 골인이 코앞인데 힌트가 더 멀면 이미 지나친 것이다
+  return near && d === null ? -1 : d; // 골인이 코앞인데 힌트가 더 멀면 이미 지나친 것이다
 }
 async function layersTo(now, accept, alive, maxDepth = 999) {
   const seen = new Set([hintKey(now)]);
@@ -6411,9 +6412,49 @@ async function layersTo(now, accept, alive, maxDepth = 999) {
   }
   return -1;
 }
+// 여기서 골인까지 몇 수인지, 가는 길에 이 자리(spot)를 어떤 충전으로 몇 수 만에 지날 수 있는지. 너무 넓으면 null
+async function wayPast(from, spot, alive, limit = 60000) {
+  const seen = new Set([hintKey(from)]), found = [];
+  let layer = [from], turn = performance.now();
+  for (let d = 1; layer.length && seen.size <= limit; d++) {
+    const next = [];
+    for (const s of layer) for (const k of LOCK_KEYS) {
+      if (performance.now() - turn > 12) { await new Promise(r => setTimeout(r)); turn = performance.now(); if (!alive()) return null; }
+      const t = hintStep(s, k);
+      if (atGoal(t)) return { left: d, found };
+      const tk = hintKey(t);
+      if (seen.has(tk)) continue;
+      seen.add(tk); next.push(t);
+      if (spotOf(tk) === spot) found.push({ d, s: t });
+    }
+    layer = next;
+  }
+  return null;
+}
+// 다른 길로 와서 힌트의 충전을 맞추려면 돌아가야 할 때, 자리는 그대로 두고 충전만 지금 가장 짧은 길에 맞춘다
+async function retune(now, t, alive) {
+  const way = await wayPast(now, spotOf(hintKey(t.state)), alive);
+  if (!way) return null;
+  const want = lockBits(t.state), diff = c => bitCount(lockBits(c.s) ^ want);
+  for (const c of way.found.sort((a, b) => diff(a) - diff(b) || a.d - b.d)) {
+    const rest = way.left - c.d, from = await wayPast(c.s, '', alive);
+    if (!alive()) return null;
+    if (from && from.left === rest) return diff(c) ? { scene: sceneOf(c.s, t.show.focus), ahead: c.d, rest } : null;
+  }
+  return null;
+}
 async function chooseHint(alive) {
   const now = hintState(), id = getMapId(), moves = movesSinceReset(), near = nearGoal(now), seenHint = rewindHint();
   if (near && near.left === 1) return { lastMove: true };
+  // 지금까지 둔 수, 힌트까지, 거기서 골인까지를 더해 이 맵의 최단 수와 같은지
+  const isBest = (ahead, rest) => ahead !== null && moves + ahead + rest === getActiveStage().par;
+  // rest: 그 장면에서 골인까지 남는 수
+  const keep = (scene, ahead, rest) => {
+    // 지금과 자리가 다른 상자도 또렷하게 보이도록 적어 둔다
+    scene.show.also = scene.show.crs.filter(c => !now.crs.some(o => o[0] === c[0] && o[1] === c[1]));
+    hintTarget = { id, ...scene, ahead, rest, at: moves, home: !moves, prev: seenHint };
+    return { state: scene.show, best: isBest(ahead, rest) };
+  };
   let arrived = false;
   if (seenHint) {
     const since = moves - seenHint.at;
@@ -6422,17 +6463,14 @@ async function chooseHint(alive) {
       if (!alive()) return undefined;
       if (arrived) break;
     }
-    const stay = !arrived && await canReach(now, seenHint, near, alive);
+    const far = arrived ? -1 : await canReach(now, seenHint, near, alive);
     if (!alive()) return undefined;
-    if (stay) return { state: seenHint.show };
+    if (far !== -1) {
+      const tuned = await retune(now, seenHint, alive);
+      if (!alive()) return undefined;
+      return tuned ? keep(tuned.scene, tuned.ahead, tuned.rest) : { state: seenHint.show, best: isBest(far, seenHint.rest) };
+    }
   }
-  // rest: 그 장면에서 골인까지 남는 수
-  const keep = (scene, ahead, rest) => {
-    // 지금과 자리가 다른 상자도 또렷하게 보이도록 적어 둔다
-    scene.show.also = scene.show.crs.filter(c => !now.crs.some(o => o[0] === c[0] && o[1] === c[1]));
-    hintTarget = { id, ...scene, ahead, rest, at: moves, home: !moves, prev: seenHint };
-    return { state: scene.show };
-  };
   if (near) return keep(near.scene, near.left - 1, 1);
   const later = tableNext();
   let spare = null; // 표의 순간까지 얼마나 먼지 모를 때, 새로 찾기도 너무 크면 이것을 보여준다
@@ -6446,7 +6484,7 @@ async function chooseHint(alive) {
     return keep(c, d, c.rest);
   }
   const found = await findHint(now, alive);
-  if (found === null && spare) return keep(spare, HINT_CHANGE_MAX, spare.rest);
+  if (found === null && spare) return keep(spare, null, spare.rest);
   if (!found || found.dead) return found;
   return found.pick ? keep(found.pick.scene, found.pick.ahead, found.left - found.pick.ahead) : null;
 }
@@ -6612,9 +6650,11 @@ function placeHint() {
   box.hidden = false;
 }
 
-function showHintBoard(s) {
+// best: 이 힌트대로 가면 최단 수로 깰 수 있는지. 최단 클리어와 같은 금색 테두리로 알린다
+function showHintBoard(s, best) {
   hintLive = s;
   document.getElementById('hintSide').classList.remove('lost');
+  if (best !== undefined) document.getElementById('hintSide').classList.toggle('best', best);
   document.getElementById('hintBtn').setAttribute('aria-pressed', 'true');
   placeHint(); placeTutorial();
 }
@@ -6645,9 +6685,10 @@ async function followHint() {
   const box = document.getElementById('hintSide');
   const found = await chooseHint(alive);
   if (!alive()) return;
-  if (found?.state) return found.state === hintLive ? box.classList.remove('lost') : showHintBoard(found.state);
+  if (found?.state) return showHintBoard(found.state, found.best);
   if (found?.dead) {
     if (!box.classList.contains('lost')) nudge('undoBtn');
+    box.classList.remove('best');
     return box.classList.add('lost');
   }
   if (!found) return; // 계산이 너무 크면 보던 것을 그대로 둔다
@@ -6679,7 +6720,7 @@ async function openHint() {
     closeHint();
     return glanceAtGoal();
   }
-  showHintBoard(found.state);
+  showHintBoard(found.state, found.best);
 }
 
 {
