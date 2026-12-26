@@ -998,6 +998,10 @@
     display: flex;
   }
 
+  .post-clear-bar.has-chapter-stamp {
+    max-width: 480px;
+  }
+
   .clear-left-group {
     display: flex;
     align-items: center;
@@ -1013,6 +1017,28 @@
     font-size: 13px;
     font-weight: 800;
     color: var(--gold-ink);
+    white-space: nowrap;
+  }
+  .chapter-clear-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 11px;
+    height: 34px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: var(--ink);
+    color: var(--bg-board);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chapter-clear-stamp.all-par {
+    background: var(--gold);
+    color: #241b06;
+    box-shadow: 0 2px 0 #9c6e0e;
   }
 
   .clear-btn {
@@ -1763,6 +1789,7 @@ if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].include
 <script src="vendor/opengame.js"></script>
 <script src="opengame-integration.js"></script>
 <script src="daily-puzzles.js"></script>
+<script src="rebound-audio.js"></script>
 <script>
 const canvas = document.getElementById('board');
 let ctx = canvas.getContext('2d'); // 옆에 힌트 판을 그릴 때만 잠깐 바뀐다(placeHint)
@@ -3453,100 +3480,15 @@ function toggleMute() {
   if (!isMuted) playSwitchSound('uiClick');
 }
 
-function playSwitchSound(type, pitchScale = 1) {
+let undoSoundChain = 0;
+let undoSoundTimer = null;
+
+function playSwitchSound(type, pitchOrOpts = 1) {
   if (isMuted || window.ReboundOpenGame?.muted || window.ReboundOpenGame?.paused) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime;
-
-    if (type === 'win') {
-      [523.25, 659.25, 783.99].forEach((freq, i) => {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(freq, now + i * 0.07);
-        g.gain.setValueAtTime(0.09, now + i * 0.07);
-        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
-        o.connect(g);
-        g.connect(audioCtx.destination);
-        o.start(now + i * 0.07);
-        o.stop(now + i * 0.07 + 0.3);
-      });
-      return;
-    }
-
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    if (type === 'uiClick') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(165 * pitchScale, now);
-      osc.frequency.exponentialRampToValueAtTime(78 * pitchScale, now + 0.032);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.036);
-      osc.start(now);
-      osc.stop(now + 0.04);
-    } else if (type === 'unlock') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(140, now);
-      osc.frequency.exponentialRampToValueAtTime(340, now + 0.14);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      osc.start(now);
-      osc.stop(now + 0.17);
-    } else if (type === 'latch') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(210, now);
-      osc.frequency.exponentialRampToValueAtTime(95, now + 0.045);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.start(now);
-      osc.stop(now + 0.055);
-    } else if (type === 'rebound') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(180, now);
-      osc.frequency.exponentialRampToValueAtTime(460, now + 0.065);
-      gain.gain.setValueAtTime(0.16, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-      osc.start(now);
-      osc.stop(now + 0.075);
-    } else if (type === 'thud') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(115, now);
-      osc.frequency.exponentialRampToValueAtTime(44, now + 0.075);
-      gain.gain.setValueAtTime(0.22, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.start(now);
-      osc.stop(now + 0.085);
-    } else if (type === 'rotate') {
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(320, now);
-      osc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
-      gain.gain.setValueAtTime(0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
-      osc.start(now);
-      osc.stop(now + 0.07);
-    } else if (type === 'resetTile') {
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(460, now);
-      osc.frequency.exponentialRampToValueAtTime(190, now + 0.075);
-      gain.gain.setValueAtTime(0.13, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-      osc.start(now);
-      osc.stop(now + 0.085);
-    } else if (type === 'crumble') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(150, now);
-      osc.frequency.exponentialRampToValueAtTime(52, now + 0.09);
-      gain.gain.setValueAtTime(0.14, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
-      osc.start(now);
-      osc.stop(now + 0.1);
-    }
-  } catch (_) {}
+  if (window.ReboundAudio) {
+    window.ReboundAudio.play(type, pitchOrOpts);
+    audioCtx = window.ReboundAudio.getContext();
+  }
 }
 
 // start는 포함, end는 제외하는 STAGES 인덱스 범위다. 맵을 추가·삭제하면 뒤 챕터 범위도 이동한다.
@@ -4231,7 +4173,7 @@ function hidePostClearBar() {
   if (bar) bar.classList.remove('open');
 }
 
-function showPostClearBar(movesUsed, par, newlyUnlockedChaps) {
+function showPostClearBar(movesUsed, par, newlyUnlockedChaps, chapterClearedInfo = null) {
   const bar = document.getElementById('postClearBar');
   const left = document.getElementById('clearLeftGroup');
   const nextBtn = document.getElementById('clearNextBtn');
@@ -4240,6 +4182,16 @@ function showPostClearBar(movesUsed, par, newlyUnlockedChaps) {
   const nextLabel = nextBtn.querySelector('span');
   if (nextLabel) nextLabel.textContent = 'NEXT';
   left.innerHTML = '';
+  bar.classList.toggle('has-chapter-stamp', !!chapterClearedInfo);
+
+  if (chapterClearedInfo) {
+    const chapStamp = document.createElement('div');
+    chapStamp.className = 'chapter-clear-stamp' + (chapterClearedInfo.allPar ? ' all-par' : '');
+    chapStamp.textContent = chapterClearedInfo.allPar
+      ? `CHAPTER ${chapterClearedInfo.label} ★ PAR`
+      : `CHAPTER ${chapterClearedInfo.label} CLEAR`;
+    left.appendChild(chapStamp);
+  }
 
   // 새로 해금된 심화/챌린지 챕터 바로가기 키캡
   if (newlyUnlockedChaps && newlyUnlockedChaps.length > 0) {
@@ -4916,7 +4868,7 @@ function createStageKeycap(sIdx, localNum, isMasterOnyx = false) {
 
   btn.onclick = () => {
     if (locked) return;
-    playSwitchSound('uiClick');
+    playSwitchSound('stageSelect');
     enterGameAtStage(sIdx);
   };
   return btn;
@@ -5375,7 +5327,7 @@ function resetCurrent() {
     keyLocked: { ...keyLocked },
     isReset: true
   });
-  playSwitchSound('uiClick');
+  playSwitchSound('restart');
   if (editorOpen) {
     loadMapData(editorMap, true);
     renderSolverMoves();
@@ -5526,8 +5478,14 @@ function triggerKey(k) {
   }
 
   if (blocked) {
-    playSwitchSound(shattered ? 'crumble' : 'thud');
     const hitCrate = crates.find(c => c.x === prevX + dx && c.y === prevY + dy);
+    if (shattered) {
+      playSwitchSound('crackBreak');
+    } else if (hitCrate && hitCrate.heavy && !wasLocked) {
+      playSwitchSound('heavyBlocked');
+    } else {
+      playSwitchSound(wasLocked ? 'wallDischarge' : 'wallCharge');
+    }
     const reach = hitCrate ? 8 : 5;
     bumpOffset.x = dx * reach;
     bumpOffset.y = dy * reach;
@@ -5539,62 +5497,92 @@ function triggerKey(k) {
     player.sx = dx !== 0 ? 0.78 : 1.18;
     player.sy = dy !== 0 ? 0.78 : 1.18;
   } else {
-    playSwitchSound(resetTriggered || inverted ? 'resetTile' : (rotated ? 'rotate' : (wasLocked ? 'rebound' : 'latch')));
+    if (pushedIdx !== -1 && pushTo) {
+      playSwitchSound(crates[pushedIdx].heavy ? 'heavyPush' : 'cratePush', { rebound: wasLocked });
+    } else {
+      playSwitchSound(wasLocked ? 'rebound' : 'move');
+    }
+    if (collapsedPos) playSwitchSound('collapse');
+    if (resetTriggered) playSwitchSound('resetTile');
+    else if (inverted) playSwitchSound('invertTile');
+    else if (rotated) playSwitchSound('rotate');
     player.sx = dx !== 0 ? 1.2 : 0.85;
     player.sy = dy !== 0 ? 1.2 : 0.85;
   }
 
   if (player.x === goal.x && player.y === goal.y) {
     cleared = true;
-    playSwitchSound('win');
-    if (!editorOpen) {
-      const movesUsed = movesSinceReset();
-      if (dailyMode && currentDaily) {
-        const par = currentDaily.par;
-        clearParAchieved = (par != null && movesUsed <= par);
-        recordDailyClear(currentDaily.effectiveDate, movesUsed, par);
-        const dStats = getDailyStats(currentDaily.effectiveDate);
-        setTimeout(() => {
-          if (cleared && !editorOpen && dailyMode) {
-            showDailyPostClearBar(movesUsed, par, dStats.currentStreak);
-          }
-        }, 140);
-      } else {
-        // 클리어 전 해금 상태 스냅샷 기록 (신규 챕터 해금 감지용)
-        const prevChapUnlock = CHAPTER_DEFS.map((_, ci) => isChapterUnlocked(ci));
-
-        const key = stageKey(stageIdx);
-        const par = STAGES[stageIdx] ? STAGES[stageIdx].par : null;
-
-        completedStages.add(key);
-        if (bestMoves[key] == null || movesUsed < bestMoves[key]) {
-          bestMoves[key] = movesUsed;
+    const movesUsed = movesSinceReset();
+    if (editorOpen) {
+      playSwitchSound('clearNormal');
+    } else if (dailyMode && currentDaily) {
+      const par = currentDaily.par;
+      clearParAchieved = (par != null && movesUsed <= par);
+      playSwitchSound(clearParAchieved ? 'clearPar' : 'clearNormal');
+      recordDailyClear(currentDaily.effectiveDate, movesUsed, par);
+      const dStats = getDailyStats(currentDaily.effectiveDate);
+      setTimeout(() => {
+        if (cleared && !editorOpen && dailyMode) {
+          showDailyPostClearBar(movesUsed, par, dStats.currentStreak);
         }
-        // 코드로 얻은 기록도 여기서 직접 깨면 순위에 올린다
-        if (importedClears.delete(key) | (par != null && movesUsed <= par && importedPar.delete(key))) saveImported();
-        if (par != null && movesUsed <= par) {
-          parStages.add(key);
-          clearParAchieved = true;
-        } else {
-          clearParAchieved = false;
-        }
-        saveProgress();
+      }, 140);
+    } else {
+      // 클리어 전 해금 및 현재 챕터 완료 상태 스냅샷 기록
+      const prevChapUnlock = CHAPTER_DEFS.map((_, ci) => isChapterUnlocked(ci));
+      const curChap = CHAPTER_DEFS.find(ch => stageIdx >= ch.start && stageIdx < ch.end);
+      const wasCurChapCleared = curChap
+        ? STAGES.slice(curChap.start, curChap.end).every(s => isStageCleared(s.map.join('|')))
+        : false;
 
-        const newlyUnlocked = [];
-        CHAPTER_DEFS.forEach((_, ci) => {
-          if (!prevChapUnlock[ci] && isChapterUnlocked(ci)) {
-            newlyUnlocked.push(ci);
-          }
-        });
-        if (newlyUnlocked.length > 0) {
-          setTimeout(() => playSwitchSound('unlock'), 130);
-        }
-        setTimeout(() => {
-          if (cleared && !editorOpen && !dailyMode) {
-            showPostClearBar(movesUsed, par, newlyUnlocked);
-          }
-        }, 140);
+      const key = stageKey(stageIdx);
+      const par = STAGES[stageIdx] ? STAGES[stageIdx].par : null;
+
+      completedStages.add(key);
+      if (bestMoves[key] == null || movesUsed < bestMoves[key]) {
+        bestMoves[key] = movesUsed;
       }
+      // 코드로 얻은 기록도 여기서 직접 깨면 순위에 올린다
+      if (importedClears.delete(key) | (par != null && movesUsed <= par && importedPar.delete(key))) saveImported();
+      if (par != null && movesUsed <= par) {
+        parStages.add(key);
+        clearParAchieved = true;
+      } else {
+        clearParAchieved = false;
+      }
+      saveProgress();
+
+      const nowCurChapCleared = curChap
+        ? STAGES.slice(curChap.start, curChap.end).every(s => isStageCleared(s.map.join('|')))
+        : false;
+      const curChapAllPar = curChap
+        ? STAGES.slice(curChap.start, curChap.end).every(s => parStages.has(s.map.join('|')))
+        : false;
+      const chapterJustCleared = !wasCurChapCleared && nowCurChapCleared;
+
+      const newlyUnlocked = [];
+      CHAPTER_DEFS.forEach((_, ci) => {
+        if (!prevChapUnlock[ci] && isChapterUnlocked(ci)) {
+          newlyUnlocked.push(ci);
+        }
+      });
+
+      const showChapterClear = Boolean(
+        curChap && (chapterJustCleared || (nowCurChapCleared && stageIdx === curChap.end - 1))
+      );
+
+      if (showChapterClear || newlyUnlocked.length > 0) {
+        playSwitchSound('chapterClear');
+      } else {
+        playSwitchSound(clearParAchieved ? 'clearPar' : 'clearNormal');
+      }
+      const chapterClearedInfo = showChapterClear
+        ? { label: curChap.label, allPar: curChapAllPar }
+        : null;
+      setTimeout(() => {
+        if (cleared && !editorOpen && !dailyMode) {
+          showPostClearBar(movesUsed, par, newlyUnlocked, chapterClearedInfo);
+        }
+      }, 140);
     }
   }
   updateGameHUD();
@@ -5651,7 +5639,10 @@ function undo() {
     hardenedWalls = prev.hardenedWalls.slice();
   }
   keyLocked = { ...prev.keyLocked };
-  playSwitchSound('uiClick', 0.92);
+  playSwitchSound('undo', { chain: undoSoundChain });
+  undoSoundChain = Math.min(8, undoSoundChain + 1);
+  if (undoSoundTimer) clearTimeout(undoSoundTimer);
+  undoSoundTimer = setTimeout(() => { undoSoundChain = 0; }, 360);
   if (movesSinceReset() === 0 && hintAttempt >= 3) countHintTry(); // 처음까지 되돌린 것도 다시 시작으로 센다
   updateGameHUD();
   noteStruggle('undos');
@@ -6869,10 +6860,12 @@ function placeHint() {
 
 // best: 이 힌트대로 가면 최단 수로 깰 수 있는지. 최단 클리어와 같은 금색 테두리로 알린다
 function showHintBoard(s, best) {
+  const wasLive = !!hintLive;
   hintLive = s;
   document.getElementById('hintSide').classList.remove('lost');
   if (best !== undefined) document.getElementById('hintSide').classList.toggle('best', best);
   document.getElementById('hintBtn').setAttribute('aria-pressed', 'true');
+  if (!wasLive) playSwitchSound('hintOn');
   placeHint(); placeTutorial();
 }
 
@@ -6883,6 +6876,7 @@ function closeHint() {
   if (!hintLive) return;
   hintLive = null;
   document.getElementById('hintBtn').setAttribute('aria-pressed', 'false');
+  if (!cleared) playSwitchSound('hintOff');
   placeHint(); placeTutorial();
 }
 
@@ -7750,9 +7744,36 @@ if (IS_LOCAL) {
     parent.appendChild(button);
   }
 }
+if (IS_LOCAL && window.ReboundAudio) {
+  const soundModeButtons = [];
+  const labelForMode = () => window.ReboundAudio.getMode() === 'legacy' ? '사운드: 기존(V1)' : '사운드: 개선(V2)';
+  for (const mountId of ['titleSubActions', 'selectLocalGroup', 'localStepControls']) {
+    const mount = document.getElementById(mountId);
+    if (!mount) continue;
+    const toggleBtn = document.createElement('button');
+    toggleBtn.className = 'ed-btn';
+    toggleBtn.textContent = labelForMode();
+    toggleBtn.onclick = () => {
+      const next = window.ReboundAudio.getMode() === 'v2' ? 'legacy' : 'v2';
+      window.ReboundAudio.setMode(next);
+      soundModeButtons.forEach(b => { b.textContent = labelForMode(); });
+      playSwitchSound('stageSelect');
+    };
+    mount.appendChild(toggleBtn);
+    soundModeButtons.push(toggleBtn);
+  }
+  const titleMount = document.getElementById('titleSubActions');
+  if (titleMount) {
+    const testLink = document.createElement('button');
+    testLink.className = 'ed-btn';
+    testLink.textContent = '사운드 테스트';
+    testLink.onclick = () => window.open('local-sound-test.html', '_blank');
+    titleMount.appendChild(testLink);
+  }
+}
 if (localClearPreview) {
   const previewButtons = [];
-  for (const mountId of ['titleSubActions', 'selectLocalGroup', 'localStepControls']) {
+  for (const mountId of ['titleSubActions', 'selectLocalGroup']) {
     const button = document.createElement('button');
     button.className = 'ed-btn';
     button.textContent = '첫 방문 미리보기';
@@ -7790,7 +7811,7 @@ if (localClearPreview) {
 <script>
 window.ReboundOpenGame?.connect({
   isTest: () => localClearPreview || firstVisitPreview || editorOpen,
-  audioContext: () => audioCtx,
+  audioContext: () => window.ReboundAudio?.getContext() || audioCtx,
   isMuted: () => isMuted,
   getProgress: () => {
     const keys = new Map(STAGES.slice(0, PUBLIC_STAGE_COUNT).map(stage => [stage.map.join('|'), stage.par]));
