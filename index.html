@@ -6343,10 +6343,10 @@ document.querySelectorAll('.touch-btn').forEach(btn => {
 
 // Undo 버튼 홀드 연속 되감기 + Reset 버튼
 // === 힌트: 켜 둔 동안, 다음에 꼭 거쳐야 하는 순간의 판 전체를 보여준다 ===
-const HINT_MIN_AHEAD = 3;        // 이보다 가까운 순간은 거의 정답이라, 끝이 가까워 다른 게 없을 때만 보여준다
+const HINT_MIN_AHEAD = 5;        // Minimum distance for a new hint outside the near-goal exception
 const HINT_SOON = 10;            // 꼭 거치는 장면을 이 안에서 찾는다. 없으면 이 안에서 가장 많은 풀이가 지나는 장면을 고른다
 const HINT_CHANGE_MAX = 14;      // 다음에 바뀔 것이 이보다 멀면, 그 전에 충전을 준비하는 장면을 보여준다
-const HINT_NEAR = 4;             // 이만큼 이하로 남으면 골인 바로 앞 장면만 보여준다
+const HINT_NEAR = HINT_MIN_AHEAD;             // 이만큼 이하로 남으면 골인 바로 앞 장면만 보여준다
 const HINT_STATE_LIMIT = 400000; // 이보다 큰 맵은 계산을 멈춘다
 var hintLive = null;             // 옆에 보여주는 목표 상태. 창 크기를 맞추는 코드가 먼저 돌 수 있어 var로 둔다
 let hintHeld = false;
@@ -6513,7 +6513,7 @@ const withLocks = (s, m) => ({ ...s, locks: { U: !!(m & 1), D: !!(m & 2), L: !!(
 const lockBits = s => LOCK_KEYS.reduce((m, k, i) => m | (s.locks[k] ? 1 << i : 0), 0);
 const bitCount = m => (m & 1) + (m >> 1 & 1) + (m >> 2 & 1) + (m >> 3 & 1);
 
-// 골인까지 4수 이하인지 보고, 그렇다면 골인 바로 앞 장면을 함께 준다. 충전이 가장 적게 남는 길을 고른다
+// 골인까지 5수 이하인지 보고, 그렇다면 골인 바로 앞 장면을 함께 준다. 충전이 가장 적게 남는 길을 고른다
 function nearGoal(now) {
   let layer = [now];
   const seen = new Set([hintKey(now)]);
@@ -6720,7 +6720,7 @@ function momentScores(from, steps, min, max) {
 }
 function pickMoment(from, steps) {
   // 어느 최단 풀이로 가든 거치는 중요한 장면 중 가장 가까운 것. 없으면 가장 많은 풀이가 지나는 장면을 고른다
-  const min = HINT_MIN_AHEAD, max = Math.min(HINT_SOON, steps.length - 2);
+  const min = HINT_MIN_AHEAD, max = steps.length === min + 1 ? min : Math.min(HINT_SOON, steps.length - 2);
   const v = momentScores(from, steps, min, max);
   let best = Math.max(0, v.findIndex((m, i) => m.key && steps[i - 1].share > 0.999));
   if (!best) {
